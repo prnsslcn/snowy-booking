@@ -17,6 +17,8 @@ import {
   type Conflict,
 } from '@/lib/admin/config-actions';
 import { statusBadge } from '@/lib/admin/labels';
+
+const CARAVAN_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 import { DatePicker } from '@/components/ui/DatePicker';
 
 /*
@@ -71,6 +73,12 @@ export function UnitsManager({ types, units, blackouts, today }: { types: { type
   const unitsOf = (t: string) => units.filter((u) => u.type === t);
   const nextLabel = (t: string) => {
     const name = types.find((x) => x.type === t)?.name ?? '';
+    // 카라반은 알파벳(I·O 는 숫자 1·0 과 헷갈려 건너뜀) — '카라반 A' …
+    if (t === 'caravan') {
+      const used = new Set(unitsOf(t).map((u) => u.label.match(/\b([A-Z])$/)?.[1]));
+      const next = [...CARAVAN_LETTERS].find((c) => !used.has(c));
+      if (next) return `${name} ${next}`;
+    }
     const max = Math.max(0, ...unitsOf(t).map((u) => Number(u.label.match(/(\d+)\s*호$/)?.[1] ?? 0)));
     return `${name} ${max + 1}호`;
   };

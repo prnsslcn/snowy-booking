@@ -28,9 +28,9 @@ type Item = { booking: BoardBooking; cell: BoardCell; type: SlotType; typeName: 
 type Tile = { slot: MapSlot; cell: BoardCell; typeName: string };
 type Run = (fn: () => Promise<{ ok: boolean; error?: string }>, after?: () => void) => void;
 
-/** "카바나 12호" → "12호" (칸 안에서는 상품명 생략) */
+/** "카바나 12호" → "12호", "카라반 A" → "A" (칸 안에서는 상품명 생략) */
 function shortLabel(label: string) {
-  const m = label.match(/(\d+\s*호)$/);
+  const m = label.match(/(\d+\s*호|\b[A-Z])$/);
   return m ? m[1] : label;
 }
 

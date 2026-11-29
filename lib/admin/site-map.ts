@@ -9,8 +9,10 @@
     예약의 유닛은 그 전까지 가배정일 뿐(admin_seat_booking 이 도착 시 맞바꿈).
   - S1·S2 = 특수(예약 오류·지인 방문 등, 관리자 유선 등록 전용, 온라인 판매 안 함).
 
-  칸 번호(2026-11-23 운영자 확정): 상품별 왼쪽 → 오른쪽, 카바나는 아래 줄 1~16 다음 위 줄 17~30.
-  단체는 G1 = 1호, G2 = 2호(오른쪽이 G1).
+  칸 번호(2026-11-30 운영자 변경, 처음 확정은 2026-11-23):
+  - 카바나: 위 줄 왼쪽 → 오른쪽 1~14, 아래 줄은 오른쪽(푸드트레일러 쪽) → 왼쪽 15~30.
+  - 카라반: 왼쪽 → 오른쪽 A B C D E F G H J — 'I'는 숫자 1 과 헷갈려 일부러 건너뜀(유닛 이름 자체가 '카라반 A'…, 0016).
+  - 단체는 G1 = 1호, G2 = 2호(오른쪽이 G1).
   유닛은 정렬(sort) 순서로 SLOT_ORDER 의 자리에 앉는다.
 */
 
@@ -60,7 +62,7 @@ export const MAP_BLOCKS: { label: string; row: MapRow; from: number; to: number 
  * 상품별 자리 순서 = 유닛 정렬 순서(앞에서부터 1호, 2호 …). 운영자 확정.
  */
 export const SLOT_ORDER: Record<SlotType, MapSlot[]> = {
-  cabana: [...CABANA_BOTTOM, ...CABANA_TOP],
+  cabana: [...CABANA_TOP, ...[...CABANA_BOTTOM].reverse()],
   caravan: CARAVAN,
   caravan_group: [GROUP_G1, GROUP_G2],
   special: SPECIAL,
