@@ -1,16 +1,13 @@
 /**
  * 문자 문구 (순수 함수). 유닛 번호는 현장 배정이라 고객 문자에 넣지 않는다.
+ *
+ * (2026-11-29 운영자 결정) 비용 때문에 **단문(SMS, 90바이트 이하)** 으로 보낸다 — 한글 2바이트·숫자/영문 1바이트(EUC-KR).
+ * 솔라피는 90바이트를 넘으면 자동으로 장문(LMS)으로 보내므로, 줄을 늘리면 비용이 오른다.
+ * 가장 긴 경우(단체카라반·12/31(금)·환불 210,000원)로 확정 84바이트, 취소 73바이트.
+ * 문의 전화는 넣지 않는다(발신번호가 곧 문의 번호). 이용 시간·규정·입장권 안내는 사이트에 있다.
  */
 
-import { formatDateKorean, formatWon } from '@/lib/format';
-import {
-  CONTACT_PHONE,
-  REFUND_SUMMARY,
-  SMS_BRAND,
-  TICKET_NOTICE,
-  USAGE_TIME,
-  siteUrl,
-} from '@/lib/site-config';
+import { SMS_BRAND, siteUrl } from '@/lib/site-config';
 
 export interface BookingInfo {
   lookupCode: string | null;
@@ -28,48 +25,33 @@ export interface MessageExtra {
   refundedAmount?: number;
 }
 
-function tail(): string[] {
-  const lines: string[] = [];
+/** 12/31(금) — 문자용 짧은 날짜 */
+function shortDate(iso: string): string {
+  const [y, m, d] = iso.split('-').map(Number);
+  const weekday = ['일', '월', '화', '수', '목', '금', '토'][new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
+  return `${m}/${d}(${weekday})`;
+}
+
+/** 사이트 주소를 짧게(https://www. 제외) — 예: abc-places.com */
+function shortSite(): string | null {
   const url = siteUrl();
-  if (url) lines.push(`예약 조회·취소: ${url}/booking/lookup`);
-  if (CONTACT_PHONE) lines.push(`문의 ${CONTACT_PHONE}`);
-  return lines;
+  return url ? url.replace(/^https?:\/\//, '').replace(/^www\./, '') : null;
 }
 
 /** 고객 문자 문구. 관리자 문자는 보내지 않는다(2026-11-23 운영자 결정 — 관리자 화면에서 확인). */
-export function buildCustomerMessage(
-  type: 'confirm' | 'cancel',
-  info: BookingInfo,
-  extra: MessageExtra = {},
-): string {
-  const when = `${formatDateKorean(info.dateIso)} ${USAGE_TIME}`;
+export function buildCustomerMessage(type: 'confirm' | 'cancel', info: BookingInfo, extra: MessageExtra = {}): string {
   const code = info.lookupCode ?? '-';
+  const what = `${shortDate(info.dateIso)} ${info.typeName}`;
 
   if (type === 'confirm') {
-    return [
-      `[${SMS_BRAND}] 예약이 확정되었습니다.`,
-      `예약번호 ${code}`,
-      `${info.guestName}님 · ${info.typeName}${info.guestCount ? ` ${info.guestCount}인` : ''}`,
-      `이용 ${when}`,
-      `결제 ${formatWon(info.amount)}`,
-      '',
-      '예약 조회·취소 시 휴대폰 번호와 예약번호(4자리)가 필요합니다.',
-      `취소 규정: ${REFUND_SUMMARY}`,
-      `※ ${TICKET_NOTICE}`,
-      ...tail(),
-    ].join('\n');
+    const site = shortSite();
+    return [`[${SMS_BRAND}] 예약확정 ${code}`, what, ...(site ? [`조회·취소 ${site}`] : [])].join('\n');
   }
 
   const refunded = extra.refundedAmount ?? 0;
-  const refundLine =
-    refunded > 0
-      ? `환불 ${formatWon(refunded)} (카드사에 따라 영업일 기준 3~5일 소요)`
-      : '취소 규정에 따라 환불 금액이 없습니다.';
   return [
-    `[${SMS_BRAND}] 예약이 취소되었습니다.`,
-    `예약번호 ${code}`,
-    `${info.typeName} · ${formatDateKorean(info.dateIso)}`,
-    refundLine,
-    ...tail(),
+    `[${SMS_BRAND}] 예약취소 ${code}`,
+    what,
+    refunded > 0 ? `환불 ${refunded.toLocaleString('ko-KR')}원` : '환불 없음(규정)',
   ].join('\n');
 }
