@@ -16,7 +16,7 @@ const supabaseAnonKey =
 /**
  * CSP — 실제 차단(2026-11-28: Report-Only 로 올려 토스 라이브 결제·고객 취소·관리자 환불까지 경고 0건 확인 후 전환).
  * 새 외부 리소스(스크립트·글꼴·iframe 등)를 추가하면 여기에 허용해야 화면에서 막히지 않는다.
- *  - 토스는 공식 허용 목록이 없어 결제창(js.tosspayments.com → 결제창 iframe·팝업)과 토스 계열 도메인을 넓게 허용
+ *  - 토스는 공식 허용 목록이 없어 결제위젯(js.tosspayments.com → 결제수단·약관 iframe)과 토스 계열 도메인을 넓게 허용
  *  - script 'unsafe-inline': Next 가 RSC 데이터를 인라인 스크립트로 넣음(nonce 를 쓰면 모든 화면이 동적 렌더링이 돼 CDN 캐시를 잃음)
  *  - style 'unsafe-inline': framer-motion·인라인 style 속성
  *  - Supabase: 관리자 로그인·로그아웃이 브라우저에서 직접 호출

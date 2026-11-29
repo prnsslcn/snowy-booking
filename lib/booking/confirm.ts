@@ -82,7 +82,7 @@ export async function settlePayment(
     await compensate(supabase, toss, tossResult, 'PAYMENT_NOT_COMPLETED');
     throw new PaymentError('PAYMENT_NOT_COMPLETED');
   }
-  // 결제수단은 grill-booking 과 같게 카드 결제창 범위(카드·간편결제)만. 결제창은 method CARD 로만 열지만 서버에서 한 번 더
+  // 결제수단은 grill-booking 과 같게 카드 결제창 범위(카드·간편결제)만. 위젯 화면에서 먼저 막지만 서버에서 한 번 더
   if (!ALLOWED_PAYMENT_METHODS.includes(tossResult.method ?? '')) {
     await compensate(supabase, toss, tossResult, 'METHOD_NOT_ALLOWED');
     throw new PaymentError('METHOD_NOT_ALLOWED', `허용되지 않은 결제수단: ${tossResult.method ?? '(없음)'}`);

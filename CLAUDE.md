@@ -35,7 +35,7 @@
 | 프레임워크 | Next.js 16 (App Router) 풀스택, React 19, TypeScript strict |
 | 스타일 | Tailwind CSS v4 (PostCSS), Framer Motion |
 | DB/인증 | Supabase (PostgreSQL + Supabase Auth) |
-| 결제 | 토스페이먼츠 결제창(API 개별 연동 키, grill-booking 과 같은 방식) 직접 연동 (서버 승인 재검증 필수) |
+| 결제 | 토스페이먼츠 결제위젯 직접 연동 (서버 승인 재검증 필수) |
 | 알림 | 문자/알림톡 — 발송 대행사 [미정], **인터페이스(추상화 레이어)로만 구현** |
 | 엑셀 | exceljs (월말보고 등) |
 | 호스팅 | Vercel |
@@ -172,7 +172,7 @@ snowy-booking은 **`상품 type × 날짜`** 재고형이다. 고객은 유형�
 2. **상품 유형 선택** — 날짜별 잔여 수 + 그 날짜 요금(주중/주말) 표시. 1인 1동이라 수량 선택 없음
 3. **예약자 정보** — 이름, 휴대폰 (이용 인원·차량번호 받지 않음 — 확정)
 4. **동의** — 환불 규정·이용 수칙 동의 체크 (grill-booking과 동일하게 결제 전 필수)
-5. **결제** — 토스 결제창(카드·간편결제) → success 페이지에서 서버 승인 → 완료 페이지
+5. **결제** — 토스 결제위젯 → success 페이지에서 서버 승인 → 완료 페이지
 6. **완료** — 예약번호(4자리) 안내 + 확정 알림 발송
 
 ### 예약번호 · 조회 (확정)
@@ -366,7 +366,8 @@ pending_payment ──(결제 승인)──▶ confirmed ──(취소 요청)�
 - [x] (2026-11-23) **손님 화면 한/영 전환:** nav 맨 오른쪽 번역 아이콘(폰은 메뉴 버튼 왼쪽). 주소는 그대로, 쿠키 `lang`(1년)으로 기억. 서버 `getLocale()`(lib/i18n/server.ts), 클라이언트 `useLocale()`(components/site/LocaleProvider.tsx), 문구는 쓰는 자리에서 `tr(locale)('한국어', 'English')`. **새 손님 화면 문구는 반드시 두 언어로.** 약관 3종은 영문 번역 + "한국어 원문 우선" 안내. 회사·대표 이름·등록번호는 공식 한국어 그대로(영문 상호 미확정). 관리자 화면·문자는 한국어만
 - [x] (2026-11-21) 오시는 길(`/location`)·편의시설·소개 문구는 당분간 필요 없음(필요해지면 운영자가 요청)
 - [x] (2026-11-24) **오시는 길(`/location`) 켬** — 링크는 홈 마지막 장 Visit 묶음에만(nav 에는 넣지 않음). 화면 한/영, 영문 주소 `ADDRESS_EN`(주소 복사는 한국어 주소)
-- [x] (2026-11-28) **토스 라이브 연동** → (2026-11-29) **결제창 방식으로 전환(grill-booking 과 같은 API):** 결제위젯은 간편결제를 넣으려면 토스 결제 Pro 플랜이 필요해서, `payment().requestPayment({ method: 'CARD', card.flowMode: 'DEFAULT' })` 결제창(카드사·간편결제를 결제창 안에서 선택)으로 바꿈(`lib/client/toss-payment.ts`). 키는 **API 개별 연동 키 — 개발자센터에서 스노위 MID 를 골라 그 live_ck/live_sk**(MID abcbbq2pkt 는 grill 것, 결제위젯 키 gck/gsk 와 'SNOWY' 결제 UI 는 더 이상 안 씀). 웹훅 `https://www.abc-places.com/api/payments/webhook`(PAYMENT_STATUS_CHANGED) 등록, 서로의 웹훅은 모르는 주문을 무시
+- [x] (2026-11-28) **토스 라이브 연동:** 결제위젯 키(live_gck/gsk)는 사업자 계정에 한 쌍(MID별 아님, 발급일 2026-06-11). 스노위 MID 는 개발자센터 '결제 UI 설정'의 **`SNOWY` UI**로 연결 → 코드 기본 variantKey `SNOWY`(`lib/client/toss-payment.ts`, `NEXT_PUBLIC_TOSS_VARIANT_KEY`로만 변경). `DEFAULT`·API 개별 키(live_ck/sk, MID abcbbq2pkt)는 grill 것 — 쓰지 않음. 웹훅 `https://www.abc-places.com/api/payments/webhook`(PAYMENT_STATUS_CHANGED) 등록, 서로의 웹훅은 모르는 주문을 무시
+  - (2026-11-29) 간편결제가 안 뜬 원인은 위젯이 아니라 **스노위 MID 에 간편결제 서비스가 신청되지 않은 것**(상점관리자 → 이용정보 → 결제·부가서비스, grill MID 에는 있음). 하루 동안 결제창(API 개별 연동 키, grill 방식, b99c30d)으로 바꿨다가 위젯으로 되돌림. 간편결제 추가 신청 후, 위젯 결제 UI 에서 간편결제가 Pro(직연동) 없이 추가되는지 확인 — 여전히 Pro 만 가능하면 결제창 방식(b99c30d)을 다시 적용
 - [x] (2026-11-27) **고객 문의 전화 010-7651-5572**(`CONTACT_PHONE`) — 사업자 정보·취소환불정책·고객 문자. 토스 요청으로 **사업자 정보는 접기 없이 항상 펼침**(카드사 심사에서 토글 형태는 반송 위험), Admin 링크는 이메일 옆 굵게 그대로
 - [x] 공휴일: 공공데이터포털 특일 API 키로 연도별 불러오기(env `HOLIDAY_API_KEY`)
 - [x] UI 방향: **겨울·스노우 테마의 밝은 톤 + 애플식 미니멀 + 토스식 깔끔함** (고객·관리자 모두 리뉴얼 예정, 시설 사진 준비됨)
