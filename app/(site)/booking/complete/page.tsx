@@ -4,7 +4,7 @@ import { TLink } from '@/components/site/TLink';
 import { buttonClass } from '@/components/ui/Button';
 import { formatDate, money, productName, tr } from '@/lib/i18n';
 import { getLocale } from '@/lib/i18n/server';
-import { notices, usageTime } from '@/lib/site-config';
+import { ALIMTALK_LIVE, notices, usageTime } from '@/lib/site-config';
 import { createAdminClient } from '@/lib/supabase/admin';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -37,7 +37,11 @@ export default async function CompletePage({ searchParams }: { searchParams: Pro
 
   return (
     <SubPage display="Confirmed" sub={t('예약이 확정되었습니다', 'Your booking is confirmed')}>
-      <p className="text-[15px] text-ink/60">{t('예약 내용은 문자로도 발송됩니다.', 'We’ll also send the details by text message.')}</p>
+      <p className="text-[15px] text-ink/60">
+        {ALIMTALK_LIVE
+          ? t('예약 내용은 카카오 알림톡으로도 발송됩니다.', 'We’ll also send the details via KakaoTalk.')
+          : t('예약번호가 필요하니 이 화면을 캡처해 두세요.', 'Please take a screenshot of this page to keep your booking number.')}
+      </p>
 
       {data && (
         <div className="mt-8">

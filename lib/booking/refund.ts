@@ -14,7 +14,7 @@ import type { Json } from '@/types/database';
  *   3. 토스 사전 조회 — 이미 취소돼 있으면 다시 취소하지 않음(재시도 이중 취소 방지)
  *   4. 토스 취소 — 실패 시 cancel_requested 유지 + record_cancel_error(토스 코드·사유 원문)
  *   5. finalize_refund_tx — payments 취소 반영 + refunded(유닛 자동 해제)
- *   6. 취소 문자(best-effort)
+ *   6. 취소 알림톡(best-effort)
  * 고객 취소·관리자 취소·재시도가 모두 이 함수를 쓴다.
  */
 
@@ -157,7 +157,7 @@ export async function refundBooking(
   const fin = Array.isArray(finData) ? finData[0] : finData;
   const refundedAmount = fin?.refunded_amount ?? refund;
 
-  // 6) 문자
+  // 6) 알림톡
   await dispatchBookingNotification(supabase, req.booking_id, 'cancel', { refundedAmount });
 
   return { bookingId: req.booking_id, refundedAmount, outcome: 'REFUNDED' };

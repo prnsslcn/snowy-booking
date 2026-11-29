@@ -32,9 +32,21 @@ export const serverEnv = {
   get solapiApiSecret(): string {
     return required('SOLAPI_API_SECRET');
   },
-  /** 사전등록된 발신번호(한국 법상 필수). */
-  get solapiSender(): string {
-    return required('SOLAPI_SENDER');
+  /** 사전등록된 발신번호(선택) — 알림톡은 채널로 보내지만 솔라피 발송 기록용으로 넣는다. */
+  get solapiSender(): string | undefined {
+    return process.env.SOLAPI_SENDER || undefined;
+  },
+  /** 카카오톡 채널 ID(솔라피 채널 연동 후 받는 pfId). */
+  get alimtalkPfId(): string {
+    return required('SOLAPI_KAKAO_PF_ID');
+  },
+  /** 알림톡 템플릿 ID — 예약 확정. */
+  get alimtalkTemplateConfirm(): string {
+    return required('SOLAPI_TEMPLATE_CONFIRM');
+  },
+  /** 알림톡 템플릿 ID — 예약 취소. */
+  get alimtalkTemplateCancel(): string {
+    return required('SOLAPI_TEMPLATE_CANCEL');
   },
   /** 공공데이터포털 특일 정보 API 서비스 키(공휴일 불러오기). */
   get holidayApiKey(): string {

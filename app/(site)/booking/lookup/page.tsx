@@ -16,7 +16,7 @@ import { errorMessage } from '@/lib/booking/error-messages';
 import { thumbOf } from '@/lib/content/facilities';
 import { formatPhone } from '@/lib/format';
 import { formatDate, money, productName, tr } from '@/lib/i18n';
-import { notices, usageTime } from '@/lib/site-config';
+import { ALIMTALK_LIVE, notices, usageTime } from '@/lib/site-config';
 import { useLocale } from '@/components/site/LocaleProvider';
 
 /*
@@ -162,10 +162,15 @@ export default function LookupPage() {
           </Button>
         </motion.form>
         <motion.p className="mt-3 text-[13px] text-ink/50" style={WILL} {...blockIn(8, '14%', 0.78, 0.4, ready)}>
-          {t(
-            '예약 시 입력한 휴대폰 번호와 문자로 받은 예약번호 4자리를 입력해 주세요.',
-            'Enter the mobile number you booked with and the 4-digit booking number we sent you by text.',
-          )}
+          {ALIMTALK_LIVE
+            ? t(
+                '예약 시 입력한 휴대폰 번호와 카카오 알림톡으로 받은 예약번호 4자리를 입력해 주세요.',
+                'Enter the mobile number you booked with and the 4-digit booking number we sent you via KakaoTalk.',
+              )
+            : t(
+                '예약 시 입력한 휴대폰 번호와 예약 완료 화면의 예약번호 4자리를 입력해 주세요.',
+                'Enter the mobile number you booked with and the 4-digit booking number shown on the confirmation page.',
+              )}
         </motion.p>
 
         <AnimatePresence>

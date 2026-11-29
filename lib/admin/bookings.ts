@@ -163,7 +163,7 @@ export interface BookingDetail extends BookingListItem {
     paymentKey: string | null;
   }[];
   actions: { action: string; detail: Json; createdAt: string }[];
-  notifications: { type: string; status: string; recipient: string; sentAt: string | null; createdAt: string }[];
+  notifications: { type: string; channel: string; status: string; recipient: string; sentAt: string | null; createdAt: string }[];
 }
 
 export async function getBooking(id: string): Promise<BookingDetail | null> {
@@ -196,7 +196,7 @@ export async function getBooking(id: string): Promise<BookingDetail | null> {
   ]);
 
   type Pay = { status: string; method: string | null; amount: number; approved_at: string | null; cancelled_at: string | null; toss_payment_key: string | null };
-  type Noti = { type: string; status: string; recipient: string; sent_at: string | null; created_at: string };
+  type Noti = { type: string; channel: string; status: string; recipient: string; sent_at: string | null; created_at: string };
 
   return {
     ...toItem(r),
@@ -219,6 +219,7 @@ export async function getBooking(id: string): Promise<BookingDetail | null> {
     actions: (acts ?? []).map((a) => ({ action: a.action, detail: a.detail, createdAt: a.created_at })),
     notifications: ((notis ?? []) as unknown as Noti[]).map((n) => ({
       type: n.type,
+      channel: n.channel,
       status: n.status,
       recipient: n.recipient,
       sentAt: n.sent_at,

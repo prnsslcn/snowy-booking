@@ -1,13 +1,41 @@
 /**
- * 문자 문구 (순수 함수). 유닛 번호는 현장 배정이라 고객 문자에 넣지 않는다.
+ * 고객 알림 문구 — 카카오 알림톡(2026-11-30 전환).
  *
- * (2026-11-29 운영자 결정) 비용 때문에 **단문(SMS, 90바이트 이하)** 으로 보낸다 — 한글 2바이트·숫자/영문 1바이트(EUC-KR).
- * 솔라피는 90바이트를 넘으면 자동으로 장문(LMS)으로 보내므로, 줄을 늘리면 비용이 오른다.
- * 가장 긴 경우(단체카라반·12/31(금)·환불 210,000원)로 확정 84바이트, 취소 73바이트.
- * 문의 전화는 넣지 않는다(발신번호가 곧 문의 번호). 이용 시간·규정·입장권 안내는 사이트에 있다.
+ * 왜 알림톡: 솔라피는 문자(SMS·LMS·MMS) 발송 키에 '직접 지정한 고정 IP'를 요구하고(클라우드 대역·0.0.0.0/0 불인정),
+ * Vercel 서버는 나가는 IP가 고정이 아니다. 알림톡은 이 제한이 없다(솔라피 권한 가이드).
+ *
+ * ⚠️ 아래 템플릿 문구는 카카오에 심사·승인받은 문구와 **한 글자도 다르면 안 된다**(띄어쓰기·줄바꿈 포함).
+ *    문구를 바꾸려면 카카오 템플릿을 새로 심사받고 새 템플릿 ID 로 교체한 뒤 여기 문구도 같이 바꾼다.
+ *    버튼(예약 조회 → https://www.abc-places.com/booking/lookup)은 템플릿에 등록돼 있어 보낼 때 따로 넣지 않는다.
+ * 유닛 번호는 현장 배정이라 넣지 않는다.
  */
 
-import { SMS_BRAND, siteUrl } from '@/lib/site-config';
+import { formatDateKorean, formatWon } from '@/lib/format';
+
+export type AlimtalkKind = 'confirm' | 'cancel';
+
+/** 카카오에 등록할(된) 템플릿 본문. #{변수} 는 보낼 때 채운다 */
+export const ALIMTALK_TEMPLATES: Record<AlimtalkKind, string> = {
+  confirm: [
+    '[스노위 카바나·카라반] 예약이 확정되었습니다.',
+    '',
+    '예약번호: #{예약번호}',
+    '이용일: #{이용일} 10:00~17:00',
+    '상품: #{상품}',
+    '결제 금액: #{금액}',
+    '',
+    '취소 규정: 이용 2일 전까지 100% · 1일 전 50% · 당일 환불 불가',
+    '※ 스노위랜드 입장권은 포함되어 있지 않습니다.',
+  ].join('\n'),
+  cancel: [
+    '[스노위 카바나·카라반] 예약이 취소되었습니다.',
+    '',
+    '예약번호: #{예약번호}',
+    '이용일: #{이용일}',
+    '상품: #{상품}',
+    '#{환불안내}',
+  ].join('\n'),
+};
 
 export interface BookingInfo {
   lookupCode: string | null;
@@ -25,33 +53,32 @@ export interface MessageExtra {
   refundedAmount?: number;
 }
 
-/** 12/31(금) — 문자용 짧은 날짜 */
-function shortDate(iso: string): string {
-  const [y, m, d] = iso.split('-').map(Number);
-  const weekday = ['일', '월', '화', '수', '목', '금', '토'][new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
-  return `${m}/${d}(${weekday})`;
+export interface CustomerMessage {
+  kind: AlimtalkKind;
+  /** 템플릿 변수 — 솔라피 kakaoOptions.variables 그대로 */
+  variables: Record<string, string>;
+  /** 변수를 채운 실제 본문(발송 이력·확인용) */
+  text: string;
 }
 
-/** 사이트 주소를 짧게(https://www. 제외) — 예: abc-places.com */
-function shortSite(): string | null {
-  const url = siteUrl();
-  return url ? url.replace(/^https?:\/\//, '').replace(/^www\./, '') : null;
-}
-
-/** 고객 문자 문구. 관리자 문자는 보내지 않는다(2026-11-23 운영자 결정 — 관리자 화면에서 확인). */
-export function buildCustomerMessage(type: 'confirm' | 'cancel', info: BookingInfo, extra: MessageExtra = {}): string {
-  const code = info.lookupCode ?? '-';
-  const what = `${shortDate(info.dateIso)} ${info.typeName}`;
-
-  if (type === 'confirm') {
-    const site = shortSite();
-    return [`[${SMS_BRAND}] 예약확정 ${code}`, what, ...(site ? [`조회·취소 ${site}`] : [])].join('\n');
+/** 고객 알림 문구. 관리자 알림은 보내지 않는다(2026-11-23 운영자 결정 — 관리자 화면에서 확인). */
+export function buildCustomerMessage(kind: AlimtalkKind, info: BookingInfo, extra: MessageExtra = {}): CustomerMessage {
+  const base: Record<string, string> = {
+    '#{예약번호}': info.lookupCode ?? '-',
+    '#{이용일}': formatDateKorean(info.dateIso),
+    '#{상품}': info.typeName,
+  };
+  let variables: Record<string, string>;
+  if (kind === 'confirm') {
+    variables = { ...base, '#{금액}': formatWon(info.amount) };
+  } else {
+    const refunded = extra.refundedAmount ?? 0;
+    variables = {
+      ...base,
+      '#{환불안내}':
+        refunded > 0 ? `환불 ${formatWon(refunded)} (카드사에 따라 영업일 기준 3~5일 소요)` : '취소 규정에 따라 환불 금액이 없습니다.',
+    };
   }
-
-  const refunded = extra.refundedAmount ?? 0;
-  return [
-    `[${SMS_BRAND}] 예약취소 ${code}`,
-    what,
-    refunded > 0 ? `환불 ${refunded.toLocaleString('ko-KR')}원` : '환불 없음(규정)',
-  ].join('\n');
+  const text = Object.entries(variables).reduce((t, [k, v]) => t.split(k).join(v), ALIMTALK_TEMPLATES[kind]);
+  return { kind, variables, text };
 }

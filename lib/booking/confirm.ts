@@ -18,7 +18,7 @@ type AdminClient = ReturnType<typeof createAdminClient>;
  *   2) 금액: 클라이언트 amount 가 아니라 DB amount 와 비교 — 다르면 토스 승인 자체를 하지 않는다
  *   3) 토스 승인(캡처) → confirm_booking_tx(금액 재검증 + payments + confirmed, 단일 트랜잭션)
  *   4) tx 거부(만료 회수·재시도 대체·금액 불일치)면 캡처분 토스 취소(보상)
- *   5) 확정 문자(best-effort)
+ *   5) 확정 알림톡(best-effort)
  */
 
 export interface ConfirmResult {

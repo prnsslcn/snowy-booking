@@ -1,15 +1,15 @@
 import 'server-only';
 
 import { getNotificationSender, type NotificationSender } from '@/lib/notifications';
-import { buildCustomerMessage, type MessageExtra } from '@/lib/notifications/messages';
+import { buildCustomerMessage, type CustomerMessage, type MessageExtra } from '@/lib/notifications/messages';
 import type { createAdminClient } from '@/lib/supabase/admin';
 import type { Json } from '@/types/database';
 
 type AdminClient = ReturnType<typeof createAdminClient>;
 
 /**
- * 온라인 예약 확정/취소 시 고객에게 문자 발송 + 이력 기록.
- * 관리자 문자는 보내지 않는다(2026-11-23 운영자 결정 — 관리자 화면에서 확인). 전 과정 best-effort — 실패가 예약·환불을 되돌리지 않는다.
+ * 온라인 예약 확정/취소 시 고객에게 카카오 알림톡 발송 + 이력 기록.
+ * 관리자 알림은 보내지 않는다(2026-11-23 운영자 결정 — 관리자 화면에서 확인). 전 과정 best-effort — 실패가 예약·환불을 되돌리지 않는다.
  */
 export async function dispatchBookingNotification(
   supabase: AdminClient,
@@ -26,7 +26,7 @@ export async function dispatchBookingNotification(
     if (!data || data.source !== 'online') return;
 
     const snapshot = (data.price_snapshot ?? {}) as { type_name?: string };
-    const text = buildCustomerMessage(
+    const message = buildCustomerMessage(
       type,
       {
         lookupCode: data.lookup_code,
@@ -42,7 +42,7 @@ export async function dispatchBookingNotification(
 
     const sender = getNotificationSender();
     if (data.guest_phone) {
-      await sendAndRecord(supabase, sender, bookingId, type, data.guest_phone, text);
+      await sendAndRecord(supabase, sender, bookingId, type, data.guest_phone, message);
     }
   } catch {
     // best-effort
@@ -55,14 +55,15 @@ async function sendAndRecord(
   bookingId: string,
   type: 'confirm' | 'cancel',
   to: string,
-  text: string,
+  message: CustomerMessage,
 ): Promise<void> {
+  const { text, variables } = message;
   try {
-    const result = await sender.send({ bookingId, to, type, channel: 'sms', payload: { recipient: 'customer', text } });
+    const result = await sender.send({ bookingId, to, type, channel: 'kakao_alimtalk', payload: { recipient: 'customer', text, variables } });
     await supabase.from('notifications').insert({
       booking_id: bookingId,
       type,
-      channel: 'sms',
+      channel: 'kakao_alimtalk',
       recipient: 'customer',
       status: result.status,
       sent_at: result.status === 'sent' ? new Date().toISOString() : null,

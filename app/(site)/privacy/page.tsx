@@ -32,7 +32,7 @@ function PrivacyKo() {
       <ul>
         <li>예약 접수 및 확정, 예약 내역 관리</li>
         <li>결제 처리 및 환불 처리</li>
-        <li>예약 확정·취소 등 안내 문자(SMS) 발송</li>
+        <li>예약 확정·취소 등 안내 메시지(카카오 알림톡) 발송</li>
         <li>예약 조회 시 본인 확인 및 부정 조회 방지</li>
         <li>고객 문의 응대 및 분쟁 처리</li>
       </ul>
@@ -111,7 +111,11 @@ function PrivacyKo() {
           </tr>
           <tr>
             <td>솔라피(주)</td>
-            <td>예약 안내 문자(SMS) 발송</td>
+            <td>예약 안내 카카오 알림톡 발송</td>
+          </tr>
+          <tr>
+            <td>(주)카카오</td>
+            <td>카카오 알림톡 전달</td>
           </tr>
           <tr>
             <td>Supabase Inc.</td>
@@ -191,7 +195,7 @@ function PrivacyEn() {
       <ul>
         <li>Receiving and confirming bookings, and managing booking records</li>
         <li>Processing payments and refunds</li>
-        <li>Sending text messages (SMS) such as booking confirmations and cancellations</li>
+        <li>Sending notifications (KakaoTalk AlimTalk) such as booking confirmations and cancellations</li>
         <li>Verifying identity and preventing misuse when bookings are looked up</li>
         <li>Responding to customer inquiries and handling disputes</li>
       </ul>
@@ -271,7 +275,11 @@ function PrivacyEn() {
           </tr>
           <tr>
             <td>Solapi Inc.</td>
-            <td>Sending booking text messages (SMS)</td>
+            <td>Sending booking notifications via KakaoTalk AlimTalk</td>
+          </tr>
+          <tr>
+            <td>Kakao Corp.</td>
+            <td>Delivering KakaoTalk AlimTalk messages</td>
           </tr>
           <tr>
             <td>Supabase Inc.</td>

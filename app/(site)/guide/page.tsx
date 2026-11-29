@@ -11,7 +11,7 @@ import { getProducts } from '@/lib/products';
 import { productName, tr, type Locale } from '@/lib/i18n';
 import { getLocale } from '@/lib/i18n/server';
 import { BOOKING_WINDOW_EN, BOOKING_WINDOW_KO } from '@/lib/policy/booking-window';
-import { notices, usageTime } from '@/lib/site-config';
+import { ALIMTALK_LIVE, notices, usageTime } from '@/lib/site-config';
 import { getSiteSettings } from '@/lib/site-settings';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -85,10 +85,15 @@ function faqItems(locale: Locale): FaqItem[] {
     },
     {
       q: t('예약번호는 어디서 확인하나요?', 'Where do I find my booking number?'),
-      a: t(
-        '예약이 확정되면 문자로 4자리 예약번호를 안내합니다. 조회·취소할 때 휴대폰 번호와 함께 입력합니다.',
-        'We send your 4-digit booking number by text message once your booking is confirmed. Enter it with your mobile number to look up or cancel your booking.',
-      ),
+      a: ALIMTALK_LIVE
+        ? t(
+            '예약이 확정되면 카카오 알림톡으로 4자리 예약번호를 안내합니다. 조회·취소할 때 휴대폰 번호와 함께 입력합니다.',
+            'We send your 4-digit booking number via KakaoTalk once your booking is confirmed. Enter it with your mobile number to look up or cancel your booking.',
+          )
+        : t(
+            '예약이 확정되면 예약 완료 화면에 4자리 예약번호가 나옵니다. 화면을 캡처해 두시고, 조회·취소할 때 휴대폰 번호와 함께 입력합니다.',
+            'Your 4-digit booking number appears on the confirmation page once your booking is confirmed. Take a screenshot, and enter it with your mobile number to look up or cancel your booking.',
+          ),
     },
     { q: t('주차는 어디에 하나요?', 'Where can I park?'), a: N.parking },
   ];

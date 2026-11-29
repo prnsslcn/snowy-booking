@@ -174,7 +174,7 @@ export default async function BookingDetailPage({ params }: { params: Promise<{ 
                 {b.notifications.map((n, i) => (
                   <li key={`n${i}`} className="flex justify-between gap-3 text-ink/70">
                     <span>
-                      문자 · {NOTI_LABEL[n.type] ?? n.type} ({n.recipient === 'admin' ? '관리자' : '고객'}) · {NOTI_STATUS[n.status] ?? n.status}
+                      {n.channel === 'kakao_alimtalk' ? '알림톡' : '문자'} · {NOTI_LABEL[n.type] ?? n.type} ({n.recipient === 'admin' ? '관리자' : '고객'}) · {NOTI_STATUS[n.status] ?? n.status}
                     </span>
                     <span className="flex-none tabular-nums text-ink-3">{formatDateTimeKorean(n.sentAt ?? n.createdAt)}</span>
                   </li>

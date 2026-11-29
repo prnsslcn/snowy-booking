@@ -6,13 +6,13 @@ import { serverEnv } from '@/lib/env';
 import type { NotificationSender } from '@/lib/notifications';
 
 /**
- * 솔라피(Solapi) 문자 발송 어댑터. NotificationSender 계약 구현체.
+ * 솔라피(Solapi) 카카오 알림톡 발송 어댑터. NotificationSender 계약 구현체.
  *
- * 교체 가능한 seam(toss와 동일 패턴): SOLAPI_* env가 모두 있으면 이 구현체,
- * 없으면 noopSender를 사용한다(lib/notifications/index.ts의 getNotificationSender).
+ * (2026-11-30) 문자(SMS/LMS)에서 알림톡으로 전환 — 솔라피는 문자 발송 키에 고정 IP 를 요구하는데
+ * Vercel 은 나가는 IP 가 고정이 아니다. 알림톡은 IP 제한이 없다.
+ * 실패 시 문자로 대신 보내기(대체발송)도 고정 IP 가 필요해 끈다(disableSms).
  *
  * 인증: HMAC-SHA256. signature = HMAC(date + salt, apiSecret) hex.
- * 알림톡은 템플릿 승인이 필요하므로 우선 일반 SMS(단문/장문 자동)로 발송한다.
  */
 
 const SOLAPI_API_BASE = 'https://api.solapi.com';
@@ -32,17 +32,18 @@ function digits(phone: string): string {
   return phone.replace(/\D/g, '');
 }
 
-export const solapiSender: NotificationSender = {
+export const solapiAlimtalkSender: NotificationSender = {
   async send(input) {
-    const text = String(input.payload.text ?? '');
-    if (!text || !input.to) {
-      return { status: 'failed', providerResponse: { error: 'EMPTY_TEXT_OR_RECIPIENT' } };
+    const templateId = input.type === 'confirm' ? serverEnv.alimtalkTemplateConfirm : serverEnv.alimtalkTemplateCancel;
+    const variables = (input.payload.variables ?? {}) as Record<string, string>;
+    if (!input.to || !templateId) {
+      return { status: 'failed', providerResponse: { error: 'EMPTY_RECIPIENT_OR_TEMPLATE' } };
     }
 
     try {
       const res = await fetch(`${SOLAPI_API_BASE}/messages/v4/send`, {
         method: 'POST',
-        // 문자 업체가 늦어도 결제 확정·환불 응답을 붙잡지 않게(실패는 이력에 '실패'로 남음)
+        // 늦어도 결제 확정·환불 응답을 붙잡지 않게(실패는 이력에 '실패'로 남음)
         signal: AbortSignal.timeout(5_000),
         headers: {
           Authorization: authHeader(),
@@ -51,8 +52,13 @@ export const solapiSender: NotificationSender = {
         body: JSON.stringify({
           message: {
             to: digits(input.to),
-            from: digits(serverEnv.solapiSender),
-            text,
+            ...(serverEnv.solapiSender ? { from: digits(serverEnv.solapiSender) } : {}),
+            kakaoOptions: {
+              pfId: serverEnv.alimtalkPfId,
+              templateId,
+              variables,
+              disableSms: true,
+            },
           },
         }),
       });
