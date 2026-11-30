@@ -1,0 +1,199 @@
+/*
+  /admin1 — Dashboard v21 UI 를 Tailwind 클래스로 TSX 에 옮긴 것(2026-12-01).
+  여기 남는 것은 클래스로 대신할 수 없는 것뿐:
+    1) 색·곡선·그림자 토큰(@theme — bg-x-card, ease-x 같은 클래스가 됨)
+    2) 키프레임 + 움직임 이름(animate-x-*) — 레퍼런스와 같은 키프레임·시간·곡선
+    3) 전역 규칙 몇 개(초점 테두리, '움직임 줄이기')
+  생김새·배치·지연 시간 계산은 전부 컴포넌트(components/admin1/v21/*) 클래스에 있다.
+*/
+@import "tailwindcss";
+@import "../tokens.css";
+
+/*
+  조건 이름(클래스 앞에 붙임)
+    fit:       데스크톱 한 화면 맞춤(스크롤 없이 — 2026-12-01 운영자 요청) · nofit: 그 반대
+    short:     그중 낮은 화면(880px 이하)
+    compact:   화면 설정 '촘촘하게'   · focusview: '집중 보기'
+    settled:   본문이 다 내려앉은 뒤(새로 생기는 것만 빠르게)
+*/
+@custom-variant fit (@media (min-width: 1021px) and (min-height: 700px));
+@custom-variant nofit (@media not all and (min-width: 1021px) and (min-height: 700px));
+@custom-variant short (@media (min-width: 1021px) and (min-height: 700px) and (max-height: 880px));
+@custom-variant compact (&:where([data-density='compact'] *));
+@custom-variant focusview (&:where([data-density='focus'] *));
+@custom-variant settled (&:where(.settled *));
+
+/* 기존 관리자 부품(BookingActions 등)이 쓰는 테마 — /admin 과 같음 */
+@theme {
+  --color-night: #1f4469;
+  --color-night-raised: #18385a;
+  --color-canvas: #f0f5fa;
+  --color-line: rgb(39 84 130 / 0.1);
+  --color-line-strong: rgb(39 84 130 / 0.18);
+  --color-ink-2: #4f6680;
+  --color-ink-3: #8a9db3;
+}
+
+/* Dashboard v21 토큰 — 레퍼런스 tokens.css 와 같은 이름(x- 접두), 파랑 자리는 스노위 남색 */
+@theme static {
+  --color-x-page: #e4eaf1;
+  --color-x-frame: #ffffff;
+  --color-x-panel: #f1f4f8;
+  --color-x-card: #ffffff;
+  --color-x-soft: #eef2f7;
+  --color-x-soft-2: #e2e9f0;
+  --color-x-line: #e6ecf2;
+  --color-x-dot: #e9eef4;
+  --color-x-ink: #0e1a2b;
+  --color-x-ink-2: #34465c;
+  --color-x-muted: #7f92a8;
+  --color-x-faint: #b8c5d3;
+  --color-x-tab: #5d6f84;
+  --color-x-blue: #1f4469;
+  --color-x-blue-2: #3f6d9c;
+  --color-x-blue-soft: #a9c2dc;
+  --color-x-blue-bg: #e4edf6;
+  --color-x-navy: #0f2a47;
+  --color-x-solid: #0e1a2b;
+  --color-x-green: #1fae5b;
+  --color-x-green-bg: #dcf6e6;
+  --color-x-red: #e5484d;
+  --color-x-red-bg: #fde9e9;
+  --color-x-amber: #e9a400;
+  --color-x-amber-bg: #fdf3d6;
+
+  --radius-x-xl: 30px;
+  --radius-x-lg: 24px;
+
+  --shadow-x-pop: 0 24px 60px -18px rgba(14, 26, 43, 0.25), 0 4px 14px -6px rgba(14, 26, 43, 0.08);
+  --shadow-x-lift: 0 18px 34px -18px rgba(14, 30, 60, 0.28);
+
+  --ease-x: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-x-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* 움직임 이름 — 레퍼런스 *.css 의 animation 선언 그대로(지연은 쓰는 자리에서 [animation-delay:…]) */
+  --animate-x-shell-in: x-shell-in 0.9s var(--ease-x) both;
+  --animate-x-panel-in: x-panel-in 0.9s var(--ease-x) 0.15s both;
+  --animate-x-card-in: x-card-in 0.75s var(--ease-x) both;
+  --animate-x-rise: x-rise 0.7s var(--ease-x) both;
+  --animate-x-word-in: x-word-in 0.9s var(--ease-x) both;
+  --animate-x-fade-in: x-fade-in 0.6s var(--ease-x) both;
+  --animate-x-pop-in: x-pop-in 0.6s var(--ease-x-spring) both;
+  --animate-x-slide-right: x-slide-right 0.7s var(--ease-x) both;
+  --animate-x-slide-left: x-slide-left 0.7s var(--ease-x) 0.65s both;
+  --animate-x-blob-in: x-blob-in 0.8s var(--ease-x-spring) both;
+  --animate-x-wipe-in: x-wipe-in 0.8s var(--ease-x) 0.45s both;
+  --animate-x-ind-in: x-ind-in 0.7s var(--ease-x-spring) 0.95s both;
+  --animate-x-bell: x-bell-ring 4.5s ease-in-out 2s infinite;
+  --animate-x-pop-open: x-pop-open 0.38s var(--ease-x-spring) both;
+  --animate-x-dot-in: x-dot-in 0.6s var(--ease-x-spring) both;
+  --animate-x-tick-in: x-tick-in 0.55s var(--ease-x-spring) both;
+  --animate-x-grid-drift: x-grid-drift 14s linear infinite;
+  --animate-x-bob: x-bob 2.4s ease-in-out infinite;
+  --animate-x-ripple: x-ripple 4.8s ease-out infinite;
+  --animate-x-lead: x-lead 0.7s var(--ease-x) both;
+  --animate-x-key-pulse: x-key-pulse 2.6s ease-out 2s infinite;
+  --animate-x-twinkle: x-twinkle 2.4s ease-in-out 1.9s infinite;
+  --animate-x-pulse: x-pulse 2s infinite;
+}
+
+/* ───────── 키프레임 (레퍼런스 base.css · shell.css · dashboard.css 그대로) ───────── */
+@keyframes x-shell-in { from { opacity: 0; transform: scale(0.985); } }
+@keyframes x-panel-in { from { opacity: 0; transform: translateY(16px); } }
+@keyframes x-card-in { from { opacity: 0; transform: translateY(24px) scale(0.97); } }
+@keyframes x-rise { from { opacity: 0; transform: translateY(12px); filter: blur(6px); } }
+@keyframes x-word-in { from { opacity: 0; transform: translateY(70%) rotate(2deg); filter: blur(10px); } }
+@keyframes x-fade-in { from { opacity: 0; } }
+@keyframes x-pop-in { from { opacity: 0; transform: scale(0.4); } }
+@keyframes x-slide-right { from { opacity: 0; transform: translateX(-26px); } }
+@keyframes x-slide-left { from { opacity: 0; transform: translateX(30px); } }
+@keyframes x-grow-up { from { transform: scaleY(0); } }
+@keyframes x-draw { from { stroke-dashoffset: 1; } }
+@keyframes x-float { 50% { transform: translateY(-7px); } }
+@keyframes x-pulse {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-x-blue) 50%, transparent); }
+  70% { box-shadow: 0 0 0 9px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+@keyframes x-blob-in { from { opacity: 0; transform: scale(0) rotate(-90deg); } }
+@keyframes x-wipe-in { from { clip-path: inset(0 100% 0 0); transform: translateX(-10px); } }
+@keyframes x-ind-in { from { opacity: 0; scale: 0.4 0.8; } }
+@keyframes x-bell-ring {
+  0%, 84%, 100% { transform: rotate(0); }
+  87% { transform: rotate(14deg); }
+  91% { transform: rotate(-12deg); }
+  95% { transform: rotate(6deg); }
+}
+@keyframes x-pop-open { from { opacity: 0; transform: translateY(-6px) scale(0.92); } }
+@keyframes x-dot-in { from { opacity: 0; transform: scale(0.2); } }
+@keyframes x-stripe-slide { to { background-position: 28px 0; } }
+@keyframes x-grid-drift { to { background-position: 28px 28px, 28px 28px; } }
+@keyframes x-bob { 50% { transform: translateY(-3px); } }
+@keyframes x-ripple {
+  from { opacity: 1; transform: scale(0.4); }
+  to { opacity: 0; transform: scale(1.6); }
+}
+@keyframes x-bar-up { from { height: 0; } }
+@keyframes x-lead { from { transform: scaleX(0); } }
+@keyframes x-tick-in { from { opacity: 0; transform: scale(0.25); } }
+@keyframes x-key-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.45); }
+  70%, 100% { box-shadow: 0 0 0 12px rgba(255, 255, 255, 0); }
+}
+@keyframes x-coin-flip {
+  0%, 70%, 100% { transform: rotateY(0); }
+  85% { transform: rotateY(180deg); }
+}
+@keyframes x-twinkle {
+  0%, 100% { opacity: 0.2; transform: scale(0.6) rotate(0); }
+  50% { opacity: 1; transform: scale(1.1) rotate(45deg); }
+}
+
+/* ───────── 전역 규칙(클래스로 대신 못 하는 것) ───────── */
+@layer base {
+  *,
+  *::before,
+  *::after {
+    word-break: keep-all;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-x-blue);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--color-x-blue) 25%, transparent);
+  }
+}
+
+/* 화면 설정 '움직임 줄이기' · 시스템 설정 — 레퍼런스 base.css 그대로 */
+[data-motion='reduced'] *,
+[data-motion='reduced'] *::before,
+[data-motion='reduced'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* 기존 관리자 부품이 쓰는 이름표 */
+@layer components {
+  .panel {
+    @apply rounded-2xl border border-line bg-white p-5 md:p-7;
+  }
+  .panel-title {
+    @apply text-[15px] font-semibold tracking-[-0.01em] text-ink;
+  }
+  .field-label {
+    @apply mb-1.5 block text-[12px] font-medium text-ink-2;
+  }
+}
