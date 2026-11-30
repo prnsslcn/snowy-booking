@@ -6,14 +6,14 @@ import { BookingRows } from '@/components/admin/BookingRows';
 import { buttonClass } from '@/components/ui/Button';
 import { fieldClass } from '@/components/ui/Field';
 import { requireAdmin } from '@/lib/admin/auth';
-import { listBookings, PAGE_SIZE, STATUS_FILTERS, type ListFilters, type StatusFilter } from '@/lib/admin/bookings';
+import { listBookings, PAGE_SIZE, SORTS, STATUS_FILTERS, type BookingSort, type ListFilters, type StatusFilter } from '@/lib/admin/bookings';
 import { kstToday } from '@/lib/policy/booking-window';
 import { DatePicker } from '@/components/ui/DatePicker';
 
 export const metadata: Metadata = { title: '예약 관리' };
 export const dynamic = 'force-dynamic';
 
-type SP = { q?: string; status?: string; from?: string; to?: string; page?: string };
+type SP = { q?: string; status?: string; from?: string; to?: string; sort?: string; page?: string };
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -25,6 +25,7 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
     status: sp.status && sp.status in STATUS_FILTERS ? (sp.status as StatusFilter) : 'valid',
     from: sp.from && DATE_RE.test(sp.from) ? sp.from : undefined,
     to: sp.to && DATE_RE.test(sp.to) ? sp.to : undefined,
+    sort: sp.sort && sp.sort in SORTS ? (sp.sort as BookingSort) : undefined,
     page: Number(sp.page) || 1,
   };
   const { items, total } = await listBookings(filters);
@@ -49,7 +50,7 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
       />
 
       {/* 필터 — GET 폼(주소에 남아 새로고침·공유해도 그대로) */}
-      <form className="mb-5 grid grid-cols-2 gap-2 rounded-2xl border border-line bg-white p-4 md:grid-cols-[1.6fr_1fr_0.9fr_0.9fr_auto] md:items-end md:gap-3 md:p-5">
+      <form className="mb-5 grid grid-cols-2 gap-2 rounded-2xl border border-line bg-white p-4 md:grid-cols-[1.5fr_0.9fr_0.9fr_0.9fr_1fr_auto] md:items-end md:gap-3 md:p-5">
         <label className="col-span-2 md:col-span-1">
           <span className="field-label">검색</span>
           <input name="q" defaultValue={filters.q} placeholder="이름 · 휴대폰 · 예약번호 · 주문번호" className={input} />
@@ -71,6 +72,16 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
         <label>
           <span className="field-label">까지</span>
           <DatePicker name="to" defaultValue={filters.to ?? ''} clearable />
+        </label>
+        <label className="col-span-2 md:col-span-1">
+          <span className="field-label">정렬</span>
+          <select name="sort" defaultValue={filters.sort ?? (filters.q ? 'date_desc' : 'date_asc')} className={select}>
+            {Object.entries(SORTS).map(([k, v]) => (
+              <option key={k} value={k}>
+                {v}
+              </option>
+            ))}
+          </select>
         </label>
         <div className="col-span-2 flex gap-2 md:col-span-1">
           <button type="submit" className={buttonClass('primary', 'cs', 'flex-1 md:flex-none')}>

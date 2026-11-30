@@ -86,12 +86,24 @@ export const STATUS_FILTERS = {
 } as const;
 export type StatusFilter = keyof typeof STATUS_FILTERS;
 
+/**
+ * 목록 정렬(2026-12-01). 결제순은 예약 생성 시각 기준 — 자리 선점 후 10분 안에 결제하므로 결제 순서와 같다.
+ */
+export const SORTS = {
+  date_asc: '이용일 빠른 순',
+  date_desc: '이용일 늦은 순',
+  paid: '결제 최신순',
+} as const;
+export type BookingSort = keyof typeof SORTS;
+
 export interface ListFilters {
   q?: string;
   status?: StatusFilter;
   /** 이용일 범위(YYYY-MM-DD). from 미지정 시 오늘부터 */
   from?: string;
   to?: string;
+  /** 없으면 검색어가 있을 때 이용일 늦은 순, 없을 때 이용일 빠른 순 */
+  sort?: BookingSort;
   page?: number;
 }
 
@@ -119,10 +131,12 @@ export async function listBookings(f: ListFilters): Promise<{ items: BookingList
     if (f.to) query = query.lte('date', f.to);
   }
 
+  const sort: BookingSort = f.sort ?? (q ? 'date_desc' : 'date_asc');
+  if (sort === 'paid') query = query.order('created_at', { ascending: false });
+  else query = query.order('date', { ascending: sort === 'date_asc' }).order('created_at', { ascending: sort === 'date_asc' });
+
   const page = Math.max(1, f.page ?? 1);
   const { data, count, error } = await query
-    .order('date', { ascending: !q })
-    .order('created_at', { ascending: true })
     .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
   if (error) throw new Error(error.message);
   return { items: ((data ?? []) as unknown as Row[]).map(toItem), total: count ?? 0 };
