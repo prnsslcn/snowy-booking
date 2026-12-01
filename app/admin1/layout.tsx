@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#e4eaf1' };
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#ffffff' };
 
 /**
  * 관리자 리뉴얼 시안(/admin1, 2026-12-01~) — Dashboard v21 UI 구조 + 스노위 남색.

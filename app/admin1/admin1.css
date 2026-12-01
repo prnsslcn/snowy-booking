@@ -36,7 +36,7 @@
 
 /* Dashboard v21 토큰 — 레퍼런스 tokens.css 와 같은 이름(x- 접두), 파랑 자리는 스노위 남색 */
 @theme static {
-  --color-x-page: #e4eaf1;
+  --color-x-page: #ffffff; /* 바깥 바탕 — 2026-12-01 흰색(틀 구조·여백·모서리는 그대로) */
   --color-x-frame: #ffffff;
   --color-x-panel: #f1f4f8;
   --color-x-card: #ffffff;
