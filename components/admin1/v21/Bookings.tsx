@@ -106,7 +106,7 @@ function RowMenu({ b }: { b: BookingListItem }) {
           onDone={menu.close}
           items={[
             { label: '예약 상세', icon: 'eye', href: `/admin1/bookings/${b.id}` },
-            { label: '현장 배정', icon: 'pin', href: `/admin/board?date=${b.date}` },
+            { label: '현장 배정', icon: 'pin', href: `/admin1/board?date=${b.date}` },
             ...(b.guestPhone ? [{ label: `전화 ${formatPhone(b.guestPhone)}`, icon: 'send', href: `tel:${b.guestPhone}`, external: true }] : []),
           ]}
         />
@@ -176,7 +176,7 @@ export function Bookings1({
         <Link href="/admin1/bookings" className={cx(BTN.sm, BTN.outline)}>
           <Icon name="x" size={15} /> 초기화
         </Link>
-        <Link href="/admin/board" className={cx(BTN.sm, BTN.blue, BTN.shine)}>
+        <Link href="/admin1/board" className={cx(BTN.sm, BTN.blue, BTN.shine)}>
           <Icon name="pin" size={16} stroke={2} /> 현장 배정
         </Link>
       </PageHead>

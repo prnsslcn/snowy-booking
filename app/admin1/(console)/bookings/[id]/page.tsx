@@ -150,7 +150,7 @@ export default async function BookingDetail1Page({ params }: { params: Promise<{
 
         <div className="grid min-w-0 gap-3 @max-[900px]/main:-order-1">
           <Card title="현장" delay={120}>
-            <OnSiteActions bookingId={b.id} status={b.status} date={b.date} seat={b.unitLabel} />
+            <OnSiteActions bookingId={b.id} status={b.status} date={b.date} seat={b.unitLabel} boardPath="/admin1/board" />
           </Card>
 
           {b.source === 'online' ? (

@@ -30,7 +30,7 @@ export const useApp = () => useContext(AppCtx);
 /** 위 탭(레퍼런스 TABS 자리) */
 const TABS = [
   { href: '/admin1', label: '대시보드' },
-  { href: '/admin/board', label: '현장 배정' },
+  { href: '/admin1/board', label: '현장 배정' },
   { href: '/admin1/bookings', label: '예약 관리' },
   { href: '/admin/calendar', label: '운영 달력' },
   { href: '/admin/sales', label: '매출' },
@@ -434,13 +434,13 @@ function UnlockCard({ onNavigate }: { onNavigate: () => void }) {
       <p className="mt-1 text-xs text-white/[.78]">손님 도착 시 빈자리 배정</p>
       <div className="mt-2.5 flex items-center gap-1">
         <Link
-          href="/admin/board"
+          href="/admin1/board"
           className="inline-flex h-[38px] items-center rounded-full bg-[#141414] px-[15px] text-[12.5px] font-medium text-white [transition:background_.2s,transform_.25s_var(--ease-x)] hover:bg-black active:[transform:scale(.95)]"
           onClick={onNavigate}
         >
           배치도 열기
         </Link>
-        <Link href="/admin/board" className={cx(CIRCLE.base, CIRCLE.sm, CIRCLE.white, CIRCLE.go)} aria-label="현장 배정" onClick={onNavigate}>
+        <Link href="/admin1/board" className={cx(CIRCLE.base, CIRCLE.sm, CIRCLE.white, CIRCLE.go)} aria-label="현장 배정" onClick={onNavigate}>
           <Icon name="arrowUpRight" size={17} />
         </Link>
       </div>

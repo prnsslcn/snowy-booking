@@ -172,10 +172,10 @@ function OnSiteCard({ d, seated, waiting, total }: { d: string; seated: number; 
           오늘 이용 예약
         </span>
         <span className="inline-flex gap-1">
-          <Link href="/admin/board" className={cx(BTN.base, BTN.blue, BTN.shine, 'h-10 px-5 text-[14.5px]')}>
+          <Link href="/admin1/board" className={cx(BTN.base, BTN.blue, BTN.shine, 'h-10 px-5 text-[14.5px]')}>
             현장 배정
           </Link>
-          <Link href="/admin/board" className={cx(CIRCLE.base, CIRCLE.blue, CIRCLE.go, 'size-10')} aria-label="현장 배정 열기">
+          <Link href="/admin1/board" className={cx(CIRCLE.base, CIRCLE.blue, CIRCLE.go, 'size-10')} aria-label="현장 배정 열기">
             <Icon name="arrowUpRight" size={19} />
           </Link>
         </span>
@@ -441,7 +441,7 @@ function OccupancyGauge({ d, modes, upcoming7, occ7 }: { d: string; modes: { id:
     <section className={cx(CARD, LIFT, 'flex flex-col gap-3.5 short:gap-2')} style={css({ '--d': d })}>
       <header className={cx(CARD_HEAD, RV)} style={css({ '--i': 0 })}>
         <h3 className={H3}>점유율</h3>
-        <Link href="/admin/board" className={cx(CIRCLE.base, CIRCLE.go)} aria-label="현장 배정">
+        <Link href="/admin1/board" className={cx(CIRCLE.base, CIRCLE.go)} aria-label="현장 배정">
           <Icon name="arrowUpRight" size={19} />
         </Link>
       </header>

@@ -18,12 +18,15 @@ export function OnSiteActions({
   status,
   date,
   seat,
+  boardPath = '/admin/board',
 }: {
   bookingId: string;
   status: string;
   date: string;
   /** 입실(특수는 등록) 뒤의 자리. 그 전이면 null */
   seat: string | null;
+  /** 현장 배정 화면 주소(/admin1 에서는 /admin1/board) */
+  boardPath?: string;
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -51,7 +54,7 @@ export function OnSiteActions({
       {status === 'confirmed' && (
         <>
           <p className="text-[13px] text-ink-2">손님이 도착하면 현장 배정 화면에서 원하는 빈자리를 골라 배정·입실합니다.</p>
-          <Link href={`/admin/board?date=${date}`} className={buttonClass('tint', 'cs', 'w-full')}>
+          <Link href={`${boardPath}?date=${date}`} className={buttonClass('tint', 'cs', 'w-full')}>
             현장 배정 열기
           </Link>
         </>
