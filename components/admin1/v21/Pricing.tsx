@@ -50,7 +50,7 @@ export function Pricing1({ products, peaks, holidays, today }: { products: Produ
   return (
     <>
       <PageHead title="요금" crumbs={[{ label: '개요', href: '/admin1' }, { label: '요금' }]}>
-        <Link href="/admin/settings" className={cx(BTN.sm, BTN.outline)}>
+        <Link href="/admin1/settings" className={cx(BTN.sm, BTN.outline)}>
           <Icon name="calendar" size={16} /> 성수기·공휴일 설정
         </Link>
       </PageHead>
@@ -121,7 +121,7 @@ export function Pricing1({ products, peaks, holidays, today }: { products: Produ
           <section className={CARD} style={css({ '--d': '300ms' })}>
             <header className={cx(CARD_HEAD, RV)} style={css({ '--i': 0 })}>
               <h3 className={H3}>주말 요금일</h3>
-              <Link href="/admin/settings" className={cx(CIRCLE.base, CIRCLE.sm, CIRCLE.go)} aria-label="성수기·공휴일 설정">
+              <Link href="/admin1/settings" className={cx(CIRCLE.base, CIRCLE.sm, CIRCLE.go)} aria-label="성수기·공휴일 설정">
                 <Icon name="arrowUpRight" size={17} />
               </Link>
             </header>

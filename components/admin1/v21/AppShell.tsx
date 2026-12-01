@@ -40,7 +40,7 @@ const TABS = [
 const HOME_LINKS = [
   { href: '/admin1/units', label: '유닛·점검', icon: 'home' },
   { href: '/admin1/pricing', label: '요금', icon: 'tag' },
-  { href: '/admin/settings', label: '운영 설정', icon: 'settings' },
+  { href: '/admin1/settings', label: '운영 설정', icon: 'settings' },
 ];
 
 function isOn(pathname: string, href: string) {
@@ -179,7 +179,7 @@ function TopBar({ onMenu, email, notices, prefs, setPrefs }: { onMenu: () => voi
               </span>
               <Toggle on={prefs.reduced} onChange={(reduced) => setPrefs({ reduced })} label="움직임 줄이기" />
             </div>
-            <Link href="/admin/settings" className={cx(BTN.sm, BTN.soft, 'w-full')} onClick={settings.close}>
+            <Link href="/admin1/settings" className={cx(BTN.sm, BTN.soft, 'w-full')} onClick={settings.close}>
               <Icon name="settings" size={16} /> 운영 설정
             </Link>
           </Popover>
@@ -265,7 +265,7 @@ function TopBar({ onMenu, email, notices, prefs, setPrefs }: { onMenu: () => voi
             <Menu
               onDone={me.close}
               items={[
-                { label: '운영 설정', icon: 'settings', href: '/admin/settings' },
+                { label: '운영 설정', icon: 'settings', href: '/admin1/settings' },
                 { label: '이전 관리자 화면', icon: 'statement', href: '/admin', external: true },
                 { label: '손님 사이트 열기', icon: 'globe', href: '/', external: true },
                 { divider: true },
@@ -450,12 +450,13 @@ function UnlockCard({ onNavigate }: { onNavigate: () => void }) {
 
 /* ───────── Main: 화면마다 다시 내려앉음 · 3초 뒤 settled ───────── */
 function Main({ booting, children }: { booting: boolean; children: ReactNode }) {
-  const [settled, setSettled] = useState(!booting);
+  // 레퍼런스는 화면을 옮기면 처음부터 settled(빠른 등장)였지만, 스노위는 옮길 때마다 카드가 차례로 내려앉는 연출을 끝까지 —
+  // 첫 진입·이동 모두 3초 뒤 settled(그 뒤 새로 생기는 것만 빠르게). 첫 진입만 패널 등장 + --base 560ms.
+  const [settled, setSettled] = useState(false);
   useEffect(() => {
-    if (!booting) return;
     const t = setTimeout(() => setSettled(true), 3000);
     return () => clearTimeout(t);
-  }, [booting]);
+  }, []);
   return (
     <main
       className={cx(
