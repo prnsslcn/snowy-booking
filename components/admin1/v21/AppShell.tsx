@@ -290,7 +290,8 @@ function Sidebar({ onNavigate, today, stuck, drawer }: { onNavigate: () => void;
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const hello = '안녕하세요, 관리자님!'.split(' ');
-  const overviewOn = TABS.some((t) => isOn(pathname, t.href));
+  // '개요'는 대시보드(/admin1)에서만 켜짐 — 다른 탭 화면은 위 탭과 펼친 목록(파란 글자)으로 표시 (2026-12-02)
+  const overviewOn = pathname === '/admin1';
   let k = 0;
 
   const quick = [
