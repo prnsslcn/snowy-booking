@@ -33,7 +33,7 @@ const TABS = [
   { href: '/admin1/board', label: '현장 배정' },
   { href: '/admin1/bookings', label: '예약 관리' },
   { href: '/admin1/calendar', label: '운영 달력' },
-  { href: '/admin/sales', label: '매출' },
+  { href: '/admin1/sales', label: '매출' },
 ];
 
 /** HOME 묶음 아래 링크(레퍼런스 Legacy Statement · Projection · Account 자리) */

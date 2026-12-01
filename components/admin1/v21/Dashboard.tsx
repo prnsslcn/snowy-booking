@@ -258,7 +258,7 @@ function ReportCard({ d, href, month }: { d: string; href: string; month: number
           <a href={href} className={cx(CIRCLE.base, CIRCLE.white, TIP, 'hover:bg-[#e8e8e8]')} aria-label="이번 달 보고서 내려받기" data-tip="엑셀 내려받기">
             <Icon name="doc" size={18} />
           </a>
-          <Link href="/admin/sales" className={cx(CIRCLE.base, CIRCLE.white, CIRCLE.go, 'hover:bg-[#e8e8e8]')} aria-label="매출 화면">
+          <Link href="/admin1/sales" className={cx(CIRCLE.base, CIRCLE.white, CIRCLE.go, 'hover:bg-[#e8e8e8]')} aria-label="매출 화면">
             <Icon name="arrowUpRight" size={18} />
           </Link>
         </span>
@@ -343,7 +343,7 @@ function NextSevenCard({ d, data, reportHref }: { d: string; data: Dashboard1Dat
                 items={[
                   { label: '이번 달 보고서(엑셀)', icon: 'download', href: reportHref, external: true },
                   { label: '예약 목록', icon: 'statement', href: '/admin1/bookings' },
-                  { label: '매출 화면', icon: 'chart', href: '/admin/sales' },
+                  { label: '매출 화면', icon: 'chart', href: '/admin1/sales' },
                 ]}
               />
             </Popover>

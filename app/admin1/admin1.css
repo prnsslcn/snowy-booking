@@ -148,6 +148,9 @@
 @keyframes x-cal-slide-left { from { opacity: 0.85; transform: translateX(8px); } }
 @keyframes x-cal-slide-right { from { opacity: 0.85; transform: translateX(-8px); } }
 @keyframes x-grow-x { from { transform: scaleX(0); } }
+/* 차트(레퍼런스 Charts) — 도넛 조각이 휘감기며, 추세선이 왼쪽부터 */
+@keyframes x-seg-in { from { stroke-dasharray: 0 100; } }
+@keyframes x-wipe { from { clip-path: inset(0 100% 0 0); } }
 @keyframes x-twinkle {
   0%, 100% { opacity: 0.2; transform: scale(0.6) rotate(0); }
   50% { opacity: 1; transform: scale(1.1) rotate(45deg); }

@@ -10,6 +10,7 @@ import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 
 import { BTN, CARD, CARD_ACTIONS, CARD_HEAD, CHIP, CIRCLE, DOT, INPUT, LIFT, RV } from '@/components/admin1/v21/cls';
+import { Sparkline } from '@/components/admin1/v21/Charts';
 import { Icon } from '@/components/admin1/v21/Icon';
 import { Avatar, CountUp, css, cx, Dropdown, Empty, Menu, PageHead, Popover, Segmented, useToggle } from '@/components/admin1/v21/ui';
 import type { BookingListItem } from '@/lib/admin/bookings';
@@ -37,10 +38,11 @@ const FORMATS = {
   count: (v: number) => `${Math.round(v)}건`,
   won: (v: number) => `₩${Math.round(v).toLocaleString('ko-KR')}`,
   plain: (v: number) => String(Math.round(v)),
+  pct: (v: number) => `${(Math.round(v * 10) / 10).toFixed(1)}%`,
 };
 
 /** value 는 올라가는 숫자(kind 로 표기), text 를 주면 그 글자를 그대로(서버 화면에서도 쓰게 함수 대신 이름으로 받는다) */
-export function StatCard({ d, icon, label, value = 0, kind = 'plain', text, note, tone, href }: { d: string; icon: string; label: string; value?: number; kind?: keyof typeof FORMATS; text?: string; note?: string; tone?: 'dark' | 'blue'; href?: string }) {
+export function StatCard({ d, icon, label, value = 0, kind = 'plain', text, note, tone, href, spark }: { d: string; icon: string; label: string; value?: number; kind?: keyof typeof FORMATS; text?: string; note?: string; tone?: 'dark' | 'blue'; href?: string; spark?: number[] }) {
   const body = (
     <>
       <div className={cx('flex items-center gap-2.5', RV)} style={css({ '--i': 0 })}>
@@ -63,6 +65,11 @@ export function StatCard({ d, icon, label, value = 0, kind = 'plain', text, note
         <p className={cx('mt-auto text-[12.5px]', tone ? 'text-white/[.62]' : 'text-x-muted', RV)} style={css({ '--i': 2 })}>
           {note}
         </p>
+      )}
+      {spark && spark.length > 0 && (
+        <div className={cx('-mx-5 -mb-[18px] mt-auto', RV)} style={css({ '--i': 2 })}>
+          <Sparkline values={spark} color={tone ? '#fff' : undefined} />
+        </div>
       )}
     </>
   );
