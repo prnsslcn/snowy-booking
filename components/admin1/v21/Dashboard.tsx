@@ -84,7 +84,7 @@ function OccupancyBreakdown({ d, data, hidden }: { d: string; data: Dashboard1Da
             onChange={setRange}
             label="기간"
           />
-          <Link href="/admin/calendar" className={cx(CIRCLE.base, CIRCLE.go)} aria-label="운영 달력">
+          <Link href="/admin1/calendar" className={cx(CIRCLE.base, CIRCLE.go)} aria-label="운영 달력">
             <Icon name="arrowUpRight" size={19} />
           </Link>
         </div>

@@ -32,7 +32,7 @@ const TABS = [
   { href: '/admin1', label: '대시보드' },
   { href: '/admin1/board', label: '현장 배정' },
   { href: '/admin1/bookings', label: '예약 관리' },
-  { href: '/admin/calendar', label: '운영 달력' },
+  { href: '/admin1/calendar', label: '운영 달력' },
   { href: '/admin/sales', label: '매출' },
 ];
 
