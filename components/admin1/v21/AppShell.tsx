@@ -1,8 +1,8 @@
 'use client';
 
 /*
-  /admin1 틀 — Dashboard v21 의 App.jsx(Shell·Main) · layout/Brand · TopBar · Sidebar · widgets/UnlockCard 를 그대로 옮김.
-  모양은 레퍼런스 shell.css · dashboard.css(unlock) 를 규칙마다 Tailwind 클래스로 옮긴 것(키프레임은 app/admin1/admin1.css).
+  /admin1 틀 — Dashboard v21 의 App.jsx(Shell·Main) · layout/Brand · TopBar · Sidebar 를 그대로 옮김(사이드바 아래 현장 배정 카드는 2026-12-02 뺌).
+  모양은 레퍼런스 shell.css 를 규칙마다 Tailwind 클래스로 옮긴 것(키프레임은 app/admin1/admin1.css).
   등장 연출도 레퍼런스와 같다: 첫 진입 3.2초 동안 booting(패널이 올라오고 카드가 --base 560ms 뒤 차례로),
   화면을 옮기면 본문만 다시 내려앉고 3초 뒤 settled(새로 생기는 줄은 빠르게). 데이터·메뉴만 스노위 것.
 */
@@ -385,66 +385,7 @@ function Sidebar({ onNavigate, today, stuck, drawer }: { onNavigate: () => void;
         ))}
       </nav>
 
-      <UnlockCard onNavigate={onNavigate} />
     </aside>
-  );
-}
-
-/* ───────── 현장 배정 카드 — 레퍼런스 UnlockCard(떠다니는 작은 대시보드 그림) ───────── */
-const UA_CARD = 'absolute rounded-[14px] border border-white/40 bg-white/[.18] p-[9px] shadow-[0_14px_30px_-14px_rgba(0,20,80,.6)] backdrop-blur-[6px]';
-const SPARK = 'absolute bg-white [clip-path:polygon(50%_0,62%_38%,100%_50%,62%_62%,50%_100%,38%_62%,0_50%,38%_38%)]';
-
-function UnlockCard({ onNavigate }: { onNavigate: () => void }) {
-  return (
-    <section className="relative isolate mt-auto flex min-h-[180px] flex-col items-start overflow-hidden rounded-x-lg bg-x-blue px-4 py-3.5 text-white [animation:x-card-in_.75s_var(--ease-x)_.95s_both] short:hidden">
-      <div className="pointer-events-none absolute top-3.5 right-2.5 -z-[1] h-[150px] w-[140px]" aria-hidden="true">
-        <span
-          className={cx(
-            UA_CARD,
-            'top-0 right-1 flex h-[66px] w-20 items-end gap-[5px] rotate-[7deg] [animation:x-card-in_.8s_var(--ease-x)_1.25s_both,x-float_5s_ease-in-out_2s_infinite]',
-          )}
-        >
-          {['45%', '80%', '60%', '95%'].map((h, i) => (
-            <i
-              key={h}
-              className="h-[var(--h)] flex-1 origin-bottom rounded-[4px] bg-white [animation:x-grow-up_.8s_var(--ease-x)_both] [animation-delay:var(--dl)]"
-              style={css({ '--h': h, '--dl': `${1.5 + i * 0.1}s` })}
-            />
-          ))}
-        </span>
-        <span className={cx(UA_CARD, 'top-[62px] right-[66px] h-[52px] w-[86px] -rotate-[6deg] [animation:x-card-in_.8s_var(--ease-x)_1.4s_both,x-float_6s_ease-in-out_2.6s_infinite]')}>
-          <svg viewBox="0 0 60 30" className="size-full overflow-visible">
-            <path
-              d="M3 24 17 15l11 6 13-13 16 5"
-              pathLength="1"
-              className="fill-none stroke-white [stroke-dasharray:1] [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:2.6] [animation:x-draw_1.4s_var(--ease-x)_1.8s_both]"
-            />
-          </svg>
-        </span>
-        <span className="absolute top-20 right-1.5 grid size-[38px] place-items-center rounded-full bg-white text-x-blue shadow-[0_10px_20px_-8px_rgba(0,20,80,.6)] [animation:x-pop-in_.6s_var(--ease-x-spring)_1.7s_both,x-coin-flip_5s_ease-in-out_2.6s_infinite]">
-          <Icon name="snow" size={20} stroke={2} />
-        </span>
-        <span className={cx(SPARK, 'top-10 right-[104px] size-3 animate-x-twinkle')} />
-        <span className={cx(SPARK, 'top-[118px] right-10 size-[9px] animate-x-twinkle [animation-delay:2.8s]')} />
-      </div>
-      <span className="grid size-[34px] place-items-center rounded-full bg-white/[.22] animate-x-key-pulse">
-        <Icon name="pin" size={17} stroke={2} />
-      </span>
-      <h3 className="mt-auto max-w-[130px] text-[19px] leading-[1.15] font-semibold tracking-[-0.025em]">현장 배정</h3>
-      <p className="mt-1 text-xs text-white/[.78]">손님 도착 시 빈자리 배정</p>
-      <div className="mt-2.5 flex items-center gap-1">
-        <Link
-          href="/admin1/board"
-          className="inline-flex h-[38px] items-center rounded-full bg-[#141414] px-[15px] text-[12.5px] font-medium text-white [transition:background_.2s,transform_.25s_var(--ease-x)] hover:bg-black active:[transform:scale(.95)]"
-          onClick={onNavigate}
-        >
-          배치도 열기
-        </Link>
-        <Link href="/admin1/board" className={cx(CIRCLE.base, CIRCLE.sm, CIRCLE.white, CIRCLE.go)} aria-label="현장 배정" onClick={onNavigate}>
-          <Icon name="arrowUpRight" size={17} />
-        </Link>
-      </div>
-    </section>
   );
 }
 
@@ -462,7 +403,7 @@ function Main({ booting, children }: { booting: boolean; children: ReactNode }) 
       className={cx(
         '@container/main min-w-0 rounded-[22px] bg-x-panel px-5 pt-4 pb-[18px] [grid-area:main] compact:px-5 compact:pt-5 compact:pb-6 max-[720px]:px-3.5 max-[720px]:pt-[18px] max-[720px]:pb-[22px]',
         // 한 화면 맞춤: 본문만 안에서 스크롤, 대시보드는 남은 높이를 나눠 가짐
-        'fit:min-h-0 fit:overflow-y-auto fit:[scrollbar-width:thin] fit:has-[>[data-dash]]:flex fit:has-[>[data-dash]]:flex-col',
+        'fit:min-h-0 fit:overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden fit:has-[>[data-dash]]:flex fit:has-[>[data-dash]]:flex-col',
         settled && 'settled',
         booting && 'animate-x-panel-in',
       )}

@@ -92,8 +92,6 @@
   --animate-x-bob: x-bob 2.4s ease-in-out infinite;
   --animate-x-ripple: x-ripple 4.8s ease-out infinite;
   --animate-x-lead: x-lead 0.7s var(--ease-x) both;
-  --animate-x-key-pulse: x-key-pulse 2.6s ease-out 2s infinite;
-  --animate-x-twinkle: x-twinkle 2.4s ease-in-out 1.9s infinite;
   --animate-x-pulse: x-pulse 2s infinite;
 }
 
@@ -107,9 +105,7 @@
 @keyframes x-pop-in { from { opacity: 0; transform: scale(0.4); } }
 @keyframes x-slide-right { from { opacity: 0; transform: translateX(-26px); } }
 @keyframes x-slide-left { from { opacity: 0; transform: translateX(30px); } }
-@keyframes x-grow-up { from { transform: scaleY(0); } }
 @keyframes x-draw { from { stroke-dashoffset: 1; } }
-@keyframes x-float { 50% { transform: translateY(-7px); } }
 @keyframes x-pulse {
   0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-x-blue) 50%, transparent); }
   70% { box-shadow: 0 0 0 9px transparent; }
@@ -136,14 +132,6 @@
 @keyframes x-bar-up { from { height: 0; } }
 @keyframes x-lead { from { transform: scaleX(0); } }
 @keyframes x-tick-in { from { opacity: 0; transform: scale(0.25); } }
-@keyframes x-key-pulse {
-  0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.45); }
-  70%, 100% { box-shadow: 0 0 0 12px rgba(255, 255, 255, 0); }
-}
-@keyframes x-coin-flip {
-  0%, 70%, 100% { transform: rotateY(0); }
-  85% { transform: rotateY(180deg); }
-}
 /* 달력(레퍼런스 pages.css) — 달을 넘기면 옆으로 살짝, 이번 달 막대가 왼쪽부터 */
 @keyframes x-cal-slide-left { from { opacity: 0.85; transform: translateX(8px); } }
 @keyframes x-cal-slide-right { from { opacity: 0.85; transform: translateX(-8px); } }
@@ -151,10 +139,6 @@
 /* 차트(레퍼런스 Charts) — 도넛 조각이 휘감기며, 추세선이 왼쪽부터 */
 @keyframes x-seg-in { from { stroke-dasharray: 0 100; } }
 @keyframes x-wipe { from { clip-path: inset(0 100% 0 0); } }
-@keyframes x-twinkle {
-  0%, 100% { opacity: 0.2; transform: scale(0.6) rotate(0); }
-  50% { opacity: 1; transform: scale(1.1) rotate(45deg); }
-}
 
 /* ───────── 전역 규칙(클래스로 대신 못 하는 것) ───────── */
 @layer base {

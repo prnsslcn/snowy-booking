@@ -256,7 +256,7 @@ export function Board1({ groups, date, today }: { groups: BoardGroup[]; date: st
             </div>
           </header>
 
-          <div className="hidden overflow-x-auto md:block">
+          <div className="hidden overflow-x-auto [scrollbar-width:none] md:block [&::-webkit-scrollbar]:hidden">
             <div
               className="grid min-w-[600px] gap-x-[3px]"
               style={{ gridTemplateColumns: `repeat(${MAP_COLS}, minmax(0, 1fr))`, gridTemplateRows: 'auto 72px 128px 72px auto' }}

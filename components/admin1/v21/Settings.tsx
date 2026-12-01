@@ -351,7 +351,7 @@ function HolidayCard({ holidays, range }: { holidays: Holiday[]; range: { from: 
       <p className={cx('mt-1 text-[12.5px] text-x-muted', RV)} style={css({ '--i': 1 })}>
         오늘부터 {dot(range.to)}까지(불러오기도 이 기간만). 공휴일과 그 전날은 주말 요금. 임시공휴일은 직접 추가하거나 다시 불러오세요. 이미 있는 날짜는 덮어쓰지 않습니다.
       </p>
-      <ul className="mt-2 grid max-h-[340px] gap-0.5 overflow-y-auto overscroll-contain pr-1 [scrollbar-width:thin]">
+      <ul className="mt-2 grid max-h-[340px] gap-0.5 overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {holidays.map((h, k) => (
           <Item
             key={h.date}
