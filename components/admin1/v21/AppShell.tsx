@@ -122,7 +122,8 @@ function TopBar({ onMenu, email, notices, prefs, setPrefs }: { onMenu: () => voi
         <Icon name="menu" size={20} />
       </button>
 
-      <nav className="relative isolate flex min-w-0 gap-2 overflow-x-auto p-0.5 [scrollbar-width:none] max-[720px]:order-3 max-[720px]:w-full [&::-webkit-scrollbar]:hidden" ref={nav} aria-label="주요 메뉴">
+      {/* 탭이 다 들어가는 폭(900px+)에서는 잘라내지 않음 — 남색 알약이 끝 탭에서 튕겨 나갔다 돌아올 때 잘리지 않게. 좁은 화면만 가로 스크롤 */}
+      <nav className="relative isolate flex min-w-0 gap-2 overflow-x-auto p-0.5 [scrollbar-width:none] max-[720px]:order-3 max-[720px]:w-full min-[900px]:overflow-visible [&::-webkit-scrollbar]:hidden" ref={nav} aria-label="주요 메뉴">
         <span
           className="absolute top-0.5 left-0 -z-[1] h-[52px] rounded-full bg-x-blue [transition:transform_.55s_var(--ease-x-spring),width_.5s_var(--ease-x),opacity_.3s] animate-x-ind-in max-[720px]:h-11"
           ref={ind}
