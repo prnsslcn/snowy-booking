@@ -11,9 +11,9 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { createContext, Fragment, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 
-import { BADGE, BTN, CIRCLE, POP_H4 } from '@/components/admin1/v21/cls';
+import { BADGE, CIRCLE, POP_H4 } from '@/components/admin1/v21/cls';
 import { Icon } from '@/components/admin1/v21/Icon';
-import { Avatar, css, cx, Menu, Popover, Segmented, Toggle, useToggle } from '@/components/admin1/v21/ui';
+import { Avatar, css, cx, Menu, Popover, useToggle } from '@/components/admin1/v21/ui';
 import { DialogHost } from '@/components/ui/Dialog';
 import { createClient } from '@/lib/supabase/client';
 
@@ -83,11 +83,10 @@ function Brand() {
 /* ───────── TopBar: 회색 알약 탭 아래로 남색 알약이 미끄러짐 + 설정·알림·계정 ───────── */
 const TOOL = 'size-[52px] [animation:x-pop-in_.6s_var(--ease-x-spring)_both] [animation-delay:calc(.5s+var(--i)*.08s)] max-[720px]:size-11';
 
-function TopBar({ onMenu, email, notices, prefs, setPrefs }: { onMenu: () => void; email: string; notices: Notice[]; prefs: Prefs; setPrefs: (p: Partial<Prefs>) => void }) {
+function TopBar({ onMenu, email, notices }: { onMenu: () => void; email: string; notices: Notice[] }) {
   const pathname = usePathname();
   const nav = useRef<HTMLElement>(null);
   const ind = useRef<HTMLSpanElement>(null);
-  const settings = useToggle();
   const bell = useToggle();
   const me = useToggle();
   const logout = useLogout();
@@ -117,13 +116,16 @@ function TopBar({ onMenu, email, notices, prefs, setPrefs }: { onMenu: () => voi
   }, [active]);
 
   return (
-    <header className="sticky top-3.5 z-30 flex min-w-0 items-center gap-4 bg-x-frame py-0.5 [grid-area:top] max-[720px]:flex-wrap max-[720px]:gap-2.5">
+    <header className="sticky top-0 z-30 -mt-3.5 flex min-w-0 items-center gap-4 bg-x-frame pt-4 pb-0.5 [grid-area:top] before:pointer-events-none before:absolute before:inset-y-0 before:-right-[22px] before:-left-[100vw] before:-z-[1] before:bg-x-frame before:content-[''] max-[720px]:flex-wrap max-[720px]:gap-2.5 max-[720px]:before:-right-3">
+      {/* 화면 맨 위에 붙고(-mt + pt 로 제자리 유지), 흰 바탕을 왼쪽 로고 칸·오른쪽 여백까지 넓혀 스크롤되는 본문이 비치지 않게(2026-12-02) */}
       <button type="button" className={cx(CIRCLE.base, CIRCLE.soft, 'hidden max-[1020px]:-order-1 max-[1020px]:inline-grid')} onClick={onMenu} aria-label="메뉴 열기">
         <Icon name="menu" size={20} />
       </button>
 
-      {/* 탭이 다 들어가는 폭(900px+)에서는 잘라내지 않음 — 남색 알약이 끝 탭에서 튕겨 나갔다 돌아올 때 잘리지 않게. 좁은 화면만 가로 스크롤 */}
-      <nav className="relative isolate flex min-w-0 gap-2 overflow-x-auto p-0.5 [scrollbar-width:none] max-[720px]:order-3 max-[720px]:w-full min-[900px]:overflow-visible [&::-webkit-scrollbar]:hidden" ref={nav} aria-label="주요 메뉴">
+      {/* 탭이 다 들어가는 폭(900px+)에서는 잘라내지 않음 — 남색 알약이 끝 탭에서 튕겨 나갔다 돌아올 때 잘리지 않게. 좁은 화면만 가로 스크롤.
+          폰(<720)은 둘째 줄을 화면 좌우 끝까지: 왼쪽 74px = 로고 칸 42 + 칸 사이 20 + 바깥 여백 12, 오른쪽 12 — 안쪽 여백 12 (2026-12-02).
+          탭 좌우 여백 = clamp(9px, 12.5vw − 35px, 20px): 폰 폭(360~430)과 상관없이 마지막 '매출' 탭이 오른쪽 끝에 약 31px 걸쳐 보여 옆으로 밀 수 있다는 걸 알게 함 */}
+      <nav className="relative isolate flex min-w-0 gap-2 overflow-x-auto p-0.5 [scrollbar-width:none] max-[720px]:order-3 max-[720px]:-mr-3 max-[720px]:ml-[-74px] max-[720px]:w-[calc(100%+86px)] max-[720px]:max-w-none max-[720px]:px-3 min-[900px]:overflow-visible [&::-webkit-scrollbar]:hidden" ref={nav} aria-label="주요 메뉴">
         <span
           className="absolute top-0.5 left-0 -z-[1] h-[52px] rounded-full bg-x-blue [transition:transform_.55s_var(--ease-x-spring),width_.5s_var(--ease-x),opacity_.3s] animate-x-ind-in max-[720px]:h-11"
           ref={ind}
@@ -138,7 +140,7 @@ function TopBar({ onMenu, email, notices, prefs, setPrefs }: { onMenu: () => voi
               data-tab={t.href}
               className={cx(
                 // backwards(채우지 않음): 채우면 탭마다 자기 층이 생겨 아래로 미끄러지는 남색 알약을 가린다(레퍼런스 주석)
-                "relative inline-flex h-[52px] flex-none items-center rounded-full px-[22px] text-[15.5px] font-medium whitespace-nowrap [transition:color_.35s] [animation:x-rise_.6s_var(--ease-x)_backwards] [animation-delay:calc(.3s+var(--i)*.06s)] before:absolute before:inset-0 before:-z-[2] before:rounded-[inherit] before:bg-x-soft before:[transition:background_.25s] before:content-[''] max-[1280px]:px-[17px] max-[1280px]:text-[14.5px] max-[720px]:h-11",
+                "relative inline-flex h-[52px] flex-none items-center rounded-full px-[22px] text-[15.5px] font-medium whitespace-nowrap [transition:color_.35s] [animation:x-rise_.6s_var(--ease-x)_backwards] [animation-delay:calc(.3s+var(--i)*.06s)] before:absolute before:inset-0 before:-z-[2] before:rounded-[inherit] before:bg-x-soft before:[transition:background_.25s] before:content-[''] max-[1280px]:px-[17px] max-[1280px]:text-[14.5px] max-[720px]:h-11 max-[720px]:px-[clamp(9px,calc(12.5vw-35px),20px)] max-[720px]:text-[14px]",
                 on ? 'text-white' : 'text-x-tab hover:text-x-ink hover:before:bg-x-soft-2',
               )}
               style={css({ '--i': i })}
@@ -151,41 +153,6 @@ function TopBar({ onMenu, email, notices, prefs, setPrefs }: { onMenu: () => voi
       </nav>
 
       <div className="ml-auto flex items-center gap-2.5">
-        <div className="relative">
-          <button
-            type="button"
-            className={cx(CIRCLE.base, CIRCLE.soft, TOOL, 'hover:[&_svg]:[transform:rotate(90deg)] [&_svg]:[transition:transform_.6s_var(--ease-x-spring)]', settings.open && CIRCLE.open)}
-            onClick={settings.toggle}
-            aria-label="화면 설정"
-            style={css({ '--i': 0 })}
-          >
-            <Icon name="settings" size={20} />
-          </button>
-          <Popover open={settings.open} onClose={settings.close} className="grid w-[280px] gap-3.5 p-4">
-            <h4 className={POP_H4}>화면</h4>
-            <Segmented
-              size="sm"
-              label="화면 밀도"
-              items={[
-                { value: 'default', label: '기본' },
-                { value: 'compact', label: '촘촘하게' },
-              ]}
-              value={prefs.density === 'compact' ? 'compact' : 'default'}
-              onChange={(density) => setPrefs({ density })}
-            />
-            <div className="flex items-center justify-between gap-3">
-              <span className="grid">
-                <strong className="text-[13.5px] font-medium">움직임 줄이기</strong>
-                <em className="text-xs text-x-muted not-italic">등장 애니메이션을 끕니다</em>
-              </span>
-              <Toggle on={prefs.reduced} onChange={(reduced) => setPrefs({ reduced })} label="움직임 줄이기" />
-            </div>
-            <Link href="/admin1/settings" className={cx(BTN.sm, BTN.soft, 'w-full')} onClick={settings.close}>
-              <Icon name="settings" size={16} /> 운영 설정
-            </Link>
-          </Popover>
-        </div>
-
         <div className="relative">
           <button
             type="button"
@@ -280,26 +247,21 @@ function TopBar({ onMenu, email, notices, prefs, setPrefs }: { onMenu: () => voi
   );
 }
 
-/* ───────── Sidebar: 인사말(단어별) · HOME(개요 + 펼침) · 바로가기 · 현장 배정 카드 ───────── */
+/* ───────── Sidebar: 인사말(단어별) · HOME(개요 + 펼침) — 바로가기·현장 배정 카드는 2026-12-02 뺌 ───────── */
 const SIDE_LABEL = 'mt-5 mb-2 ml-1 text-[11.5px] font-medium tracking-[0.08em] text-x-faint animate-x-fade-in [animation-delay:calc(.6s+var(--k)*.06s)]';
 const SIDE_ITEM =
   'flex h-11 items-center gap-3 rounded-full px-4 text-left text-[15px] [transition:background_.25s,color_.25s,transform_.3s_var(--ease-x)] animate-x-slide-right [animation-delay:calc(.6s+var(--k)*.06s)]';
 const SIDE_ON = 'bg-x-solid text-white';
 const SIDE_OFF = 'text-x-ink-2 hover:bg-x-soft hover:[transform:translateX(3px)]';
 
-function Sidebar({ onNavigate, today, stuck, drawer }: { onNavigate: () => void; today: string; stuck: number; drawer: boolean }) {
+function Sidebar({ onNavigate, drawer }: { onNavigate: () => void; drawer: boolean }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const hello = '안녕하세요, 관리자님!'.split(' ');
-  // '개요'는 대시보드(/admin1)에서만 켜짐 — 다른 탭 화면은 위 탭과 펼친 목록(파란 글자)으로 표시 (2026-12-02)
-  const overviewOn = pathname === '/admin1';
+  // '개요' = 위 탭 다섯 화면(대시보드·현장 배정·예약 관리·운영 달력·매출) 묶음 — 그중 하나면 켜짐(레퍼런스 Overview 와 같게, 2026-12-02 되돌림)
+  const overviewOn = TABS.some((t) => isOn(pathname, t.href));
   let k = 0;
 
-  const quick = [
-    { href: `/admin1/bookings?from=${today}&to=${today}`, label: '오늘 예약', icon: 'door' },
-    { href: '/admin1/bookings?status=cancel_requested', label: stuck ? `환불 처리 중 ${stuck}` : '환불 처리 중', icon: 'alert' },
-    { href: '/admin1/bookings?status=pending_payment', label: '결제 대기', icon: 'clock' },
-  ];
 
   return (
     <aside
@@ -375,18 +337,6 @@ function Sidebar({ onNavigate, today, stuck, drawer }: { onNavigate: () => void;
         ))}
       </nav>
 
-      <div className={cx(SIDE_LABEL, 'flex items-center justify-between pr-2.5')} style={css({ '--k': k++ })}>
-        바로가기
-      </div>
-      <nav className="mb-7 grid gap-1">
-        {quick.map((q) => (
-          <Link key={q.label} href={q.href} className={cx(SIDE_ITEM, SIDE_OFF)} style={css({ '--k': k++ })} onClick={onNavigate}>
-            <Icon name={q.icon} size={19} />
-            {q.label}
-          </Link>
-        ))}
-      </nav>
-
     </aside>
   );
 }
@@ -416,7 +366,7 @@ function Main({ booting, children }: { booting: boolean; children: ReactNode }) 
   );
 }
 
-export function AppShell({ email, today, stuck, notices, children }: { email: string; today: string; stuck: number; notices: Notice[]; children: ReactNode }) {
+export function AppShell({ email, notices, children }: { email: string; notices: Notice[]; children: ReactNode }) {
   const pathname = usePathname();
   const [drawer, setDrawer] = useState(false);
   const [booting, setBooting] = useState(true);
@@ -464,8 +414,8 @@ export function AppShell({ email, today, stuck, notices, children }: { email: st
         )}
       >
         <Brand />
-        <TopBar onMenu={() => setDrawer(true)} email={email} notices={notices} prefs={prefs} setPrefs={setPrefs} />
-        <Sidebar onNavigate={() => setDrawer(false)} today={today} stuck={stuck} drawer={drawer} />
+        <TopBar onMenu={() => setDrawer(true)} email={email} notices={notices} />
+        <Sidebar onNavigate={() => setDrawer(false)} drawer={drawer} />
         {drawer && <div className="fixed inset-0 z-[85] hidden bg-[rgba(14,14,18,.3)] [animation:x-fade-in_.3s_both] max-[1020px]:block" onClick={() => setDrawer(false)} />}
         <Main key={pathname} booting={booting}>
           {children}

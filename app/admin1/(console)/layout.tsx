@@ -1,7 +1,6 @@
 import { AppShell, type Notice } from '@/components/admin1/v21/AppShell';
 import { requireAdmin } from '@/lib/admin/auth';
 import { formatDateTimeKorean } from '@/lib/format';
-import { kstToday } from '@/lib/policy/booking-window';
 import { createAdminClient } from '@/lib/supabase/admin';
 
 /** 로그인한 관리자만 — 아니면 /admin/login 으로(proxy 도 /admin* 을 막는다). */
@@ -25,7 +24,7 @@ export default async function Console1Layout({ children }: { children: React.Rea
     icon: 'alert',
   }));
   return (
-    <AppShell email={admin.email} today={kstToday()} stuck={notices.length} notices={notices}>
+    <AppShell email={admin.email} notices={notices}>
       {children}
     </AppShell>
   );
