@@ -398,6 +398,16 @@ export function AppShell({ email, notices, children }: { email: string; notices:
   const [booting, setBooting] = useState(true);
   const [prefs, setPrefsState] = useState<Prefs>({ density: 'default', reduced: false });
 
+  // 서버가 그린 화면은 스크립트가 붙기 전까지 움직임을 멈춰 둔다(admin1.css data-x-live) —
+  // 붙는 동안 바쁜 메인 스레드에 등장 앞부분이 먹혀 빨라 보이던 것. 레퍼런스(SPA)처럼 그림이 준비된 뒤 처음부터 재생
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    root.dataset.xLive = '1';
+    return () => {
+      delete root.dataset.xLive;
+    };
+  }, []);
+
   // 첫 진입: 3.2초 동안 긴 등장(레퍼런스 store.jsx)
   useEffect(() => {
     const t = setTimeout(() => setBooting(false), 3200);
@@ -430,6 +440,7 @@ export function AppShell({ email, notices, children }: { email: string; notices:
   return (
     <AppCtx.Provider value={{ booting, prefs, setPrefs }}>
       <div
+        data-x-shell
         className={cx(
           'mx-auto my-3.5 grid min-h-[calc(100vh-28px)] w-[min(1440px,calc(100%-80px))] grid-cols-[252px_minmax(0,1fr)] grid-rows-[auto_1fr] gap-x-6 gap-y-3.5 rounded-x-xl bg-x-frame pt-3.5 pr-[22px] pb-4 pl-[26px] animate-x-shell-in [grid-template-areas:"brand_top"_"side_main"]',
           'max-[1280px]:grid-cols-[224px_minmax(0,1fr)] max-[1280px]:gap-x-5',

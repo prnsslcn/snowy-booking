@@ -156,6 +156,15 @@
   }
 }
 
+/* 스크립트가 붙기 전(서버가 그린 첫 화면)에는 등장 움직임을 멈춰 둔다 — 멈춘 동안은 지연도 흐르지 않아
+   붙는 순간(AppShell 이 html[data-x-live] 를 켬) 레퍼런스와 같은 시간표로 처음부터 재생된다 */
+html:not([data-x-live]) [data-x-shell],
+html:not([data-x-live]) [data-x-shell] *,
+html:not([data-x-live]) [data-x-shell] *::before,
+html:not([data-x-live]) [data-x-shell] *::after {
+  animation-play-state: paused !important;
+}
+
 /* 화면 설정 '움직임 줄이기' · 시스템 설정 — 레퍼런스 base.css 그대로 */
 [data-motion='reduced'] *,
 [data-motion='reduced'] *::before,
