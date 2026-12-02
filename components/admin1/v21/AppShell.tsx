@@ -244,9 +244,8 @@ function TopBar({ onMenu, email, notices }: { onMenu: () => void; email: string;
             <Menu
               onDone={me.close}
               items={[
-                { label: '운영 설정', icon: 'settings', href: '/admin1/settings' },
-                { label: '이전 관리자 화면', icon: 'statement', href: '/admin', external: true },
-                { label: '손님 사이트 열기', icon: 'globe', href: '/', external: true },
+                { label: '이전 관리자 페이지', icon: 'statement', href: '/admin', external: true },
+                { label: '메인 홈페이지', icon: 'globe', href: '/', external: true },
                 { divider: true },
                 { label: '로그아웃', icon: 'logout', danger: true, onClick: logout },
               ]}

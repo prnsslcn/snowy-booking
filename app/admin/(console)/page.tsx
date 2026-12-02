@@ -22,7 +22,19 @@ export default async function DashboardPage() {
 
   return (
     <>
-      <AdminTitle title="대시보드" />
+      <AdminTitle
+        title="대시보드"
+        aside={
+          // 새 관리자 화면(/admin1) 시안으로 가는 입구(2026-12-02)
+          <Link
+            href="/admin1"
+            className="inline-flex h-9 items-center gap-1.5 rounded-full bg-glacier px-4 text-[13px] font-semibold tracking-[0.02em] text-white transition-colors hover:bg-ink"
+          >
+            Beta
+            <span aria-hidden>↗</span>
+          </Link>
+        }
+      />
 
       {/* 환불 실패·처리 중 — 가장 먼저 보이게 */}
       {d.stuckRefunds.length > 0 && (
