@@ -419,8 +419,9 @@ export function AppShell({ email, notices, children }: { email: string; notices:
     try {
       const saved = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}') as Partial<Prefs>;
       // 서버 렌더에는 브라우저 저장소가 없어 첫 그림 뒤에 맞춘다(초기값으로 읽으면 하이드레이션 불일치)
+      // 보기 바꾸기(밀도)는 대시보드 머리와 함께 뺐다(2026-12-02) — 예전에 저장한 촘촘·집중 보기가 남아 있어도 기본 보기로
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      setPrefsState((p) => ({ ...p, ...saved }));
+      setPrefsState((p) => ({ ...p, ...saved, density: 'default' }));
     } catch {
       /* 저장소를 못 쓰면 기본값 */
     }

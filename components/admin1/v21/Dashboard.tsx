@@ -18,7 +18,7 @@ import { useApp } from '@/components/admin1/v21/AppShell';
 import { AreaChart } from '@/components/admin1/v21/Charts';
 import { BIG, BTN, CARD, CARD_ACTIONS, CARD_HEAD, CHIP, CIRCLE, DOT, H3, LIFT, POP_H4, RV } from '@/components/admin1/v21/cls';
 import { Icon } from '@/components/admin1/v21/Icon';
-import { Checkbox, compactWon, CountUp, css, cx, Dropdown, full, Menu, PageHead, Popover, useToggle } from '@/components/admin1/v21/ui';
+import { Checkbox, compactWon, CountUp, css, cx, Dropdown, full, Menu, Popover, useToggle } from '@/components/admin1/v21/ui';
 import type { Dashboard1Data, WeekCell } from '@/lib/admin/dashboard1';
 
 const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
@@ -39,11 +39,11 @@ const LINE_COLORS = ['var(--color-x-blue)', 'var(--color-x-blue-2)', 'var(--colo
 const CLOSED: Record<string, string> = { closed: '휴장', locked: '예약 잠금', out_of_season: '시즌 외', business_closed: '영업 종료', none: '운영 안 함' };
 const isOpen = (c: WeekCell) => (c.dayStatus === 'open' || c.dayStatus === 'sold_out') && c.total > 0;
 
-function OccupancyBreakdown({ d, data, hidden }: { d: string; data: Dashboard1Data; hidden: Set<string> }) {
+function OccupancyBreakdown({ d, data }: { d: string; data: Dashboard1Data }) {
   const [range, setRange] = useState<'this' | 'next'>('this');
   const from = range === 'this' ? 0 : 7;
   const days = data.days.slice(from, from + 7);
-  const rows = data.grid.map((g, j) => ({ ...g, color: LINE_COLORS[j % LINE_COLORS.length] })).filter((g) => !hidden.has(g.type));
+  const rows = data.grid.map((g, j) => ({ ...g, color: LINE_COLORS[j % LINE_COLORS.length] }));
   const series = rows.map((g) => ({
     id: g.type,
     label: g.name,
@@ -88,9 +88,7 @@ function OccupancyBreakdown({ d, data, hidden }: { d: string; data: Dashboard1Da
         </ul>
       </div>
 
-      {rows.length === 0 ? (
-        <p className="py-[30px] text-center text-[13.5px] text-x-muted">모든 상품을 숨겼습니다.</p>
-      ) : (
+      {rows.length > 0 && (
         <div key={range} className={cx('flex min-h-0 flex-1 flex-col', RV)} style={css({ '--i': 2 })}>
           <AreaChart
             labels={days.map((day, k) => (range === 'this' && k === 0 ? '오늘' : dot(day)))}
@@ -569,19 +567,10 @@ function OccupancyGauge({ d, modes, upcoming7, occ7 }: { d: string; modes: { id:
 }
 
 /* ───────── 화면 ───────── */
-const VIEWS = [
-  { value: 'default', label: '기본 보기' },
-  { value: 'compact', label: '촘촘한 보기' },
-  { value: 'focus', label: '집중 보기' },
-] as const;
-
 /** 대시보드 칸 — 레퍼런스 .dash · .dash-row · .dash-stack · .dash-pair */
 const GRID = 'grid gap-3 compact:gap-3.5 fit:min-h-0';
 
 export function Dashboard1({ data }: { data: Dashboard1Data }) {
-  const { prefs, setPrefs } = useApp();
-  const filter = useToggle();
-  const [hiddenTypes, setHiddenTypes] = useState<Set<string>>(() => new Set());
 
   const totalUnits = data.occupancy.reduce((s, o) => s + o.total, 0);
   const totalSold = data.occupancy.reduce((s, o) => s + o.sold, 0);
@@ -595,49 +584,13 @@ export function Dashboard1({ data }: { data: Dashboard1Data }) {
   const occ7 = cap7 ? (sold7 / cap7) * 100 : 0;
   const pct = (s: number, t: number) => (t ? (s / t) * 100 : 0);
 
-  const toggleType = (t: string) =>
-    setHiddenTypes((s) => {
-      const next = new Set(s);
-      if (next.has(t)) next.delete(t);
-      else next.add(t);
-      return next;
-    });
-
   return (
     <>
-      <PageHead title="운영 현황" crumbs={[{ label: '개요' }, { label: '오늘' }]}>
-        <Dropdown split value={prefs.density} options={[...VIEWS]} onChange={(density) => setPrefs({ density })} label="보기 바꾸기" />
-        <div className="inline-flex items-center gap-1.5">
-          <a href={reportHref} className={cx(BTN.sm, BTN.outline, BTN.inDrop)}>
-            보고서
-          </a>
-          <a href={reportHref} className={CIRCLE.base} aria-label="이번 달 보고서 내려받기">
-            <Icon name="share" size={18} />
-          </a>
-        </div>
-        <div className="relative inline-flex items-center gap-1.5">
-          <button type="button" className={cx(BTN.sm, BTN.outline, BTN.inDrop, filter.open && BTN.open)} onClick={filter.toggle} aria-expanded={filter.open}>
-            상품
-            {hiddenTypes.size > 0 && <span className={CHIP.blue}>{data.grid.length - hiddenTypes.size}</span>}
-          </button>
-          <button type="button" className={cx(CIRCLE.base, filter.open && CIRCLE.open)} onClick={filter.toggle} aria-label="상품 거르기">
-            <Icon name="filter" size={18} />
-          </button>
-          <Popover open={filter.open} onClose={filter.close} className="grid gap-2.5 p-3.5">
-            <h4 className={POP_H4}>점유에 보일 상품</h4>
-            {data.grid.map((g) => (
-              <Checkbox key={g.type} checked={!hiddenTypes.has(g.type)} onChange={() => toggleType(g.type)}>
-                {g.name}
-              </Checkbox>
-            ))}
-          </Popover>
-        </div>
-      </PageHead>
 
       {/* 본문 패널이 좁으면(<760px, 예: 1024 태블릿 가로) 한 화면 맞춤을 풀고 위아래로 쌓아 패널 안에서 스크롤 */}
       <div data-dash className={cx(GRID, 'fit:flex-1 fit:grid-rows-[minmax(0,1.05fr)_minmax(0,1fr)] @max-[760px]/main:flex-none! @max-[760px]/main:grid-rows-none!')}>
         <div className={cx(GRID, 'grid-cols-[minmax(0,1fr)_minmax(0,1.04fr)] nofit:@max-[900px]/main:grid-cols-1 @max-[760px]/main:grid-cols-1')}>
-          <OccupancyBreakdown d="0ms" data={data} hidden={hiddenTypes} />
+          <OccupancyBreakdown d="0ms" data={data} />
           <div className={cx(GRID, 'min-w-0 grid-rows-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)] nofit:grid-rows-none @max-[760px]/main:grid-rows-none!')}>
             <OnSiteCard d="90ms" seated={seated} waiting={waiting} total={data.todayBookings.length} />
             <RevenueCard
