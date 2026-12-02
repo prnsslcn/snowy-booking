@@ -5,14 +5,14 @@
   모양은 레퍼런스 dashboard.css 를 규칙마다 Tailwind 클래스로 옮긴 것(키프레임은 app/admin1/admin1.css).
     ExpenseBreakdown → 점유 점 격자(상품 × 날짜, 이번 7일/다음 7일)
     ClassCard        → 오늘 현장(입실·도착 대기) + 현장 배정
-    ReceivedCard     → 매출(이번 달 / 오늘 이용 / 앞으로 7일 — 꺾쇠로 넘김)
+    ReceivedCard     → 매출(이번 달 / 오늘 이용 / 앞으로 7일 — 좌우로 쓸어 넘김 + 인디케이터)
     ReportCard       → 월말 보고서(엑셀)
     IncomeSources    → 앞으로 7일 상품별 예약 금액(빗금 막대)
     BalanceGauge     → 점유율 게이지(오늘 / 내일 / 7일)
 */
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { useApp } from '@/components/admin1/v21/AppShell';
 import { BIG, BTN, CARD, CARD_ACTIONS, CARD_HEAD, CHIP, CIRCLE, DOT, H3, LIFT, POP_H4, RV, TIP } from '@/components/admin1/v21/cls';
@@ -191,37 +191,148 @@ function OnSiteCard({ d, seated, waiting, total }: { d: string; seated: number; 
 /* ───────── 매출 (ReceivedCard) ───────── */
 /** 매출(이번 달 · 오늘 이용 · 앞으로 7일 — 좌우 화살표로 넘김) — 1층. 넓고 낮게: 이름 왼쪽 · 금액 오른쪽 */
 function RevenueCard({ d, items }: { d: string; items: { label: string; value: number; note: string }[] }) {
+  const { booting, prefs } = useApp();
   const [k, setK] = useState(0);
-  const item = items[k];
-  const step = (n: number) => setK((cur) => (cur + n + items.length) % items.length);
+  const [run, setRun] = useState(0); // 넘길 때마다 +1 — 새로 들어온 칸의 금액을 0부터 다시 셈
+  const [dx, setDx] = useState(0);
+  const [dragging, setDragging] = useState(false);
+  const viewRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ x: number; t: number; w: number; id: number } | null>(null);
+  const touched = useRef(false);
+  const [boot] = useState(booting); // 첫 진입 여부는 처음 값으로 고정
+  const last = items.length - 1;
+  const go = (n: number) => {
+    touched.current = true;
+    const next = Math.max(0, Math.min(last, n));
+    if (next !== k) setRun((r) => r + 1);
+    setK(next);
+  };
+
+  // 넘길 수 있다는 걸 알려 주기 — 카드가 다 내려앉은 뒤 한 번, 1/3 쯤 넘어가는 척하다 돌아옴(손대면 생략)
+  useEffect(() => {
+    const t = setTimeout(
+      () => {
+        const el = trackRef.current;
+        if (!el || touched.current || prefs.reduced || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        // 구간마다 곡선을 따로: 천천히 밀려 나가 멈칫(감속) → 잠깐 머묾 → 부드럽게 돌아와 사뿐히 안착
+        el.animate(
+          [
+            { transform: 'translateX(0)', easing: 'cubic-bezier(0.45, 0, 0.2, 1)' },
+            { transform: 'translateX(-33%)', offset: 0.4, easing: 'linear' },
+            { transform: 'translateX(-33%)', offset: 0.5, easing: 'cubic-bezier(0.5, 0, 0.15, 1)' },
+            { transform: 'translateX(0)' },
+          ],
+          { duration: 1900 },
+        );
+      },
+      boot ? 2300 : 1500,
+    );
+    return () => clearTimeout(t);
+    // 처음 한 번만
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const onDown = (e: React.PointerEvent) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    touched.current = true;
+    trackRef.current?.getAnimations().forEach((a) => a.cancel());
+    drag.current = { x: e.clientX, t: e.timeStamp, w: viewRef.current?.clientWidth ?? 1, id: e.pointerId };
+    setDragging(true);
+  };
+  const onMove = (e: React.PointerEvent) => {
+    const g = drag.current;
+    if (!g || g.id !== e.pointerId) return;
+    let v = e.clientX - g.x;
+    if (Math.abs(v) > 6 && !viewRef.current?.hasPointerCapture(e.pointerId)) viewRef.current?.setPointerCapture(e.pointerId);
+    // 양 끝에서는 고무줄처럼 1/3 만
+    if ((k === 0 && v > 0) || (k === last && v < 0)) v /= 3;
+    setDx(v);
+  };
+  const onUp = (e: React.PointerEvent) => {
+    const g = drag.current;
+    if (!g || g.id !== e.pointerId) return;
+    drag.current = null;
+    const v = e.clientX - g.x;
+    const speed = v / Math.max(1, e.timeStamp - g.t);
+    if (v < -g.w * 0.18 || speed < -0.45) go(k + 1);
+    else if (v > g.w * 0.18 || speed > 0.45) go(k - 1);
+    setDx(0);
+    setDragging(false);
+  };
 
   return (
-    <section className={cx(CARD, LIFT, '@container grid min-h-[92px] content-center fit:min-h-0')} style={css({ '--d': d })}>
-      {/* 카드 폭이 좁으면(420px 미만) 이름 아래 금액 */}
-      <div className="flex items-center justify-between gap-4 @max-[420px]:flex-col @max-[420px]:items-start @max-[420px]:gap-2">
-      <div className={cx('flex min-w-0 items-center gap-3', RV)} style={css({ '--i': 0 })}>
-        {/* 넘김 버튼 — 좌우 40px(태블릿 손가락 크기) */}
-        <span className="flex flex-none gap-1.5">
-          <button type="button" className={cx(CIRCLE.base, 'size-10')} onClick={() => step(-1)} aria-label="이전 기간">
-            <Icon name="chevronLeft" size={18} />
-          </button>
-          <button type="button" className={cx(CIRCLE.base, 'size-10')} onClick={() => step(1)} aria-label="다음 기간">
-            <Icon name="chevronRight" size={18} />
-          </button>
-        </span>
-        <span key={k} className="grid min-w-0 [animation:x-rise_.45s_var(--ease-x)_both]">
-          <span className="truncate text-[15px] text-x-muted">{item.label}</span>
-          <span className="inline-flex items-center gap-1.5 text-[15px] font-medium">
-            {item.note}
-            <span className="grid size-[17px] place-items-center rounded-full text-x-green shadow-[inset_0_0_0_1.2px_currentColor] animate-x-bob">
-              <Icon name="arrowUpRight" size={10} stroke={2.2} />
-            </span>
-          </span>
-        </span>
+    <section className={cx(CARD, LIFT, '@container/rev grid min-h-[92px] content-center overflow-hidden fit:min-h-0')} style={css({ '--d': d })}>
+      {/* 좌우로 쓸어 넘김(터치·마우스) · ←/→ 키 */}
+      <div
+        ref={viewRef}
+        tabIndex={0}
+        role="group"
+        aria-roledescription="carousel"
+        aria-label={`매출 — ${items[k].label}`}
+        className="-mx-[18px] -my-4 cursor-grab touch-pan-y py-4 outline-none select-none active:cursor-grabbing focus-visible:shadow-[inset_0_0_0_2px_var(--color-x-blue)] compact:-m-[18px] compact:py-[18px] @max-[420px]/rev:pb-8"
+        onPointerDown={onDown}
+        onPointerMove={onMove}
+        onPointerUp={onUp}
+        onPointerCancel={onUp}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowRight') go(k + 1);
+          else if (e.key === 'ArrowLeft') go(k - 1);
+        }}
+      >
+        <div
+          ref={trackRef}
+          className="flex"
+          style={{
+            transform: `translateX(calc(${-k * 100}% + ${dx}px))`,
+            transition: dragging ? 'none' : 'transform .55s var(--ease-x)',
+          }}
+        >
+          {items.map((item, i) => (
+            <div
+              key={item.label}
+              aria-hidden={i !== k}
+              className="@container w-full flex-none px-[18px]"
+            >
+              {/* 카드 폭이 좁으면(420px 미만) 이름 아래 금액 */}
+              <div className="flex items-center justify-between gap-4 @max-[420px]:flex-col @max-[420px]:items-start @max-[420px]:gap-2">
+                <span className={cx('grid min-w-0', RV)} style={css({ '--i': 0 })}>
+                  <span className="truncate text-[15px] text-x-muted">{item.label}</span>
+                  <span className="inline-flex items-center gap-1.5 text-[15px] font-medium">
+                    {item.note}
+                    <span className="grid size-[17px] place-items-center rounded-full text-x-green shadow-[inset_0_0_0_1.2px_currentColor] animate-x-bob">
+                      <Icon name="arrowUpRight" size={10} stroke={2.2} />
+                    </span>
+                  </span>
+                </span>
+                <strong className={cx(BIG, 'text-[min(34px,9cqi)] compact:text-[min(30px,9cqi)]', RV)} style={css({ '--i': 1 })}>
+                  {/* 보이는 칸만 셈: 첫 칸은 카드가 떠오르는 때에 맞춰, 넘겨 들어온 칸은 바로 */}
+                  ₩ {i === k ? <CountUp key={run} value={item.value} delay={run === 0 ? (boot ? 1080 : 520) : 0} /> : full(item.value)}
+                </strong>
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
-      <strong className={cx(BIG, 'text-[min(34px,9cqi)] compact:text-[min(30px,9cqi)]', RV)} style={css({ '--i': 1 })}>
-        ₩ <CountUp value={item.value} />
-      </strong>
+      {/* 인디케이터 — 지금 칸은 길게, 눌러서 이동 */}
+      <div className={cx('absolute inset-x-0 bottom-2 flex justify-center gap-1', RV)} style={css({ '--i': 2 })}>
+        {items.map((item, i) => (
+          <button
+            key={item.label}
+            type="button"
+            onClick={() => go(i)}
+            aria-label={item.label}
+            aria-current={i === k}
+            className="group grid h-4 place-items-center px-0.5"
+          >
+            <span
+              className={cx(
+                'block h-1.5 rounded-full [transition:width_.45s_var(--ease-x),background-color_.3s]',
+                i === k ? 'w-4 bg-x-ink' : 'w-1.5 bg-x-soft-2 group-hover:bg-x-faint',
+              )}
+            />
+          </button>
+        ))}
       </div>
     </section>
   );
@@ -231,8 +342,10 @@ function RevenueCard({ d, items }: { d: string; items: { label: string; value: n
 const RING =
   "before:absolute before:right-[-90px] before:bottom-[-90px] before:-z-[1] before:size-[220px] before:rounded-full before:border before:border-white/[.08] before:animate-x-ripple before:content-[''] after:absolute after:right-[-90px] after:bottom-[-90px] after:-z-[1] after:size-[220px] after:rounded-full after:border after:border-white/[.08] after:animate-x-ripple after:[animation-delay:2.4s] after:content-['']";
 
-/** 전체 매출 — 월말 보고서 카드 자리(2026-12-02 교체). 이번 시즌 12.01 ~ 03.02(이용일), 매출 화면과 같은 기준 */
-function TotalRevenueCard({ d, amount, count, from, to }: { d: string; amount: number; count: number; from: string; to: string }) {
+/** 전체 매출 — 월말 보고서 카드 자리(2026-12-02 교체). 첫 매출 이용일 ~ 결제된 마지막 이용일, 매출 화면과 같은 기준 */
+function TotalRevenueCard({ d, amount, count, from, to }: { d: string; amount: number; count: number; from: string | null; to: string | null }) {
+  const { booting } = useApp();
+  const [boot] = useState(booting);
   const md = (iso: string) => `${iso.slice(5, 7)}.${iso.slice(8)}`;
   return (
     <section className={cx(CARD, RING, '@container isolate grid min-h-[92px] content-center overflow-hidden bg-[#070f19] text-white fit:min-h-0')} style={css({ '--d': d })}>
@@ -244,12 +357,12 @@ function TotalRevenueCard({ d, amount, count, from, to }: { d: string; amount: n
         <span className="grid min-w-0">
           <span className="truncate text-[15px] text-white/[.72]">전체 매출</span>
           <span className="truncate text-[13px] text-white/[.5] tabular-nums">
-            {md(from)} ~ {md(to)} · {count.toLocaleString('ko-KR')}건
+            {from && to ? `${md(from)} ~ ${md(to)} · ${count.toLocaleString('ko-KR')}건` : '아직 매출 없음'}
           </span>
         </span>
       </div>
       <strong className={cx('text-[min(34px,9cqi)] leading-[1.1] font-medium tracking-[-0.035em] whitespace-nowrap tabular-nums compact:text-[min(30px,9cqi)]', RV)} style={css({ '--i': 1 })}>
-        ₩ <CountUp value={amount} />
+        ₩ <CountUp value={amount} delay={boot ? 1170 : 610} />
       </strong>
       </div>
     </section>
