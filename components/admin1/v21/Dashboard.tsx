@@ -4,7 +4,7 @@
   /admin1 대시보드 — Dashboard v21 pages/Dashboard.jsx 와 위젯 6개를 그대로 옮기고 데이터만 스노위 것으로.
   모양은 레퍼런스 dashboard.css 를 규칙마다 Tailwind 클래스로 옮긴 것(키프레임은 app/admin1/admin1.css).
     ExpenseBreakdown → 점유 점 격자(상품 × 날짜, 이번 7일/다음 7일)
-    ClassCard        → 오늘 현장(입실·도착 대기) + 현장 배정
+    ClassCard        → 오늘 현장(오늘 예약·이용 중 / 이용 전) + 현장 배정
     ReceivedCard     → 매출(이번 달 / 오늘 이용 / 앞으로 7일 — 좌우로 쓸어 넘김 + 인디케이터)
     ReportCard       → 월말 보고서(엑셀)
     IncomeSources    → 앞으로 7일 상품별 예약 금액(빗금 막대)
@@ -150,7 +150,7 @@ function OccupancyBreakdown({ d, data, hidden }: { d: string; data: Dashboard1Da
 }
 
 /* ───────── 오늘 현장 (ClassCard) ───────── */
-/** 오늘 예약 | 미도착 — 좌우 두 칸(2026-12-02). 윗줄 = 이름 + 칩/버튼, 아래 = 큰 숫자(한 화면 맞춤에서 낮아도 다 보이게) */
+/** 오늘 예약 | 이용 전 — 좌우 두 칸(2026-12-02). 윗줄 = 이름 + 칩/버튼, 아래 = 큰 숫자(한 화면 맞춤에서 낮아도 다 보이게) */
 function OnSiteCard({ d, seated, waiting, total }: { d: string; seated: number; waiting: number; total: number }) {
   const box = '@container isolate flex min-h-[118px] flex-col justify-between gap-2 overflow-hidden px-5 py-4 text-white compact:min-h-[140px] fit:min-h-0 short:py-3';
   const top = 'flex min-h-9 flex-wrap items-center justify-between gap-2';
@@ -160,8 +160,8 @@ function OnSiteCard({ d, seated, waiting, total }: { d: string; seated: number; 
       <section className={cx(CARD, LIFT, box, 'bg-[#0b1624]')} style={css({ '--d': d })}>
         <div className={cx(top, RV)} style={css({ '--i': 0 })}>
           <h3 className="text-[15px] text-white/[.72]">오늘 예약</h3>
-          <span className={cx(CHIP.base, 'h-6 bg-[#b9f5cf] font-semibold text-[#0d7a3c]')} title="오늘 입실(퇴실 포함)">
-            입실 {seated}
+          <span className={cx(CHIP.base, 'h-6 bg-[#b9f5cf] font-semibold text-[#0d7a3c]')} title="지금 입실해 있는 예약(퇴실 제외)">
+            이용 중 {seated}
           </span>
         </div>
         <strong className={cx(num, RV)} style={css({ '--i': 1 })}>
@@ -170,7 +170,7 @@ function OnSiteCard({ d, seated, waiting, total }: { d: string; seated: number; 
       </section>
       <section className={cx(CARD, LIFT, box, 'bg-x-blue')} style={css({ '--d': `calc(${d} + 60ms)` })}>
         <div className={cx(top, RV)} style={css({ '--i': 0 })}>
-          <h3 className="text-[15px] text-white/[.72]">미도착</h3>
+          <h3 className="text-[15px] text-white/[.72]">이용 전</h3>
           <span className="inline-flex gap-1">
             <Link href="/admin1/board" className={cx(BTN.base, 'h-9 bg-white/[.16] px-3.5 text-[13px] text-white hover:bg-white/[.26] @max-[250px]:hidden')}>
               현장 배정
@@ -190,7 +190,7 @@ function OnSiteCard({ d, seated, waiting, total }: { d: string; seated: number; 
 
 /* ───────── 매출 (ReceivedCard) ───────── */
 /** 매출(이번 달 · 오늘 이용 · 앞으로 7일 — 좌우 화살표로 넘김) — 1층. 넓고 낮게: 이름 왼쪽 · 금액 오른쪽 */
-function RevenueCard({ d, items }: { d: string; items: { label: string; value: number; note: string }[] }) {
+function RevenueCard({ d, items }: { d: string; items: { label: string; sub?: string; value: number; note: string }[] }) {
   const { booting, prefs } = useApp();
   const [k, setK] = useState(0);
   const [run, setRun] = useState(0); // 넘길 때마다 +1 — 새로 들어온 칸의 금액을 0부터 다시 셈
@@ -297,7 +297,11 @@ function RevenueCard({ d, items }: { d: string; items: { label: string; value: n
               {/* 카드 폭이 좁으면(420px 미만) 이름 아래 금액 */}
               <div className="flex items-center justify-between gap-4 @max-[420px]:flex-col @max-[420px]:items-start @max-[420px]:gap-2">
                 <span className={cx('grid min-w-0', RV)} style={css({ '--i': 0 })}>
-                  <span className="truncate text-[15px] text-x-muted">{item.label}</span>
+                  <span className="truncate text-[15px] text-x-muted">
+                    {item.label}
+                    {/* 보조 설명 — 이름 옆 작게 */}
+                    {item.sub && <span className="ml-1.5 text-[12.5px] text-x-faint">{item.sub}</span>}
+                  </span>
                   <span className="inline-flex items-center gap-1.5 text-[15px] font-medium">
                     {item.note}
                     <span className="grid size-[17px] place-items-center rounded-full text-x-green shadow-[inset_0_0_0_1.2px_currentColor] animate-x-bob">
@@ -356,9 +360,9 @@ function TotalRevenueCard({ d, amount, count, from, to }: { d: string; amount: n
         </Link>
         <span className="grid min-w-0">
           <span className="truncate text-[15px] text-white/[.72]">전체 매출</span>
-          <span className="truncate text-[13px] text-white/[.5] tabular-nums">
-            {from && to ? `${md(from)} ~ ${md(to)} · ${count.toLocaleString('ko-KR')}건` : '아직 매출 없음'}
-          </span>
+          {/* 기간 · 건수 줄을 나눔 */}
+          <span className="truncate text-[13px] text-white/[.5] tabular-nums">{from && to ? `${md(from)} ~ ${md(to)}` : '아직 매출 없음'}</span>
+          {from && to && <span className="truncate text-[15px] font-medium tabular-nums">{count.toLocaleString('ko-KR')}건</span>}
         </span>
       </div>
       <strong className={cx('text-[min(34px,9cqi)] leading-[1.1] font-medium tracking-[-0.035em] whitespace-nowrap tabular-nums compact:text-[min(30px,9cqi)]', RV)} style={css({ '--i': 1 })}>
@@ -623,7 +627,7 @@ export function Dashboard1({ data }: { data: Dashboard1Data }) {
 
   const totalUnits = data.occupancy.reduce((s, o) => s + o.total, 0);
   const totalSold = data.occupancy.reduce((s, o) => s + o.sold, 0);
-  const seated = data.todayBookings.filter((b) => b.status === 'checked_in' || b.status === 'checked_out').length;
+  const seated = data.todayBookings.filter((b) => b.status === 'checked_in').length; // 이용 중 = 입실, 퇴실은 제외
   const waiting = data.todayBookings.filter((b) => b.status === 'confirmed').length;
   const [yy, mm] = data.today.split('-').map(Number);
   const monthTo = `${data.today.slice(0, 7)}-${String(new Date(Date.UTC(yy, mm, 0)).getUTCDate()).padStart(2, '0')}`;
@@ -681,7 +685,7 @@ export function Dashboard1({ data }: { data: Dashboard1Data }) {
             <RevenueCard
               d="180ms"
               items={[
-                { label: '이번 달 매출', value: data.monthRevenue, note: `${data.monthCount}건` },
+                { label: '이번 달 매출', sub: `${Number(data.today.slice(5, 7))}월 이용일 기준`, value: data.monthRevenue, note: `${data.monthCount}건` },
                 { label: '오늘 이용 매출', value: data.next7.byDate[0]?.amount ?? 0, note: `${data.next7.byDate[0]?.count ?? 0}건` },
                 { label: '앞으로 7일 예약', value: data.next7.amount, note: `${data.next7.count}건` },
               ]}
