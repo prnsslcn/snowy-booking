@@ -150,71 +150,78 @@ function OccupancyBreakdown({ d, data, hidden }: { d: string; data: Dashboard1Da
 }
 
 /* ───────── 오늘 현장 (ClassCard) ───────── */
+/** 오늘 예약 | 미도착 — 좌우 두 칸(2026-12-02). 윗줄 = 이름 + 칩/버튼, 아래 = 큰 숫자(한 화면 맞춤에서 낮아도 다 보이게) */
 function OnSiteCard({ d, seated, waiting, total }: { d: string; seated: number; waiting: number; total: number }) {
+  const box = '@container isolate flex min-h-[118px] flex-col justify-between gap-2 overflow-hidden px-5 py-4 text-white compact:min-h-[140px] fit:min-h-0 short:py-3';
+  const top = 'flex min-h-9 flex-wrap items-center justify-between gap-2';
+  const num = 'text-[44px] leading-none font-medium tracking-[-0.04em] tabular-nums short:text-[36px]';
   return (
-    <section
-      className={cx(
-        CARD,
-        // 격자(십자) 무늬는 2026-12-02 뺌
-        'isolate flex min-h-[125px] flex-col justify-between gap-3 overflow-hidden bg-[#0b1624] px-5 py-4 text-white compact:min-h-[150px] fit:min-h-0',
-      )}
-      style={css({ '--d': d })}
-    >
-      <h3 className={cx('text-[26px] leading-[1.28] font-normal tracking-[-0.02em] text-white/[.86] @max-[560px]/main:text-[22px] short:text-[22px] [&_b]:font-semibold [&_b]:text-white', RV)} style={css({ '--i': 0 })}>
-        오늘 <b>입실 {seated}</b>
-        <br />
-        <b>도착 대기 {waiting}</b>
-      </h3>
-      <div className={cx('flex flex-wrap items-end justify-between gap-3', RV)} style={css({ '--i': 1 })}>
-        <span className="inline-flex items-center gap-2 pb-1.5 text-sm text-white/[.82]">
-          <span className={cx(CHIP.base, 'h-6 bg-[#b9f5cf] font-semibold text-[#0d7a3c]')}>{total}건</span>
-          오늘 이용 예약
-        </span>
-        <span className="inline-flex gap-1">
-          <Link href="/admin1/board" className={cx(BTN.base, BTN.blue, BTN.shine, 'h-10 px-5 text-[14.5px]')}>
-            현장 배정
-          </Link>
-          <Link href="/admin1/board" className={cx(CIRCLE.base, CIRCLE.blue, CIRCLE.go, 'size-10')} aria-label="현장 배정 열기">
-            <Icon name="arrowUpRight" size={19} />
-          </Link>
-        </span>
-      </div>
-    </section>
+    <div className="grid min-h-0 grid-cols-2 gap-3 compact:gap-3.5 @max-[400px]/main:grid-cols-1">
+      <section className={cx(CARD, LIFT, box, 'bg-[#0b1624]')} style={css({ '--d': d })}>
+        <div className={cx(top, RV)} style={css({ '--i': 0 })}>
+          <h3 className="text-[15px] text-white/[.72]">오늘 예약</h3>
+          <span className={cx(CHIP.base, 'h-6 bg-[#b9f5cf] font-semibold text-[#0d7a3c]')} title="오늘 입실(퇴실 포함)">
+            입실 {seated}
+          </span>
+        </div>
+        <strong className={cx(num, RV)} style={css({ '--i': 1 })}>
+          <CountUp value={total} />
+        </strong>
+      </section>
+      <section className={cx(CARD, LIFT, box, 'bg-x-blue')} style={css({ '--d': `calc(${d} + 60ms)` })}>
+        <div className={cx(top, RV)} style={css({ '--i': 0 })}>
+          <h3 className="text-[15px] text-white/[.72]">미도착</h3>
+          <span className="inline-flex gap-1">
+            <Link href="/admin1/board" className={cx(BTN.base, 'h-9 bg-white/[.16] px-3.5 text-[13px] text-white hover:bg-white/[.26] @max-[250px]:hidden')}>
+              현장 배정
+            </Link>
+            <Link href="/admin1/board" className={cx(CIRCLE.base, CIRCLE.white, CIRCLE.go, 'size-9')} aria-label="현장 배정 열기">
+              <Icon name="arrowUpRight" size={17} />
+            </Link>
+          </span>
+        </div>
+        <strong className={cx(num, RV)} style={css({ '--i': 1 })}>
+          <CountUp value={waiting} />
+        </strong>
+      </section>
+    </div>
   );
 }
 
 /* ───────── 매출 (ReceivedCard) ───────── */
+/** 매출(이번 달 · 오늘 이용 · 앞으로 7일 — 좌우 화살표로 넘김) — 1층. 넓고 낮게: 이름 왼쪽 · 금액 오른쪽 */
 function RevenueCard({ d, items }: { d: string; items: { label: string; value: number; note: string }[] }) {
   const [k, setK] = useState(0);
   const item = items[k];
   const step = (n: number) => setK((cur) => (cur + n + items.length) % items.length);
-  const [first, ...rest] = item.label.split(' ');
 
   return (
-    <section className={cx(CARD, LIFT, '@container flex min-h-[150px] flex-col justify-between gap-2 compact:min-h-[180px] fit:min-h-0 short:gap-1')} style={css({ '--d': d })}>
-      <div className={cx('flex items-center gap-3.5', RV)} style={css({ '--i': 0 })}>
-        <button type="button" className={cx(CIRCLE.base, CIRCLE.sm, 'short:size-8')} onClick={() => step(1)} aria-label="다음 기간">
-          <Icon name="chevronDown" size={18} />
-        </button>
-        <span key={k} className="text-[14.5px] leading-[1.25] text-x-muted [animation:x-rise_.45s_var(--ease-x)_both]">
-          {first}
-          <br />
-          {rest.join(' ')}
+    <section className={cx(CARD, LIFT, '@container grid min-h-[92px] content-center fit:min-h-0')} style={css({ '--d': d })}>
+      {/* 카드 폭이 좁으면(420px 미만) 이름 아래 금액 */}
+      <div className="flex items-center justify-between gap-4 @max-[420px]:flex-col @max-[420px]:items-start @max-[420px]:gap-2">
+      <div className={cx('flex min-w-0 items-center gap-3', RV)} style={css({ '--i': 0 })}>
+        {/* 넘김 버튼 — 좌우 40px(태블릿 손가락 크기) */}
+        <span className="flex flex-none gap-1.5">
+          <button type="button" className={cx(CIRCLE.base, 'size-10')} onClick={() => step(-1)} aria-label="이전 기간">
+            <Icon name="chevronLeft" size={18} />
+          </button>
+          <button type="button" className={cx(CIRCLE.base, 'size-10')} onClick={() => step(1)} aria-label="다음 기간">
+            <Icon name="chevronRight" size={18} />
+          </button>
         </span>
-      </div>
-      <strong className={cx(BIG, 'text-[min(36px,15.5cqi)] compact:text-[min(30px,15.5cqi)]', RV)} style={css({ '--i': 1 })}>
-        ₩ <CountUp value={item.value} />
-      </strong>
-      <div className={cx('flex items-center justify-between', RV)} style={css({ '--i': 2 })}>
-        <span className="inline-flex items-center gap-[7px] text-[17px] font-medium short:text-[15px]">
-          {item.note}
-          <span className="grid size-[19px] place-items-center rounded-full text-x-green shadow-[inset_0_0_0_1.2px_currentColor] animate-x-bob">
-            <Icon name="arrowUpRight" size={11} stroke={2.2} />
+        <span key={k} className="grid min-w-0 [animation:x-rise_.45s_var(--ease-x)_both]">
+          <span className="truncate text-[15px] text-x-muted">{item.label}</span>
+          <span className="inline-flex items-center gap-1.5 text-[15px] font-medium">
+            {item.note}
+            <span className="grid size-[17px] place-items-center rounded-full text-x-green shadow-[inset_0_0_0_1.2px_currentColor] animate-x-bob">
+              <Icon name="arrowUpRight" size={10} stroke={2.2} />
+            </span>
           </span>
         </span>
-        <button type="button" className={cx(CIRCLE.base, CIRCLE.sm, '[&_svg]:[transform:rotate(180deg)] short:size-8')} onClick={() => step(-1)} aria-label="이전 기간">
-          <Icon name="chevronDown" size={18} />
-        </button>
+      </div>
+      <strong className={cx(BIG, 'text-[min(34px,9cqi)] compact:text-[min(30px,9cqi)]', RV)} style={css({ '--i': 1 })}>
+        ₩ <CountUp value={item.value} />
+      </strong>
       </div>
     </section>
   );
@@ -224,25 +231,26 @@ function RevenueCard({ d, items }: { d: string; items: { label: string; value: n
 const RING =
   "before:absolute before:right-[-90px] before:bottom-[-90px] before:-z-[1] before:size-[220px] before:rounded-full before:border before:border-white/[.08] before:animate-x-ripple before:content-[''] after:absolute after:right-[-90px] after:bottom-[-90px] after:-z-[1] after:size-[220px] after:rounded-full after:border after:border-white/[.08] after:animate-x-ripple after:[animation-delay:2.4s] after:content-['']";
 
-/** 전체 매출 — 월말 보고서 카드 자리(2026-12-02 교체). 첫 예약 이용일부터, 매출 화면과 같은 기준 */
-function TotalRevenueCard({ d, amount, count, from }: { d: string; amount: number; count: number; from: string | null }) {
-  const since = from ? `${from.slice(0, 4)}.${Number(from.slice(5, 7))}.${Number(from.slice(8))}` : null;
+/** 전체 매출 — 월말 보고서 카드 자리(2026-12-02 교체). 이번 시즌 12.01 ~ 03.02(이용일), 매출 화면과 같은 기준 */
+function TotalRevenueCard({ d, amount, count, from, to }: { d: string; amount: number; count: number; from: string; to: string }) {
+  const md = (iso: string) => `${iso.slice(5, 7)}.${iso.slice(8)}`;
   return (
-    <section className={cx(CARD, RING, '@container isolate flex min-h-[150px] flex-col justify-between gap-3 overflow-hidden bg-[#070f19] text-white compact:min-h-[180px] fit:min-h-0 short:gap-1.5')} style={css({ '--d': d })}>
-      <div className={cx('flex items-center justify-between gap-2', RV)} style={css({ '--i': 0 })}>
-        <span className="inline-block truncate rounded-full bg-white/[.13] px-[11px] py-[5px] text-[11.5px] text-white/[.72] short:px-2.5 short:py-[3px]">
-          {since ? `${since}부터` : '이용일 기준'}
-        </span>
+    <section className={cx(CARD, RING, '@container isolate grid min-h-[92px] content-center overflow-hidden bg-[#070f19] text-white fit:min-h-0')} style={css({ '--d': d })}>
+      <div className="flex items-center justify-between gap-4 @max-[420px]:flex-col @max-[420px]:items-start @max-[420px]:gap-2">
+      <div className={cx('flex min-w-0 items-center gap-3', RV)} style={css({ '--i': 0 })}>
         <Link href="/admin1/sales" className={cx(CIRCLE.base, CIRCLE.white, CIRCLE.go, 'flex-none hover:bg-[#e8e8e8]')} aria-label="매출 화면">
           <Icon name="arrowUpRight" size={18} />
         </Link>
+        <span className="grid min-w-0">
+          <span className="truncate text-[15px] text-white/[.72]">전체 매출</span>
+          <span className="truncate text-[13px] text-white/[.5] tabular-nums">
+            {md(from)} ~ {md(to)} · {count.toLocaleString('ko-KR')}건
+          </span>
+        </span>
       </div>
-      <div className={RV} style={css({ '--i': 1 })}>
-        <h3 className="text-[15px] text-white/[.72]">전체 매출 <span className="text-[12px] text-white/[.5]">· 이용일 기준</span></h3>
-        <strong className="mt-1 block text-[min(30px,13.5cqi)] leading-[1.1] font-medium tracking-[-0.035em] whitespace-nowrap tabular-nums short:text-[min(26px,13.5cqi)]">
-          ₩ <CountUp value={amount} />
-        </strong>
-        <p className="mt-1.5 text-[13px] text-white/[.6] tabular-nums">{count.toLocaleString('ko-KR')}건</p>
+      <strong className={cx('text-[min(34px,9cqi)] leading-[1.1] font-medium tracking-[-0.035em] whitespace-nowrap tabular-nums compact:text-[min(30px,9cqi)]', RV)} style={css({ '--i': 1 })}>
+        ₩ <CountUp value={amount} />
+      </strong>
       </div>
     </section>
   );
@@ -551,22 +559,21 @@ export function Dashboard1({ data }: { data: Dashboard1Data }) {
         </div>
       </PageHead>
 
-      <div data-dash className={cx(GRID, 'fit:flex-1 fit:grid-rows-[minmax(0,1.05fr)_minmax(0,1fr)]')}>
-        <div className={cx(GRID, 'grid-cols-[minmax(0,1fr)_minmax(0,1.04fr)] nofit:@max-[900px]/main:grid-cols-1')}>
+      {/* 본문 패널이 좁으면(<760px, 예: 1024 태블릿 가로) 한 화면 맞춤을 풀고 위아래로 쌓아 패널 안에서 스크롤 */}
+      <div data-dash className={cx(GRID, 'fit:flex-1 fit:grid-rows-[minmax(0,1.05fr)_minmax(0,1fr)] @max-[760px]/main:flex-none! @max-[760px]/main:grid-rows-none!')}>
+        <div className={cx(GRID, 'grid-cols-[minmax(0,1fr)_minmax(0,1.04fr)] nofit:@max-[900px]/main:grid-cols-1 @max-[760px]/main:grid-cols-1')}>
           <OccupancyBreakdown d="0ms" data={data} hidden={hiddenTypes} />
-          <div className={cx(GRID, 'min-w-0 grid-rows-[auto_1fr]')}>
+          <div className={cx(GRID, 'min-w-0 grid-rows-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)] nofit:grid-rows-none @max-[760px]/main:grid-rows-none!')}>
             <OnSiteCard d="90ms" seated={seated} waiting={waiting} total={data.todayBookings.length} />
-            <div className={cx(GRID, 'grid-cols-2 @max-[400px]/main:grid-cols-1')}>
-              <RevenueCard
-                d="180ms"
-                items={[
-                  { label: '이번 달 매출', value: data.monthRevenue, note: `${data.monthCount}건` },
-                  { label: '오늘 이용 매출', value: data.next7.byDate[0]?.amount ?? 0, note: `${data.next7.byDate[0]?.count ?? 0}건` },
-                  { label: '앞으로 7일 예약', value: data.next7.amount, note: `${data.next7.count}건` },
-                ]}
-              />
-              <TotalRevenueCard d="270ms" amount={data.allTime.amount} count={data.allTime.count} from={data.allTime.from} />
-            </div>
+            <RevenueCard
+              d="180ms"
+              items={[
+                { label: '이번 달 매출', value: data.monthRevenue, note: `${data.monthCount}건` },
+                { label: '오늘 이용 매출', value: data.next7.byDate[0]?.amount ?? 0, note: `${data.next7.byDate[0]?.count ?? 0}건` },
+                { label: '앞으로 7일 예약', value: data.next7.amount, note: `${data.next7.count}건` },
+              ]}
+            />
+            <TotalRevenueCard d="270ms" amount={data.allTime.amount} count={data.allTime.count} from={data.allTime.from} to={data.allTime.to} />
           </div>
         </div>
         <div className={cx(GRID, 'grid-cols-[minmax(0,2.65fr)_minmax(250px,1fr)] @max-[780px]/main:grid-cols-1')}>
