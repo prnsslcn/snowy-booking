@@ -11,8 +11,9 @@ import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { css, cx } from '@/components/admin1/v21/util';
 
 /** 점들을 부드러운 곡선 경로로(레퍼런스 smooth) */
-function smooth(points: [number, number][], t = 0.18, floor = Infinity) {
-  const f = (v: number) => Math.min(v, floor).toFixed(1); // 0 아래로 출렁이지 않게(바닥선 아래로 조절점 금지)
+function smooth(points: [number, number][], t = 0.18, floor = Infinity, ceil = -Infinity) {
+  // 0 아래·최댓값(점유율 100%) 위로 출렁이지 않게 조절점을 바닥선·천장선 안으로
+  const f = (v: number) => Math.max(ceil, Math.min(v, floor)).toFixed(1);
   if (points.length < 2) return points.length ? `M${points[0][0]} ${points[0][1]}` : '';
   let d = `M${points[0][0]} ${points[0][1]}`;
   for (let k = 0; k < points.length - 1; k++) {
@@ -61,6 +62,7 @@ export function AreaChart({
   height: minHeight = 250,
   axis,
   format,
+  max: fixedMax,
 }: {
   labels: string[];
   /** 말풍선 제목(없으면 labels) */
@@ -69,8 +71,10 @@ export function AreaChart({
   height?: number;
   /** 세로 눈금 글자 */
   axis: (v: number) => string;
-  /** 말풍선 값 글자 */
-  format: (v: number) => string;
+  /** 말풍선 값 글자(j = 줄 번호, k = 칸 번호) */
+  format: (v: number, j: number, k: number) => string;
+  /** 세로 눈금 최댓값 고정(점유율 100% 등). 없으면 값에 맞춰 */
+  max?: number;
 }) {
   const [ref, size] = useSize<HTMLDivElement>();
   const { width } = size;
@@ -80,7 +84,7 @@ export function AreaChart({
   const n = labels.length;
   const iw = Math.max(width - PAD.l - PAD.r, 10);
   const ih = height - PAD.t - PAD.b;
-  const max = niceMax(Math.max(1, ...series.flatMap((s) => s.values)));
+  const max = fixedMax ?? niceMax(Math.max(1, ...series.flatMap((s) => s.values)));
   const x = (k: number) => PAD.l + (n === 1 ? iw / 2 : (k / (n - 1)) * iw);
   const y = (v: number) => PAD.t + ih - (v / max) * ih;
   const every = Math.ceil(n / Math.max(1, Math.floor(iw / 46)));
@@ -117,7 +121,7 @@ export function AreaChart({
           })}
 
           {series.map((s, j) => {
-            const line = smooth(s.values.map((v, k) => [x(k), y(v)]), 0.18, PAD.t + ih);
+            const line = smooth(s.values.map((v, k) => [x(k), y(v)]), 0.18, PAD.t + ih, fixedMax === undefined ? -Infinity : PAD.t);
             const area = n > 1 ? `${line}L${x(n - 1)} ${PAD.t + ih}L${x(0)} ${PAD.t + ih}Z` : '';
             return (
               <g key={s.id} style={css({ '--j': j })}>
@@ -178,11 +182,11 @@ export function AreaChart({
           style={{ left: x(hover), top: tipTop }}
         >
           <strong className="text-[12.5px]">{(tips ?? labels)[hover]}</strong>
-          {series.map((s) => (
+          {series.map((s, j) => (
             <span key={s.id} className="flex items-center gap-[7px] text-white/[.72]">
               <i className="size-2 flex-none rounded-full bg-[var(--c)] shadow-[0_0_0_1.5px_rgba(255,255,255,.6)]" style={css({ '--c': s.color })} />
               {s.label}
-              <b className="ml-auto pl-3 font-semibold text-white tabular-nums">{format(s.values[hover])}</b>
+              <b className="ml-auto pl-3 font-semibold whitespace-nowrap text-white tabular-nums">{format(s.values[hover], j, hover)}</b>
             </span>
           ))}
         </div>

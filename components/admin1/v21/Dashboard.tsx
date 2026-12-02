@@ -3,7 +3,7 @@
 /*
   /admin1 대시보드 — Dashboard v21 pages/Dashboard.jsx 와 위젯 6개를 그대로 옮기고 데이터만 스노위 것으로.
   모양은 레퍼런스 dashboard.css 를 규칙마다 Tailwind 클래스로 옮긴 것(키프레임은 app/admin1/admin1.css).
-    ExpenseBreakdown → 점유 점 격자(상품 × 날짜, 이번 7일/다음 7일)
+    ExpenseBreakdown → 혼잡도 영역 차트(상품별 점유율 줄, 이번 7일/다음 7일 — 매출 화면 차트와 같은 모양)
     ClassCard        → 오늘 현장(오늘 예약·이용 중 / 이용 전) + 현장 배정
     ReceivedCard     → 매출(이번 달 / 오늘 이용 / 앞으로 7일 — 좌우로 쓸어 넘김 + 인디케이터)
     ReportCard       → 월말 보고서(엑셀)
@@ -15,13 +15,13 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 
 import { useApp } from '@/components/admin1/v21/AppShell';
-import { BIG, BTN, CARD, CARD_ACTIONS, CARD_HEAD, CHIP, CIRCLE, DOT, H3, LIFT, POP_H4, RV, TIP } from '@/components/admin1/v21/cls';
+import { AreaChart } from '@/components/admin1/v21/Charts';
+import { BIG, BTN, CARD, CARD_ACTIONS, CARD_HEAD, CHIP, CIRCLE, DOT, H3, LIFT, POP_H4, RV } from '@/components/admin1/v21/cls';
 import { Icon } from '@/components/admin1/v21/Icon';
 import { Checkbox, compactWon, CountUp, css, cx, Dropdown, full, Menu, PageHead, Popover, useToggle } from '@/components/admin1/v21/ui';
 import type { Dashboard1Data, WeekCell } from '@/lib/admin/dashboard1';
 
 const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
-const md = (iso: string) => `${Number(iso.slice(5, 7))}/${Number(iso.slice(8))}`;
 const wd = (iso: string) => WEEK[new Date(`${iso}T00:00:00Z`).getUTCDay()];
 
 /* 상품별 색 — 레퍼런스 막대 스타일(solid · navy · blue · light) */
@@ -31,49 +31,35 @@ const STYLE: Record<string, { bar: keyof typeof BAR; color: string }> = {
   caravan_group: { bar: 'solid', color: 'var(--color-x-solid)' },
 };
 
-/* ───────── 점유 점 격자 (ExpenseBreakdown) ───────── */
-const LEGEND = [
-  { code: 's', label: '매진', color: 'var(--color-x-solid)' },
-  { code: 'l', label: '80% 이상', color: 'var(--color-x-navy)' },
-  { code: 'm', label: '50% 이상', color: 'var(--color-x-blue)' },
-  { code: 'mh', label: '50% 미만', color: 'var(--color-x-blue-soft)' },
-];
-
-/** 점 모양 — 레퍼런스 .exp-dot.is-* (빗금은 9px 바둑판 줄무늬) */
-const DOT_LEVEL: Record<string, string> = {
-  n: 'bg-x-dot hover:shadow-[inset_0_0_0_1.5px_var(--color-x-faint)]',
-  s: 'bg-x-solid',
-  m: 'bg-x-blue',
-  l: '[background-color:var(--color-x-navy)] [background-image:linear-gradient(135deg,rgba(255,255,255,.14)_25%,transparent_25%_50%,rgba(255,255,255,.14)_50%_75%,transparent_75%)] bg-[length:9px_9px]',
-  mh: '[background-color:var(--color-x-blue-soft)] [background-image:linear-gradient(135deg,rgba(255,255,255,.22)_25%,transparent_25%_50%,rgba(255,255,255,.22)_50%_75%,transparent_75%)] bg-[length:9px_9px]',
-};
-
-function level(c: WeekCell): string {
-  if (c.dayStatus !== 'open' && c.dayStatus !== 'sold_out') return 'n';
-  if (!c.total) return 'n';
-  const r = c.sold / c.total;
-  if (r >= 1) return 's';
-  if (r >= 0.8) return 'l';
-  if (r >= 0.5) return 'm';
-  if (r > 0) return 'mh';
-  return 'n';
-}
+/* ───────── 혼잡도 (ExpenseBreakdown 자리) — 예약으로 얼마나 붐빌지. 매출 화면과 같은 영역 차트, 상품별 점유율(%) 줄 ───────── */
+/** 12.5(토) */
+const dot = (iso: string) => `${Number(iso.slice(5, 7))}.${Number(iso.slice(8))}(${wd(iso)})`;
+/** 줄 색 — 매출 화면 상품별 색과 같은 순서 */
+const LINE_COLORS = ['var(--color-x-blue)', 'var(--color-x-blue-2)', 'var(--color-x-blue-soft)', 'var(--color-x-faint)'];
 const CLOSED: Record<string, string> = { closed: '휴장', locked: '예약 잠금', out_of_season: '시즌 외', business_closed: '영업 종료', none: '운영 안 함' };
-
-const EXP_ROW =
-  'grid grid-cols-[86px_repeat(7,minmax(0,1fr))] items-center gap-1.5 @max-[560px]/main:grid-cols-[70px_repeat(7,minmax(0,1fr))] @max-[560px]/main:gap-1 fit:@max-[900px]/main:grid-cols-[70px_repeat(7,minmax(0,1fr))] fit:@max-[900px]/main:gap-1';
+const isOpen = (c: WeekCell) => (c.dayStatus === 'open' || c.dayStatus === 'sold_out') && c.total > 0;
 
 function OccupancyBreakdown({ d, data, hidden }: { d: string; data: Dashboard1Data; hidden: Set<string> }) {
   const [range, setRange] = useState<'this' | 'next'>('this');
   const from = range === 'this' ? 0 : 7;
   const days = data.days.slice(from, from + 7);
-  const rows = data.grid.filter((g) => !hidden.has(g.type));
-  const sold = rows.reduce((a, g) => a + g.cells.slice(from, from + 7).reduce((b, c) => b + (level(c) === 'n' ? 0 : c.sold), 0), 0);
+  const rows = data.grid.map((g, j) => ({ ...g, color: LINE_COLORS[j % LINE_COLORS.length] })).filter((g) => !hidden.has(g.type));
+  const series = rows.map((g) => ({
+    id: g.type,
+    label: g.name,
+    color: g.color,
+    values: g.cells.slice(from, from + 7).map((c) => (isOpen(c) ? Math.round((c.sold / c.total) * 100) : 0)),
+  }));
+  // 말풍선: 점유율 + 판매/전체, 운영하지 않는 날은 그 사유
+  const tipValue = (v: number, j: number, k: number) => {
+    const c = rows[j].cells[from + k];
+    return isOpen(c) ? `${v}% · ${c.sold}/${c.total}` : (CLOSED[c.dayStatus] ?? '운영 안 함');
+  };
 
   return (
     <section className={cx(CARD, LIFT, 'flex flex-col gap-2.5')} style={css({ '--d': d })}>
       <header className={cx(CARD_HEAD, RV)} style={css({ '--i': 0 })}>
-        <h3 className={H3}>예약 점유</h3>
+        <h3 className={H3}>혼잡도</h3>
         <div className={CARD_ACTIONS}>
           <Dropdown
             value={range}
@@ -90,61 +76,33 @@ function OccupancyBreakdown({ d, data, hidden }: { d: string; data: Dashboard1Da
         </div>
       </header>
 
-      <div className={cx('mt-0.5 flex flex-wrap items-center justify-between gap-2', RV)} style={css({ '--i': 1 })}>
-        <strong className={cx(BIG, 'fit:text-[min(36px,4.1vh)]')}>
-          <CountUp key={range} value={sold} />
-          <span className="ml-1.5 text-[0.45em] tracking-normal text-x-muted">동·대 판매</span>
-        </strong>
-        <ul className="grid grid-cols-[auto_auto] gap-x-[22px] gap-y-1.5 text-[11px] text-x-muted fit:@max-[900px]/main:gap-x-3 fit:@max-[900px]/main:gap-y-1">
-          {LEGEND.map((l) => (
-            <li key={l.code} className="flex items-center gap-1.5">
-              <i className={cx(DOT, 'size-2')} style={css({ '--c': l.color })} />
-              {l.label}
+      <div className={cx('mt-0.5 flex flex-wrap items-center gap-2', RV)} style={css({ '--i': 1 })}>
+        {/* 범례 — 상품별 줄 색 */}
+        <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-x-muted">
+          {rows.map((g) => (
+            <li key={g.type} className="flex items-center gap-1.5">
+              <i className={DOT} style={css({ '--c': g.color })} />
+              {g.name}
             </li>
           ))}
         </ul>
       </div>
 
-      <div key={range} className="mt-auto grid gap-1.5 fit:gap-[min(6px,0.6vh)]" role="table" aria-label="상품·날짜별 점유">
-        {rows.map((g, r) => (
-          <div key={g.type} className={EXP_ROW} role="row">
-            <span
-              className="text-sm text-x-faint animate-x-fade-in [animation-delay:calc(var(--base,0ms)+var(--d,0ms)+360ms)] @max-[560px]/main:text-[12.5px] fit:@max-[900px]/main:text-[12.5px]"
-              role="rowheader"
-            >
-              {g.name}
-            </span>
-            {g.cells.slice(from, from + 7).map((c, k) => {
-              const lv = level(c);
-              const tip = `${md(days[k])} (${wd(days[k])}) · ${lv === 'n' && c.dayStatus !== 'open' && c.dayStatus !== 'sold_out' ? (CLOSED[c.dayStatus] ?? '운영 안 함') : `${c.sold} / ${c.total}`}`;
-              return (
-                <span
-                  key={days[k]}
-                  role="cell"
-                  className={cx(
-                    TIP,
-                    'aspect-square w-full max-w-[36px] cursor-default justify-self-center rounded-full [transition:transform_.35s_var(--ease-x-spring),box-shadow_.3s] animate-x-dot-in [animation-delay:calc(var(--base,0ms)+var(--d,0ms)+380ms+var(--w)*45ms)] settled:[animation-delay:calc(var(--w)*30ms)] hover:[transform:scale(1.14)] compact:max-w-[38px] fit:max-w-[min(36px,4.3vh)]',
-                    lv !== 'n' && 'hover:shadow-[0_8px_16px_-8px_rgba(20,30,70,.55)]',
-                    DOT_LEVEL[lv],
-                  )}
-                  style={css({ '--w': r + k })}
-                  data-tip={tip}
-                  aria-label={`${g.name}, ${tip}`}
-                />
-              );
-            })}
-          </div>
-        ))}
-        {rows.length === 0 && <p className="py-[30px] text-center text-[13.5px] text-x-muted">모든 상품을 숨겼습니다.</p>}
-        <div className={EXP_ROW} aria-hidden="true">
-          <span />
-          {days.map((day, k) => (
-            <span key={day} className="text-center text-[13px] text-x-faint">
-              {range === 'this' && k === 0 ? '오늘' : wd(day)}
-            </span>
-          ))}
+      {rows.length === 0 ? (
+        <p className="py-[30px] text-center text-[13.5px] text-x-muted">모든 상품을 숨겼습니다.</p>
+      ) : (
+        <div key={range} className={cx('flex min-h-0 flex-1 flex-col', RV)} style={css({ '--i': 2 })}>
+          <AreaChart
+            labels={days.map((day, k) => (range === 'this' && k === 0 ? '오늘' : dot(day)))}
+            tips={days.map(dot)}
+            series={series}
+            height={150}
+            max={100}
+            axis={(v) => `${v}%`}
+            format={tipValue}
+          />
         </div>
-      </div>
+      )}
     </section>
   );
 }
