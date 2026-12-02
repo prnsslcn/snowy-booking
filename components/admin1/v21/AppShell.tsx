@@ -306,8 +306,8 @@ function Sidebar({ onNavigate, today, stuck, drawer }: { onNavigate: () => void;
       className={cx(
         'sticky top-[68px] flex max-h-[calc(100vh-82px)] min-h-0 flex-col self-start overflow-y-auto pt-2 [grid-area:side] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
         // 태블릿 이하: 왼쪽에서 밀려 나오는 서랍
-        'max-[1020px]:fixed max-[1020px]:top-0 max-[1020px]:bottom-0 max-[1020px]:left-0 max-[1020px]:z-[90] max-[1020px]:max-h-none max-[1020px]:w-[300px] max-[1020px]:bg-x-frame max-[1020px]:px-[22px] max-[1020px]:pt-7 max-[1020px]:pb-[22px] max-[1020px]:shadow-x-pop max-[1020px]:[transition:transform_.45s_var(--ease-x)]',
-        drawer ? 'max-[1020px]:[transform:none]' : 'max-[1020px]:[transform:translateX(-105%)]',
+        'max-[1020px]:fixed max-[1020px]:top-0 max-[1020px]:bottom-0 max-[1020px]:self-stretch max-[1020px]:left-0 max-[1020px]:z-[90] max-[1020px]:max-h-none max-[1020px]:w-[300px] max-[1020px]:bg-x-frame max-[1020px]:px-[22px] max-[1020px]:pt-7 max-[1020px]:pb-[22px] max-[1020px]:shadow-x-pop max-[1020px]:[transition:transform_.45s_var(--ease-x)]',
+        drawer ? 'max-[1020px]:[transform:none]' : 'max-[1020px]:[transform:translateX(calc(-100%-120px))]',
         // 집중 보기: 손이 가기 전까지 흐리게
         'min-[1021px]:[transition:opacity_.45s_var(--ease-x),filter_.45s_var(--ease-x)] focusview:min-[1021px]:not-hover:not-focus-within:opacity-30 focusview:min-[1021px]:not-hover:not-focus-within:grayscale',
         // 한 화면 맞춤: 틀 안에서 늘어남

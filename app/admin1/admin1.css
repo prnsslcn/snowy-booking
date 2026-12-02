@@ -72,8 +72,8 @@
   --ease-x-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
   /* 움직임 이름 — 레퍼런스 *.css 의 animation 선언 그대로(지연은 쓰는 자리에서 [animation-delay:…]) */
-  --animate-x-shell-in: x-shell-in 0.9s var(--ease-x) both;
-  --animate-x-panel-in: x-panel-in 0.9s var(--ease-x) 0.15s both;
+  --animate-x-shell-in: x-shell-in 0.9s var(--ease-x) backwards; /* backwards: 끝나면 transform 을 놓아 줌 — 붙잡고 있으면 안쪽 fixed(서랍·덮개·알림)가 화면이 아니라 틀 기준이 됨 */
+  --animate-x-panel-in: x-panel-in 0.9s var(--ease-x) 0.15s backwards;
   --animate-x-card-in: x-card-in 0.75s var(--ease-x) both;
   --animate-x-rise: x-rise 0.7s var(--ease-x) both;
   --animate-x-word-in: x-word-in 0.9s var(--ease-x) both;
@@ -139,6 +139,8 @@
 /* 차트(레퍼런스 Charts) — 도넛 조각이 휘감기며, 추세선이 왼쪽부터 */
 @keyframes x-seg-in { from { stroke-dasharray: 0 100; } }
 @keyframes x-wipe { from { clip-path: inset(0 100% 0 0); } }
+/* 유닛·점검 작업 시트 — 오른쪽에서 밀려 나옴 */
+@keyframes x-sheet-in { from { opacity: 0; transform: translateX(48px); } }
 
 /* ───────── 전역 규칙(클래스로 대신 못 하는 것) ───────── */
 @layer base {

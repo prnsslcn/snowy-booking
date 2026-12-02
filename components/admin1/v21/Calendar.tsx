@@ -21,7 +21,7 @@ import type { CalendarDayInfo } from '@/lib/admin/config';
 import { setDateFlagAction } from '@/lib/admin/config-actions';
 import { unitOrType } from '@/lib/admin/labels';
 
-const WEEK = ['월', '화', '수', '목', '금', '토', '일'];
+const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
 const LONG_WEEK = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
 const CONFIRMED = ['confirmed', 'checked_in', 'checked_out'];
 
@@ -46,11 +46,11 @@ function shiftMonth(ym: string, n: number) {
   const [y, m] = ym.split('-').map(Number);
   return iso(new Date(Date.UTC(y, m - 1 + n, 1))).slice(0, 7);
 }
-/** 월요일 시작 6주 격자(레퍼런스 monthGrid) */
+/** 일요일 시작 6주 격자(2026-12-02 운영자 요청 — 레퍼런스는 월요일 시작) */
 function monthGrid(ym: string) {
   const [y, m] = ym.split('-').map(Number);
   const first = new Date(Date.UTC(y, m - 1, 1));
-  const lead = (first.getUTCDay() + 6) % 7;
+  const lead = first.getUTCDay();
   return Array.from({ length: 42 }, (_, k) => iso(new Date(Date.UTC(y, m - 1, 1 - lead + k))));
 }
 const dayTitle = (d: string) => `${Number(d.slice(5, 7))}월 ${Number(d.slice(8))}일`;
@@ -165,7 +165,7 @@ export function Calendar1({ ym, days, today }: { ym: string; days: Record<string
 
           <div className={cx('grid grid-cols-7 gap-1.5 text-center text-xs font-medium text-x-muted @max-[420px]/main:gap-[3px]', CRV)} style={css({ '--i': 1 })}>
             {WEEK.map((w, i) => (
-              <span key={w} className={cx(i === 6 && 'text-x-red', i === 5 && 'text-x-blue-2')}>
+              <span key={w} className={cx(i === 0 && 'text-x-red', i === 6 && 'text-x-blue-2')}>
                 {w}
               </span>
             ))}
