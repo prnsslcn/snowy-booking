@@ -118,7 +118,7 @@ export function Units1({ types, units, blackouts, today }: { types: Type[]; unit
 
   return (
     <>
-      <PageHead title="유닛·점검" crumbs={[{ label: '개요', href: '/admin1' }, { label: '유닛·점검' }]} />
+      <PageHead title="유닛·점검" />
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-[18px] compact:gap-3.5">
         {/* 상품 요약 — 누르면 아래 유닛 줄에서 그 상품만 강조 */}

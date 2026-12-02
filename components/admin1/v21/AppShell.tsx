@@ -38,9 +38,9 @@ const TABS = [
 
 /** HOME 묶음 아래 링크(레퍼런스 Legacy Statement · Projection · Account 자리) */
 const HOME_LINKS = [
-  { href: '/admin1/units', label: '유닛·점검', icon: 'home' },
-  { href: '/admin1/pricing', label: '요금', icon: 'tag' },
-  { href: '/admin1/settings', label: '운영 설정', icon: 'settings' },
+  { href: '/admin1/units', label: '유닛·점검', icon: 'home', en: 'Units & Maintenance' },
+  { href: '/admin1/pricing', label: '요금', icon: 'tag', en: 'Pricing' },
+  { href: '/admin1/settings', label: '운영 설정', icon: 'settings', en: 'Settings' },
 ];
 
 function isOn(pathname: string, href: string) {
@@ -91,6 +91,8 @@ function TopBar({ onMenu, email, notices }: { onMenu: () => void; email: string;
   const me = useToggle();
   const logout = useLogout();
   const active = TABS.find((t) => isOn(pathname, t.href))?.href;
+  // 유닛·점검 · 요금 · 운영 설정 화면에서는 위 탭 5개 대신 그 화면 영어 이름(2026-12-02)
+  const titled = HOME_LINKS.find((l) => isOn(pathname, l.href));
   const [read, setRead] = useState<Set<string>>(() => new Set());
   const unread = notices.filter((n) => !read.has(n.id)).length;
 
@@ -125,6 +127,14 @@ function TopBar({ onMenu, email, notices }: { onMenu: () => void; email: string;
       {/* 탭이 다 들어가는 폭(900px+)에서는 잘라내지 않음 — 남색 알약이 끝 탭에서 튕겨 나갔다 돌아올 때 잘리지 않게. 좁은 화면만 가로 스크롤.
           폰(<720)은 둘째 줄을 화면 좌우 끝까지: 왼쪽 74px = 로고 칸 42 + 칸 사이 20 + 바깥 여백 12, 오른쪽 12 — 안쪽 여백 12 (2026-12-02).
           탭 좌우 여백 = clamp(9px, 12.5vw − 35px, 20px): 폰 폭(360~430)과 상관없이 마지막 '매출' 탭이 오른쪽 끝에 약 31px 걸쳐 보여 옆으로 밀 수 있다는 걸 알게 함 */}
+      {titled ? (
+        <h1
+          key={titled.href}
+          className="min-w-0 truncate text-[34px] leading-[52px] font-bold tracking-[-0.03em] animate-x-rise max-[1280px]:text-[30px] max-[720px]:order-3 max-[720px]:ml-[-48px] max-[720px]:w-[calc(100%+48px)] max-[720px]:text-[26px] max-[720px]:leading-tight"
+        >
+          {titled.en}
+        </h1>
+      ) : (
       <nav className="relative isolate flex min-w-0 gap-2 overflow-x-auto p-0.5 [scrollbar-width:none] max-[720px]:order-3 max-[720px]:-mr-3 max-[720px]:ml-[-74px] max-[720px]:w-[calc(100%+86px)] max-[720px]:max-w-none max-[720px]:px-3 min-[900px]:overflow-visible [&::-webkit-scrollbar]:hidden" ref={nav} aria-label="주요 메뉴">
         <span
           className="absolute top-0.5 left-0 -z-[1] h-[52px] rounded-full bg-x-blue [transition:transform_.55s_var(--ease-x-spring),width_.5s_var(--ease-x),opacity_.3s] animate-x-ind-in max-[720px]:h-11"
@@ -151,6 +161,7 @@ function TopBar({ onMenu, email, notices }: { onMenu: () => void; email: string;
           );
         })}
       </nav>
+      )}
 
       <div className="ml-auto flex items-center gap-2.5">
         <div className="relative">

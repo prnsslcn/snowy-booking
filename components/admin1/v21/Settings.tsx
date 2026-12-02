@@ -117,7 +117,7 @@ export function Settings1({
 
   return (
     <>
-      <PageHead title="운영 설정" crumbs={[{ label: '개요', href: '/admin1' }, { label: '운영 설정' }]} />
+      <PageHead title="운영 설정" />
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-[18px] compact:gap-3.5">
         <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] items-start gap-[18px] compact:gap-3.5 @max-[860px]/main:grid-cols-[minmax(0,1fr)]">

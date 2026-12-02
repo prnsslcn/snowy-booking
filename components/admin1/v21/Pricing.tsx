@@ -49,7 +49,7 @@ export function Pricing1({ products, peaks, holidays, today }: { products: Produ
 
   return (
     <>
-      <PageHead title="요금" crumbs={[{ label: '개요', href: '/admin1' }, { label: '요금' }]}>
+      <PageHead title="요금">
         <Link href="/admin1/settings" className={cx(BTN.sm, BTN.outline)}>
           <Icon name="calendar" size={16} /> 성수기·공휴일 설정
         </Link>
