@@ -315,19 +315,29 @@ function Sidebar({ onNavigate, drawer }: { onNavigate: () => void; drawer: boole
             <Icon name="chevronDown" size={18} />
           </button>
         </div>
-        {open && (
+        {/* 접고 펼치기: 높이(grid-rows 0fr↔1fr)가 부드럽게 늘고 줄며, 항목은 펼칠 때 왼쪽에서 차례로 · 접을 때 함께 사라짐(2026-12-02) */}
+        <div
+          className={cx('grid [transition:grid-template-rows_.45s_var(--ease-x),opacity_.35s_var(--ease-x)]', open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0')}
+          inert={!open}
+        >
           <ul
             className={cx(
-              'mt-0.5 mb-1.5 ml-[30px] grid gap-0.5 border-l-[1.5px] border-x-line pl-3.5',
-              booting ? 'animate-x-fade-in [animation-delay:calc(.6s+var(--k)*.06s)]' : '[animation:x-fade-in_.35s_var(--ease-x)_both]',
+              'ml-[30px] grid min-h-0 gap-0.5 overflow-hidden border-l-[1.5px] border-x-line pl-3.5',
+              booting && 'animate-x-fade-in [animation-delay:calc(.6s+var(--k)*.06s)]',
             )}
             style={css({ '--k': k })}
           >
             {TABS.map((t, j) => (
-              // 첫 진입: 다른 사이드바 메뉴와 같은 움직임(왼쪽에서 미끄러져 · .6s + 순서×.06s)으로 '개요' 다음 차례에. 나중에 펼칠 때는 같은 방향으로 빠르게
+              // 첫 진입: 다른 사이드바 메뉴와 같은 움직임(왼쪽에서 미끄러져 · .6s + 순서×.06s)으로 '개요' 다음 차례에.
+              // 그 뒤 접고 펼칠 때는 transition — 펼칠 때만 차례로(j×40ms), 접을 때는 한꺼번에
               <li
                 key={t.href}
-                className={booting ? 'animate-x-slide-right [animation-delay:calc(.6s+var(--k)*.06s)]' : '[animation:x-slide-right_.45s_var(--ease-x)_both] [animation-delay:calc(var(--j)*45ms)]'}
+                className={cx(
+                  'first:mt-0.5 last:mb-1.5',
+                  booting
+                    ? 'animate-x-slide-right [animation-delay:calc(.6s+var(--k)*.06s)]'
+                    : cx('[transition:transform_.4s_var(--ease-x),opacity_.3s_var(--ease-x)]', open ? 'opacity-100 [transform:none] [transition-delay:calc(60ms+var(--j)*40ms)]' : 'opacity-0 [transform:translateX(-14px)]'),
+                )}
                 style={css({ '--j': j, '--k': k++ })}
               >
                 <Link
@@ -344,7 +354,7 @@ function Sidebar({ onNavigate, drawer }: { onNavigate: () => void; drawer: boole
               </li>
             ))}
           </ul>
-        )}
+        </div>
         {HOME_LINKS.map((l) => (
           <Link key={l.href} href={l.href} className={cx(SIDE_ITEM, isOn(pathname, l.href) ? SIDE_ON : SIDE_OFF)} style={css({ '--k': k++ })} onClick={onNavigate}>
             <Icon name={l.icon} size={19} />
