@@ -363,10 +363,6 @@ export function Board1({ groups, date, today }: { groups: BoardGroup[]; date: st
       <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
         {/* 배치도 — 태블릿·PC. 폰에서는 아래 '자리 목록'으로 */}
         <section className={cx(CARD, 'flex flex-col gap-3')} style={css({ '--d': '0ms' })}>
-          <header className={cx(CARD_HEAD, RV)} style={css({ '--i': 0 })}>
-            <h3 className={H3}>배치도</h3>
-          </header>
-
           {/* 오늘 숫자 — 색 점은 배치도 칸 색과 같음 */}
           <ul className={cx('grid grid-cols-4 gap-2', RV)} style={css({ '--i': 1 })}>
             {STATS.map((x) => (
@@ -388,7 +384,7 @@ export function Board1({ groups, date, today }: { groups: BoardGroup[]; date: st
             onPointerUp={onMapUp}
             onPointerLeave={onMapUp}
             onClickCapture={onMapClickCapture}
-            className="-mx-[18px] hidden cursor-grab overflow-x-auto overscroll-x-contain px-[18px] pt-1 pb-2 select-none [scrollbar-width:none] active:cursor-grabbing md:block [&::-webkit-scrollbar]:hidden"
+            className="-mx-[18px] my-4 hidden cursor-grab overflow-x-auto overscroll-x-contain px-[18px] pt-1 pb-2 select-none [scrollbar-width:none] active:cursor-grabbing md:block [&::-webkit-scrollbar]:hidden"
           >
             <div
               className="grid w-max"
@@ -408,7 +404,7 @@ export function Board1({ groups, date, today }: { groups: BoardGroup[]; date: st
               {MAP_BLOCKS.map((b) => (
                 <p
                   key={`${b.row}-${b.from}`}
-                  className={cx('flex items-center gap-1.5 text-xs whitespace-nowrap', b.row === 'top' ? 'pb-2.5' : 'pt-2.5', RV)}
+                  className={cx('flex items-center gap-1.5 text-xs whitespace-nowrap', b.row === 'top' ? 'pb-4' : 'pt-4', RV)}
                   style={css({ gridColumn: `${b.from} / ${b.to + 1}`, gridRow: ROW_LINE[b.row].tag, translate: b.label === '특수' ? `${SPECIAL_NUDGE_PX}px 0` : '0 0', '--i': 1 })}
                 >
                   <span className="h-px flex-1 bg-x-soft-2" />
