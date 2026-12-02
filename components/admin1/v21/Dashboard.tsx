@@ -155,9 +155,8 @@ function OnSiteCard({ d, seated, waiting, total }: { d: string; seated: number; 
     <section
       className={cx(
         CARD,
-        "isolate flex min-h-[125px] flex-col justify-between gap-3 overflow-hidden bg-[#0b1624] px-5 py-4 text-white compact:min-h-[150px] fit:min-h-0",
-        // 빛 아래로 흐르는 옅은 격자
-        "before:absolute before:inset-0 before:-z-[2] before:bg-[linear-gradient(rgba(255,255,255,.045)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.045)_1px,transparent_1px)] before:bg-[length:28px_28px] before:[mask-image:linear-gradient(100deg,transparent_30%,#000_85%)] before:animate-x-grid-drift before:content-['']",
+        // 격자(십자) 무늬는 2026-12-02 뺌
+        'isolate flex min-h-[125px] flex-col justify-between gap-3 overflow-hidden bg-[#0b1624] px-5 py-4 text-white compact:min-h-[150px] fit:min-h-0',
       )}
       style={css({ '--d': d })}
     >
@@ -225,47 +224,25 @@ function RevenueCard({ d, items }: { d: string; items: { label: string; value: n
 const RING =
   "before:absolute before:right-[-90px] before:bottom-[-90px] before:-z-[1] before:size-[220px] before:rounded-full before:border before:border-white/[.08] before:animate-x-ripple before:content-[''] after:absolute after:right-[-90px] after:bottom-[-90px] after:-z-[1] after:size-[220px] after:rounded-full after:border after:border-white/[.08] after:animate-x-ripple after:[animation-delay:2.4s] after:content-['']";
 
-function ReportCard({ d, href, month }: { d: string; href: string; month: number }) {
-  const [hidden, setHidden] = useState(false);
-  if (hidden) {
-    return (
-      <button
-        type="button"
-        className={cx(
-          CARD,
-          'grid min-h-[202px] place-content-center justify-items-center gap-2 border-[1.5px] border-dashed border-x-faint bg-transparent text-[13.5px] font-medium text-x-muted [transition:color_.2s,border-color_.2s,background_.2s] hover:border-x-ink hover:bg-white/50 hover:text-x-ink compact:min-h-[180px] fit:min-h-0',
-        )}
-        style={css({ '--d': '0ms' })}
-        onClick={() => setHidden(false)}
-      >
-        <Icon name="plus" size={18} />
-        보고서 카드 다시 보기
-      </button>
-    );
-  }
+/** 전체 매출 — 월말 보고서 카드 자리(2026-12-02 교체). 첫 예약 이용일부터, 매출 화면과 같은 기준 */
+function TotalRevenueCard({ d, amount, count, from }: { d: string; amount: number; count: number; from: string | null }) {
+  const since = from ? `${from.slice(0, 4)}.${Number(from.slice(5, 7))}.${Number(from.slice(8))}` : null;
   return (
-    <section className={cx(CARD, RING, 'isolate flex min-h-[150px] flex-col justify-between gap-3 overflow-hidden bg-[#070f19] text-white compact:min-h-[180px] fit:min-h-0 short:gap-1.5')} style={css({ '--d': d })}>
-      <div className={cx('flex items-center justify-between', RV)} style={css({ '--i': 0 })}>
-        <button
-          type="button"
-          className={cx(CIRCLE.base, 'bg-white/[.16] text-white shadow-none hover:bg-white/[.26] [&_svg]:[transition:transform_.4s_var(--ease-x-spring)] hover:[&_svg]:[transform:rotate(90deg)]')}
-          onClick={() => setHidden(true)}
-          aria-label="보고서 카드 숨기기"
-        >
-          <Icon name="x" size={18} />
-        </button>
-        <span className="inline-flex gap-1">
-          <a href={href} className={cx(CIRCLE.base, CIRCLE.white, TIP, 'hover:bg-[#e8e8e8]')} aria-label="이번 달 보고서 내려받기" data-tip="엑셀 내려받기">
-            <Icon name="doc" size={18} />
-          </a>
-          <Link href="/admin1/sales" className={cx(CIRCLE.base, CIRCLE.white, CIRCLE.go, 'hover:bg-[#e8e8e8]')} aria-label="매출 화면">
-            <Icon name="arrowUpRight" size={18} />
-          </Link>
+    <section className={cx(CARD, RING, '@container isolate flex min-h-[150px] flex-col justify-between gap-3 overflow-hidden bg-[#070f19] text-white compact:min-h-[180px] fit:min-h-0 short:gap-1.5')} style={css({ '--d': d })}>
+      <div className={cx('flex items-center justify-between gap-2', RV)} style={css({ '--i': 0 })}>
+        <span className="inline-block truncate rounded-full bg-white/[.13] px-[11px] py-[5px] text-[11.5px] text-white/[.72] short:px-2.5 short:py-[3px]">
+          {since ? `${since}부터` : '이용일 기준'}
         </span>
+        <Link href="/admin1/sales" className={cx(CIRCLE.base, CIRCLE.white, CIRCLE.go, 'flex-none hover:bg-[#e8e8e8]')} aria-label="매출 화면">
+          <Icon name="arrowUpRight" size={18} />
+        </Link>
       </div>
       <div className={RV} style={css({ '--i': 1 })}>
-        <span className="inline-block rounded-full bg-white/[.13] px-[11px] py-[5px] text-[11.5px] text-white/[.72] short:px-2.5 short:py-[3px]">{month}월 · 엑셀로 내려받기</span>
-        <h3 className="mt-3 text-[26px] font-medium tracking-[-0.02em] short:mt-1.5 short:text-[22px]">월말 보고서</h3>
+        <h3 className="text-[15px] text-white/[.72]">전체 매출 <span className="text-[12px] text-white/[.5]">· 이용일 기준</span></h3>
+        <strong className="mt-1 block text-[min(30px,13.5cqi)] leading-[1.1] font-medium tracking-[-0.035em] whitespace-nowrap tabular-nums short:text-[min(26px,13.5cqi)]">
+          ₩ <CountUp value={amount} />
+        </strong>
+        <p className="mt-1.5 text-[13px] text-white/[.6] tabular-nums">{count.toLocaleString('ko-KR')}건</p>
       </div>
     </section>
   );
@@ -588,7 +565,7 @@ export function Dashboard1({ data }: { data: Dashboard1Data }) {
                   { label: '앞으로 7일 예약', value: data.next7.amount, note: `${data.next7.count}건` },
                 ]}
               />
-              <ReportCard d="270ms" href={reportHref} month={mm} />
+              <TotalRevenueCard d="270ms" amount={data.allTime.amount} count={data.allTime.count} from={data.allTime.from} />
             </div>
           </div>
         </div>

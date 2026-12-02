@@ -88,7 +88,6 @@
   --animate-x-pop-open: x-pop-open 0.38s var(--ease-x-spring) both;
   --animate-x-dot-in: x-dot-in 0.6s var(--ease-x-spring) both;
   --animate-x-tick-in: x-tick-in 0.55s var(--ease-x-spring) both;
-  --animate-x-grid-drift: x-grid-drift 14s linear infinite;
   --animate-x-bob: x-bob 2.4s ease-in-out infinite;
   --animate-x-ripple: x-ripple 4.8s ease-out infinite;
   --animate-x-lead: x-lead 0.7s var(--ease-x) both;
@@ -123,7 +122,6 @@
 @keyframes x-pop-open { from { opacity: 0; transform: translateY(-6px) scale(0.92); } }
 @keyframes x-dot-in { from { opacity: 0; transform: scale(0.2); } }
 @keyframes x-stripe-slide { to { background-position: 28px 0; } }
-@keyframes x-grid-drift { to { background-position: 28px 28px, 28px 28px; } }
 @keyframes x-bob { 50% { transform: translateY(-3px); } }
 @keyframes x-ripple {
   from { opacity: 1; transform: scale(0.4); }
