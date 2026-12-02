@@ -139,6 +139,8 @@
 @keyframes x-wipe { from { clip-path: inset(0 100% 0 0); } }
 /* 유닛·점검 작업 시트 — 오른쪽에서 밀려 나옴 */
 @keyframes x-sheet-in { from { opacity: 0; transform: translateX(48px); } }
+/* 현장 배정 — 배정할 수 있게 된 자리가 살짝 눌렸다 튀어 오름 */
+@keyframes x-take-in { 0% { transform: scale(.9); } }
 
 /* ───────── 전역 규칙(클래스로 대신 못 하는 것) ───────── */
 @layer base {

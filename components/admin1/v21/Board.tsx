@@ -13,11 +13,12 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useMemo, useState, useTransition } from 'react';
+import { useEffect, useMemo, useRef, useState, useTransition } from 'react';
 
 import { StatusChip } from '@/components/admin1/v21/Bookings';
-import { BTN, CARD, CARD_ACTIONS, CARD_HEAD, CHIP, CIRCLE, H3, INPUT, RV } from '@/components/admin1/v21/cls';
+import { BTN, CARD, CARD_HEAD, CHIP, CIRCLE, H3, INPUT, RV } from '@/components/admin1/v21/cls';
 import { Icon } from '@/components/admin1/v21/Icon';
+import { useApp } from '@/components/admin1/v21/AppShell';
 import { Avatar, css, cx, PageHead } from '@/components/admin1/v21/ui';
 import { confirmDialog } from '@/components/ui/Dialog';
 import { DatePicker } from '@/components/ui/DatePicker';
@@ -73,16 +74,16 @@ function matches(b: BoardBooking, q: string) {
   return b.guestName.replace(/\s/g, '').includes(n) || (d.length >= 2 && ((b.guestPhone ?? '').endsWith(d) || (b.lookupCode ?? '') === d));
 }
 
-/* 칸 모양 — v21 톤(남색·연회색·빗금) */
+/* 칸 모양 — 흰 카드 위 옅은 칸. 점선 대신 면, 입실은 남색 칸 + 옅은 그림자 */
 const T = {
-  checkedIn: 'border-x-blue bg-x-blue text-white',
-  checkedOut: 'border-x-soft-2 bg-x-soft-2 text-x-ink-2',
-  special: 'border-x-blue-soft bg-white text-x-ink',
+  checkedIn: 'bg-x-blue text-white shadow-[0_8px_16px_-10px_rgba(31,68,105,.9)]',
+  checkedOut: 'bg-x-soft-2 text-x-ink-2/70',
+  special: 'bg-white text-x-ink shadow-[inset_0_0_0_1.5px_var(--color-x-blue-soft)]',
   blackout:
-    'border-dashed border-x-faint text-x-muted [background-image:linear-gradient(135deg,rgba(14,26,43,.06)_25%,transparent_25%_50%,rgba(14,26,43,.06)_50%_75%,transparent_75%)] bg-[length:9px_9px]',
-  empty: 'border-dashed border-x-faint bg-transparent text-x-muted',
-  take: 'border-x-blue bg-x-blue-bg text-x-blue enabled:hover:bg-x-blue-soft/50',
-  selected: 'z-10 border-x-solid bg-x-solid text-white [transform:scale(1.1)] shadow-[0_0_0_3px_var(--color-x-card),0_0_0_5px_var(--color-x-blue-2)]',
+    'text-x-faint [background-color:var(--color-x-soft)] [background-image:linear-gradient(135deg,rgba(14,26,43,.07)_25%,transparent_25%_50%,rgba(14,26,43,.07)_50%_75%,transparent_75%)] bg-[length:8px_8px]',
+  empty: 'bg-x-panel text-x-muted enabled:hover:bg-x-soft-2 enabled:hover:text-x-ink',
+  take: 'bg-x-blue-bg text-x-blue shadow-[inset_0_0_0_1.5px_var(--color-x-blue)] enabled:hover:bg-[#d6e4f2] enabled:hover:[transform:translateY(-2px)]',
+  selected: 'z-10 bg-x-solid text-white [transform:scale(1.08)] shadow-[0_0_0_3px_var(--color-x-card),0_0_0_5px_var(--color-x-blue-2),0_12px_22px_-12px_rgba(14,26,43,.6)]',
 };
 
 function tileTone(occ: BoardBooking | null, cell: BoardCell) {
@@ -123,6 +124,58 @@ function DateNav1({ date, today }: { date: string; today: string }) {
   );
 }
 
+/** 칸 크기 — 3:4(폭 66 · 높이 88). 배치도는 카드보다 넓어 좌우로 밀어 봄 */
+const TILE_W = 66;
+const TILE_GAP = 6;
+
+/** 부드럽게 가로 스크롤(감속 곡선). 손대면 멈춤 */
+function glideTo(el: HTMLElement, left: number, ms = 750) {
+  const from = el.scrollLeft;
+  const to = Math.max(0, Math.min(left, el.scrollWidth - el.clientWidth));
+  if (Math.abs(to - from) < 2) return () => {};
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduced') {
+    el.scrollLeft = to;
+    return () => {};
+  }
+  let raf = 0;
+  let t0: number | undefined;
+  const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+  const step = (now: number) => {
+    t0 ??= now;
+    const t = Math.min(1, (now - t0) / ms);
+    el.scrollLeft = from + (to - from) * ease(t);
+    if (t < 1) raf = requestAnimationFrame(step);
+  };
+  raf = requestAnimationFrame(step);
+  const stop = () => cancelAnimationFrame(raf);
+  el.addEventListener('pointerdown', stop, { once: true });
+  el.addEventListener('wheel', stop, { once: true, passive: true });
+  return stop;
+}
+
+/**
+ * 넘겨 볼 수 있다는 힌트 — 배치도가 살짝(화면 1/6, 최대 160px) 밀렸다 돌아옴.
+ * scrollLeft(정수 px 단위로 끊김) 대신 안쪽 판을 transform 으로 움직여 부드럽게, 꺾이는 곳·끝은 사인 곡선으로 속도 0. 손대면 멈춤
+ */
+function peekScroll(el: HTMLElement) {
+  const inner = el.firstElementChild as HTMLElement | null;
+  const dist = Math.min(el.clientWidth / 6, 160, el.scrollWidth - el.clientWidth);
+  if (!inner || dist < 24 || el.scrollLeft > 0) return () => {};
+  const sine = 'cubic-bezier(0.37, 0, 0.63, 1)';
+  const anim = inner.animate(
+    [
+      { transform: 'translateX(0)', easing: sine },
+      { transform: `translateX(${-dist}px)`, offset: 0.42, easing: sine },
+      { transform: 'translateX(0)' },
+    ],
+    { duration: 1700 },
+  );
+  const stop = () => anim.cancel();
+  el.addEventListener('pointerdown', stop, { once: true });
+  el.addEventListener('wheel', stop, { once: true, passive: true });
+  return stop;
+}
+
 export function Board1({ groups, date, today }: { groups: BoardGroup[]; date: string; today: string }) {
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -136,6 +189,53 @@ export function Board1({ groups, date, today }: { groups: BoardGroup[]; date: st
   };
   const [registerUnit, setRegisterUnit] = useState<Tile | null>(null);
   const [error, setError] = useState('');
+  // 배치도 가로 스크롤 — 마우스로 끌어서도(터치는 브라우저 기본). 끌었으면 그 클릭은 무시
+  const mapRef = useRef<HTMLDivElement>(null);
+  const dragRef = useRef<{ x: number; left: number } | null>(null);
+  const draggedRef = useRef(false);
+  const { booting } = useApp();
+  const [boot] = useState(booting); // 첫 진입 여부는 처음 값으로 고정
+  const touchedRef = useRef(false);
+  // 들어오면 한 번 — 카드가 다 내려앉은 뒤 배치도를 1/3 쯤 밀었다 돌아옴(옆으로 넘겨 볼 수 있다는 힌트)
+  useEffect(() => {
+    let stop = () => {};
+    const t = setTimeout(
+      () => {
+        const el = mapRef.current;
+        if (!el || touchedRef.current || el.offsetParent === null) return; // 폰(배치도 숨김)·이미 손댄 경우 생략
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduced') return;
+        stop = peekScroll(el);
+      },
+      boot ? 2300 : 1500,
+    );
+    return () => {
+      clearTimeout(t);
+      stop();
+    };
+  }, [boot]);
+  const onMapDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    touchedRef.current = true;
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    draggedRef.current = false;
+    dragRef.current = { x: e.clientX, left: e.currentTarget.scrollLeft };
+  };
+  const onMapMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const g = dragRef.current;
+    if (!g) return;
+    const dx = e.clientX - g.x;
+    if (!draggedRef.current && Math.abs(dx) < 5) return;
+    draggedRef.current = true;
+    e.currentTarget.scrollLeft = g.left - dx;
+  };
+  const onMapUp = () => {
+    dragRef.current = null;
+  };
+  const onMapClickCapture = (e: React.MouseEvent) => {
+    if (!draggedRef.current) return;
+    e.preventDefault();
+    e.stopPropagation();
+    draggedRef.current = false;
+  };
 
   const { tiles, offMap, items } = useMemo(() => {
     const tiles: Tile[] = [];
@@ -216,6 +316,39 @@ export function Board1({ groups, date, today }: { groups: BoardGroup[]; date: st
   const count = (s: string) => items.filter((x) => x.booking.status === s).length;
   const freeBy = (type: SlotType) => tiles.filter((t) => t.slot.type === type && !t.cell.blackout && !occupantOf(t.cell, type)).length;
 
+  // 묶음(이름표) 안 빈자리 — 특수는 세지 않음
+  const freeIn = (blk: (typeof MAP_BLOCKS)[number]) =>
+    tiles.filter((t) => t.slot.row === blk.row && t.slot.col >= blk.from && t.slot.col <= blk.to && !t.cell.blackout && !occupantOf(t.cell, t.slot.type)).length;
+  // 검색·선택에 걸린 칸(배정할 수 있는 자리 / 고른 손님 / 찾은 손님) — 그쪽으로 부드럽게 가로 스크롤
+  const isTarget = (t: Tile) => {
+    const occ = occupantOf(t.cell, t.slot.type);
+    if (seating) return canTake(t) || (!!occ && occ.id === selectedId);
+    if (occ && occ.id === selectedId) return true;
+    return searching && !!occ && matches(occ, q);
+  };
+  const targetKey = tiles.filter(isTarget).map((t) => t.cell.unitId).join(',');
+  useEffect(() => {
+    const el = mapRef.current;
+    if (!el || !targetKey) return;
+    const hits = [...el.querySelectorAll<HTMLElement>('[data-target]')];
+    if (!hits.length) return;
+    const box = el.getBoundingClientRect();
+    const lefts = hits.map((h) => h.getBoundingClientRect().left - box.left + el.scrollLeft);
+    const rights = hits.map((h) => h.getBoundingClientRect().right - box.left + el.scrollLeft);
+    const minL = Math.min(...lefts);
+    const maxR = Math.max(...rights);
+    // 다 들어가면 가운데로, 넓으면 첫 칸이 왼쪽 여백 뒤에 오게
+    const left = maxR - minL <= el.clientWidth - 48 ? (minL + maxR) / 2 - el.clientWidth / 2 : minL - 24;
+    return glideTo(el, left);
+  }, [targetKey]);
+
+  const STATS = [
+    { label: '이용 전', value: waiting.length, sw: 'bg-x-blue-bg shadow-[inset_0_0_0_1.5px_var(--color-x-blue)]' },
+    { label: '이용 중', value: count('checked_in'), sw: T.checkedIn },
+    { label: '퇴실', value: count('checked_out'), sw: T.checkedOut },
+    { label: '빈자리', value: freeBy('cabana') + freeBy('caravan') + freeBy('caravan_group'), sw: T.empty },
+  ];
+
   const rank: Record<string, number> = { confirmed: 0, pending_payment: 1, cancel_requested: 2, checked_in: 3, checked_out: 4 };
   const list = (searching ? hits : items)
     .slice()
@@ -231,55 +364,63 @@ export function Board1({ groups, date, today }: { groups: BoardGroup[]; date: st
         {/* 배치도 — 태블릿·PC. 폰에서는 아래 '자리 목록'으로 */}
         <section className={cx(CARD, 'flex flex-col gap-3')} style={css({ '--d': '0ms' })}>
           <header className={cx(CARD_HEAD, RV)} style={css({ '--i': 0 })}>
-            <div>
-              <h3 className={H3}>배치도</h3>
-              <p className="mt-0.5 text-[13px] text-x-muted tabular-nums">
-                도착 대기 {waiting.length} · 입실 {count('checked_in')} · 퇴실 {count('checked_out')} · 빈자리 카바나 {freeBy('cabana')} · 카라반 {freeBy('caravan')} · 단체 {freeBy('caravan_group')}
-              </p>
-            </div>
-            <div className={CARD_ACTIONS}>
-              <label className="relative w-full sm:w-[300px]">
-                <Icon name="search" size={16} className="pointer-events-none absolute top-1/2 left-[13px] -translate-y-1/2 text-x-muted" />
-                <input
-                  value={q}
-                  onChange={(e) => {
-                    setQ(e.target.value);
-                    setSelId(null);
-                    setRegisterUnit(null);
-                  }}
-                  placeholder="이름 · 전화 뒤 4자리 · 예약번호"
-                  aria-label="예약 찾기"
-                  type="search"
-                  className={cx(INPUT, 'h-[38px] rounded-full pl-[38px] text-[13.5px]')}
-                />
-              </label>
-            </div>
+            <h3 className={H3}>배치도</h3>
           </header>
 
-          <div className="hidden overflow-x-auto [scrollbar-width:none] md:block [&::-webkit-scrollbar]:hidden">
+          {/* 오늘 숫자 — 색 점은 배치도 칸 색과 같음 */}
+          <ul className={cx('grid grid-cols-4 gap-2', RV)} style={css({ '--i': 1 })}>
+            {STATS.map((x) => (
+              <li key={x.label} className="grid gap-1 rounded-2xl bg-x-panel px-3.5 py-2.5 max-[720px]:px-2.5">
+                <span className="flex items-center gap-1.5 text-[12.5px] whitespace-nowrap text-x-muted max-[720px]:text-[12px]">
+                  <i className={cx('size-2.5 flex-none rounded-[4px] max-[720px]:hidden', x.sw)} />
+                  {x.label}
+                </span>
+                <strong className="text-[24px] leading-none font-medium tracking-[-0.03em] tabular-nums max-[720px]:text-[20px]">{x.value}</strong>
+              </li>
+            ))}
+          </ul>
+
+          {/* 배치도 — 칸 3:4(66×88), 카드보다 넓게 펼쳐 좌우로 밀어 봄(터치 쓸기·마우스 끌기·가로 휠). 카드 끝까지 밀리게 좌우 여백까지 */}
+          <div
+            ref={mapRef}
+            onPointerDown={onMapDown}
+            onPointerMove={onMapMove}
+            onPointerUp={onMapUp}
+            onPointerLeave={onMapUp}
+            onClickCapture={onMapClickCapture}
+            className="-mx-[18px] hidden cursor-grab overflow-x-auto overscroll-x-contain px-[18px] pt-1 pb-2 select-none [scrollbar-width:none] active:cursor-grabbing md:block [&::-webkit-scrollbar]:hidden"
+          >
             <div
-              className="grid min-w-[600px] gap-x-[3px]"
-              style={{ gridTemplateColumns: `repeat(${MAP_COLS}, minmax(0, 1fr))`, gridTemplateRows: 'auto 72px 128px 72px auto' }}
+              className="grid w-max"
+              style={{ gridTemplateColumns: `repeat(${MAP_COLS}, ${TILE_W}px)`, columnGap: TILE_GAP, gridTemplateRows: 'auto auto 64px auto auto' }}
             >
               {/* 가운데 길 */}
-              <div className={cx('my-[50px] rounded-full bg-x-soft', RV)} style={css({ gridColumn: `1 / span ${MAP_COLS}`, gridRow: 3, '--i': 1 })} aria-hidden />
+              <div
+                className={cx(
+'h-8 self-center rounded-full bg-x-soft-2/70',
+                  RV,
+                )}
+                style={css({ gridColumn: `1 / span ${MAP_COLS}`, gridRow: 3, '--i': 1 })}
+                aria-hidden
+              />
 
               {/* 묶음 이름표 */}
               {MAP_BLOCKS.map((b) => (
                 <p
                   key={`${b.row}-${b.from}`}
-                  className={cx('flex items-center gap-1.5 text-xs font-medium whitespace-nowrap text-x-muted', b.row === 'top' ? 'pb-2' : 'pt-2', RV)}
+                  className={cx('flex items-center gap-1.5 text-xs whitespace-nowrap', b.row === 'top' ? 'pb-2.5' : 'pt-2.5', RV)}
                   style={css({ gridColumn: `${b.from} / ${b.to + 1}`, gridRow: ROW_LINE[b.row].tag, translate: b.label === '특수' ? `${SPECIAL_NUDGE_PX}px 0` : '0 0', '--i': 1 })}
                 >
-                  <span className="h-px flex-1 bg-x-line" />
-                  {b.label}
-                  <span className="h-px flex-1 bg-x-line" />
+                  <span className="h-px flex-1 bg-x-soft-2" />
+                  <span className="font-semibold text-x-ink-2">{b.label}</span>
+                  {b.label !== '특수' && <span className="text-x-faint tabular-nums">빈 {freeIn(b)}</span>}
+                  <span className="h-px flex-1 bg-x-soft-2" />
                 </p>
               ))}
 
               {/* 푸드트레일러 */}
               <div
-                className="flex items-center justify-center rounded-xl bg-x-solid px-1 text-center text-[11px] leading-tight font-semibold text-white animate-x-dot-in [animation-delay:calc(var(--base,0ms)+var(--d,0ms)+380ms)] xl:text-xs"
+                className="flex items-center justify-center rounded-[14px] bg-x-solid px-1 text-center text-[13px] leading-tight font-semibold text-white shadow-[0_8px_16px_-10px_rgba(14,26,43,.8)] animate-x-dot-in [animation-delay:calc(var(--base,0ms)+var(--d,0ms)+380ms)]"
                 style={{ gridColumn: `${MAP_BASE.col} / span ${MAP_BASE.span}`, gridRow: ROW_LINE[MAP_BASE.row].tile }}
               >
                 {MAP_BASE.label}
@@ -297,6 +438,7 @@ export function Board1({ groups, date, today }: { groups: BoardGroup[]; date: st
                 return (
                   <button
                     key={t.cell.unitId}
+                    data-target={isTarget(t) || undefined}
                     type="button"
                     disabled={pending || !clickable}
                     onClick={() => onTile(t)}
@@ -304,16 +446,18 @@ export function Board1({ groups, date, today }: { groups: BoardGroup[]; date: st
                     aria-label={`${t.cell.label}${occ ? ` ${occ.guestName}` : t.cell.blackout ? ' 점검' : ' 빈자리'}`}
                     aria-pressed={isSel || isReg}
                     className={cx(
-                      'relative flex flex-col items-center justify-center gap-1 rounded-xl border px-0.5 text-[11px] font-semibold tracking-[-0.03em] tabular-nums xl:text-xs',
-                      '[transition:opacity_.2s,transform_.35s_var(--ease-x-spring),box-shadow_.2s,background-color_.2s] enabled:active:[transform:scale(.95)]',
+                      'relative flex aspect-[3/4] w-full flex-col items-center justify-center gap-1.5 rounded-[14px] px-1 text-[15px] font-semibold tracking-[-0.03em] tabular-nums',
+                      '[transition:opacity_.25s,transform_.35s_var(--ease-x-spring),box-shadow_.25s,background-color_.25s,color_.2s] enabled:active:[transform:scale(.95)]',
                       'animate-x-dot-in [animation-delay:calc(var(--base,0ms)+var(--d,0ms)+380ms+var(--w)*28ms)] settled:[animation-delay:calc(var(--w)*14ms)]',
                       take ? T.take : isSel || isReg ? T.selected : tileTone(occ, t.cell),
-                      dim && 'opacity-25',
+                      // 배정할 수 있게 된 자리는 차례로 살짝 튀어 오름
+                      take && '[animation:x-take-in_.55s_var(--ease-x-spring)_both] [animation-delay:calc(var(--w)*18ms)]',
+                      dim && 'opacity-30',
                     )}
                     style={css({ gridColumn: t.slot.col, gridRow: ROW_LINE[t.slot.row].tile, translate: t.slot.type === 'special' ? `${SPECIAL_NUDGE_PX}px 0` : '0 0', '--w': wave })}
                   >
                     <span>{tileText(t.cell, t.slot.type)}</span>
-                    {occ && <span className="max-w-full truncate text-[10px] leading-none font-medium opacity-80">{occ.guestName.slice(0, 3)}</span>}
+                    {occ && <span className="max-w-full truncate text-[11.5px] leading-none font-medium opacity-80">{occ.guestName.slice(0, 3)}</span>}
                     {isSel && occ && (
                       <span
                         className={cx(
@@ -331,17 +475,17 @@ export function Board1({ groups, date, today }: { groups: BoardGroup[]; date: st
           </div>
 
           {/* 범례 */}
-          <ul className={cx('hidden flex-wrap gap-x-4 gap-y-1.5 text-xs text-x-muted md:flex', RV)} style={css({ '--i': 2 })}>
+          <ul className={cx('hidden flex-wrap gap-x-4 gap-y-1.5 px-1 text-xs text-x-muted md:flex', RV)} style={css({ '--i': 2 })}>
             {[
               [T.empty, '빈자리'],
-              [T.checkedIn, '입실'],
+              [T.checkedIn, '이용 중'],
               [T.checkedOut, '퇴실'],
               [T.special, '특수 등록'],
               [T.take, '배정할 수 있는 자리'],
               [T.blackout, '점검'],
             ].map(([cls, l]) => (
               <li key={l} className="flex items-center gap-1.5">
-                <span className={cx('h-3 w-4 rounded border', cls)} />
+                <span className={cx('h-3 w-4 rounded-[4px]', cls)} />
                 {l}
               </li>
             ))}
@@ -350,90 +494,55 @@ export function Board1({ groups, date, today }: { groups: BoardGroup[]; date: st
 
         {offMap.length > 0 && <p className="px-1 text-[13px] text-x-ink-2">배치도에 자리가 없는 유닛: {offMap.map((c) => c.label).join(', ')}</p>}
 
-        {error && (
-          <p role="alert" className="rounded-2xl bg-x-red-bg px-4 py-3 text-[13px] text-x-red">
-            {error}
-          </p>
-        )}
-
-        {/* 고른 예약 / 특수 등록 / 안내 */}
-        {registerUnit ? (
-          <SpecialForm key={registerUnit.cell.unitId} tile={registerUnit} date={date} onDone={() => setRegisterUnit(null)} />
-        ) : sel ? (
-          <Selected
-            key={sel.booking.id}
-            item={sel}
-            date={date}
-            today={today}
-            moving={moving}
-            setMoving={setMoving}
-            onCheckedIn={() => afterCheckIn(sel.booking.id)}
-            free={freeBy(sel.type)}
-            pending={pending}
-            run={run}
-            onClose={() => setSelId(null)}
-          />
-        ) : (
-          <p className={cx('rounded-x-lg border-[1.5px] border-dashed border-x-faint px-5 py-4 text-sm text-x-muted', RV)} style={css({ '--d': '90ms', '--i': 0 })}>
+        {/* 예약 찾기 + 예약 목록 — 한 카드, 가로선으로 나눔 */}
+        <section className={cx(CARD, 'pt-3.5')} style={css({ '--d': '90ms' })}>
+          <div className="grid gap-2">
+          <label className={cx('relative', RV)} style={css({ '--i': 0 })}>
+            <Icon name="search" size={19} className="pointer-events-none absolute top-1/2 left-[18px] -translate-y-1/2 text-x-muted" />
+            <input
+              value={q}
+              onChange={(e) => {
+                touchedRef.current = true;
+                setQ(e.target.value);
+                setSelId(null);
+                setRegisterUnit(null);
+              }}
+              placeholder="이름 · 전화 뒤 4자리 · 예약번호"
+              aria-label="예약 찾기"
+              aria-describedby="board-hint"
+              type="search"
+              className={cx(INPUT, 'h-[52px] rounded-full bg-x-panel pl-[48px] text-[16px] focus:bg-x-card')}
+            />
+          </label>
+          <p id="board-hint" className={cx('px-[18px] text-[12.5px]', searching && hits.length === 0 ? 'font-medium text-x-red' : 'text-x-muted', RV)} style={css({ '--i': 1 })}>
             {searching && hits.length === 0 ? '찾는 예약이 없습니다.' : '도착한 손님을 찾아 고른 뒤 원하는 빈자리를 누르면 배정·입실됩니다. 빈 S1·S2 를 누르면 특수 등록.'}
           </p>
-        )}
-
-        {/* 폰: 배치도 칸을 상품별 목록으로(같은 동작). 자리를 고르는 중이면 앉을 수 있는 자리만 */}
-        <div className="grid gap-3 md:hidden">
-          {PHONE_GROUPS.map((g) => {
-            const rows = tiles
-              .filter((t) => t.slot.type === g.type)
-              .sort((a, b) => a.cell.label.localeCompare(b.cell.label, 'ko', { numeric: true }))
-              .filter((t) => !seating || canTake(t));
-            if (rows.length === 0) return null;
-            return (
-              <section key={g.type} className={cx(CARD, 'overflow-hidden p-0')} style={css({ '--d': '120ms' })}>
-                <p className="flex items-baseline justify-between px-4 pt-3.5 pb-2 text-[13px] font-semibold">
-                  {g.label}
-                  <span className="text-xs font-normal text-x-muted">빈자리 {freeBy(g.type)}</span>
-                </p>
-                <ul className="divide-y divide-x-line">
-                  {rows.map((t) => {
-                    const occ = occupantOf(t.cell, t.slot.type);
-                    const take = canTake(t);
-                    const isSel = !!occ && occ.id === selectedId;
-                    const clickable = take || !!occ || (!seating && t.slot.type === 'special' && !t.cell.blackout && date >= today);
-                    return (
-                      <li key={t.cell.unitId}>
-                        <button
-                          type="button"
-                          disabled={pending || !clickable}
-                          onClick={() => onTile(t)}
-                          className={cx('flex min-h-[52px] w-full items-center gap-3 px-4 py-2 text-left', (isSel || take) && 'bg-x-soft')}
-                        >
-                          <span
-                            className={cx(
-                              'flex h-9 w-11 flex-none items-center justify-center rounded-xl border text-[13px] font-semibold tabular-nums',
-                              take ? T.take : isSel ? 'border-x-solid bg-x-solid text-white' : tileTone(occ, t.cell),
-                            )}
-                          >
-                            {tileText(t.cell, t.slot.type)}
-                          </span>
-                          <span className={cx('min-w-0 flex-1 truncate text-[15px]', occ ? 'font-semibold' : 'text-x-muted')}>
-                            {occ ? occ.guestName : t.cell.blackout ? '점검' : take ? '이 자리에 배정' : '빈자리'}
-                          </span>
-                          {occ && (
-                            <span className="flex-none text-xs text-x-ink-2">{occ.status === 'checked_in' ? '입실' : occ.status === 'checked_out' ? '퇴실' : '특수 등록'}</span>
-                          )}
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </section>
-            );
-          })}
-        </div>
-
-        {/* 예약 목록 — 레퍼런스 Invoice 줄 결 */}
-        <section className={CARD} style={css({ '--d': '180ms' })}>
-          <header className={cx(CARD_HEAD, RV)} style={css({ '--i': 0 })}>
+          </div>
+          <div className="mt-3 empty:hidden">
+          {/* 고른 예약 / 특수 등록 — 검색과 목록 사이(2026-12-02) */}
+          {registerUnit ? (
+            <SpecialForm key={registerUnit.cell.unitId} tile={registerUnit} date={date} onDone={() => setRegisterUnit(null)} />
+          ) : sel ? (
+            <Selected
+              key={sel.booking.id}
+              item={sel}
+              date={date}
+              today={today}
+              moving={moving}
+              setMoving={setMoving}
+              onCheckedIn={() => afterCheckIn(sel.booking.id)}
+              free={freeBy(sel.type)}
+              pending={pending}
+              run={run}
+              onClose={() => {
+                // 검색 결과가 1건이면 그 손님이 자동으로 골라지므로, 닫을 때 검색도 비워야 꺼진다
+                setQ('');
+                setSelId(null);
+              }}
+            />
+          ) : null}
+          </div>
+          <header className={cx(CARD_HEAD, 'mt-4 border-t border-x-line pt-4', RV)} style={css({ '--i': 2 })}>
             <h3 className={H3}>{searching ? `찾은 예약 ${list.length}` : `${date === today ? '오늘' : '이날'} 예약 ${list.length}`}</h3>
           </header>
           {list.length === 0 ? (
@@ -495,6 +604,66 @@ export function Board1({ groups, date, today }: { groups: BoardGroup[]; date: st
             </>
           )}
         </section>
+
+        {error && (
+          <p role="alert" className="rounded-2xl bg-x-red-bg px-4 py-3 text-[13px] text-x-red">
+            {error}
+          </p>
+        )}
+
+
+        {/* 폰: 배치도 칸을 상품별 목록으로(같은 동작). 자리를 고르는 중이면 앉을 수 있는 자리만 */}
+        <div className="grid gap-3 md:hidden">
+          {PHONE_GROUPS.map((g) => {
+            const rows = tiles
+              .filter((t) => t.slot.type === g.type)
+              .sort((a, b) => a.cell.label.localeCompare(b.cell.label, 'ko', { numeric: true }))
+              .filter((t) => !seating || canTake(t));
+            if (rows.length === 0) return null;
+            return (
+              <section key={g.type} className={cx(CARD, 'overflow-hidden p-0')} style={css({ '--d': '120ms' })}>
+                <p className="flex items-baseline justify-between px-4 pt-3.5 pb-2 text-[13px] font-semibold">
+                  {g.label}
+                  <span className="text-xs font-normal text-x-muted">빈자리 {freeBy(g.type)}</span>
+                </p>
+                <ul className="divide-y divide-x-line">
+                  {rows.map((t) => {
+                    const occ = occupantOf(t.cell, t.slot.type);
+                    const take = canTake(t);
+                    const isSel = !!occ && occ.id === selectedId;
+                    const clickable = take || !!occ || (!seating && t.slot.type === 'special' && !t.cell.blackout && date >= today);
+                    return (
+                      <li key={t.cell.unitId}>
+                        <button
+                          type="button"
+                          disabled={pending || !clickable}
+                          onClick={() => onTile(t)}
+                          className={cx('flex min-h-[52px] w-full items-center gap-3 px-4 py-2 text-left', (isSel || take) && 'bg-x-soft')}
+                        >
+                          <span
+                            className={cx(
+                              'flex h-9 w-11 flex-none items-center justify-center rounded-[12px] text-[13px] font-semibold tabular-nums',
+                              take ? T.take : isSel ? 'bg-x-solid text-white' : tileTone(occ, t.cell),
+                            )}
+                          >
+                            {tileText(t.cell, t.slot.type)}
+                          </span>
+                          <span className={cx('min-w-0 flex-1 truncate text-[15px]', occ ? 'font-semibold' : 'text-x-muted')}>
+                            {occ ? occ.guestName : t.cell.blackout ? '점검' : take ? '이 자리에 배정' : '빈자리'}
+                          </span>
+                          {occ && (
+                            <span className="flex-none text-xs text-x-ink-2">{occ.status === 'checked_in' ? '이용 중' : occ.status === 'checked_out' ? '퇴실' : '특수 등록'}</span>
+                          )}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            );
+          })}
+        </div>
+
       </div>
     </>
   );
