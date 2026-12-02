@@ -145,12 +145,13 @@ export function Bookings1({
 }) {
   const router = useRouter();
   const [q, setQ] = useState(filters.q);
+  const byDate = (filters.sort ?? (filters.q ? 'date_desc' : 'date_asc')) !== 'paid';
 
   const go = (patch: Partial<Filters> & { page?: number }) => {
     const { page: nextPage, ...rest } = patch;
     const next: Record<string, string | undefined> = { ...filters, ...rest, page: nextPage ? String(nextPage) : undefined };
     const u = new URLSearchParams();
-    for (const [k, v] of Object.entries(next)) if (v && !(k === 'status' && v === 'valid')) u.set(k, v);
+    for (const [k, v] of Object.entries(next)) if (v && !(k === 'status' && v === 'confirmed')) u.set(k, v); // 기본(예약 확정)은 주소에서 생략
     const s = u.toString();
     router.push(`/admin1/bookings${s ? `?${s}` : ''}`, { scroll: false });
   };
@@ -190,7 +191,7 @@ export function Bookings1({
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-[18px]">
         <div className="grid grid-cols-4 gap-[18px] @max-[1000px]/main:grid-cols-2 @max-[420px]/main:grid-cols-1">
-          <StatCard d="0ms" icon="door" label="오늘 예약" value={counts.today} kind="count" note="확정·입실·퇴실" tone="dark" href={`/admin1/bookings?from=${today}&to=${today}`} />
+          <StatCard d="0ms" icon="door" label="오늘 예약" value={counts.today} kind="count" note="확정·입실·퇴실" tone="dark" href={`/admin1/bookings?status=active&from=${today}&to=${today}`} />
           <StatCard d="70ms" icon="calendar" label="오늘 이후 예약" value={counts.upcoming} kind="count" note="확정·입실·퇴실" href="/admin1/bookings?status=active" />
           <StatCard d="140ms" icon="alert" label="환불 처리 중" value={counts.stuck} kind="count" note="재시도·계좌 환불 필요" href="/admin1/bookings?status=cancel_requested" />
           <StatCard d="210ms" icon="clock" label="결제 대기" value={counts.pending} kind="count" note="10분 안에 결제 안 하면 풀림" href="/admin1/bookings?status=pending_payment" />
@@ -233,7 +234,13 @@ export function Bookings1({
               {items.map((b, k) => (
                 <div
                   key={b.id}
-                  className={cx(INV_ROW, 'cursor-pointer [transition:background_.2s] hover:bg-x-soft focus-visible:bg-x-soft', RV)}
+                  className={cx(
+                    INV_ROW,
+                    'cursor-pointer [transition:background_.2s] hover:bg-x-soft focus-visible:bg-x-soft',
+                    // 이용일 순일 때 날짜가 바뀌는 곳에 구분선
+                    byDate && k > 0 && items[k - 1].date !== b.date && "relative mt-3 before:pointer-events-none before:absolute before:inset-x-3 before:-top-1.5 before:border-t before:border-x-line before:content-['']",
+                    RV,
+                  )}
                   role="row"
                   tabIndex={0}
                   style={css({ '--i': Math.min(k, 8) + 2 })}

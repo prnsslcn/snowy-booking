@@ -83,6 +83,8 @@ export const STATUS_FILTERS = {
   refunded: { label: '환불 완료', statuses: ['refunded'] },
   cancelled: { label: '취소·만료', statuses: ['cancelled'] },
   pending_payment: { label: '결제 대기', statuses: ['pending_payment'] },
+  /** 예약 확정만(입실·퇴실·취소 등 제외) — admin1 예약 관리 기본(2026-12-02) */
+  confirmed: { label: '예약 확정', statuses: ['confirmed'] },
 } as const;
 export type StatusFilter = keyof typeof STATUS_FILTERS;
 

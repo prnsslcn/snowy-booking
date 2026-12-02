@@ -382,7 +382,7 @@ function DayCard({ d, info, weekend }: { d: string; info: CalendarDayInfo | unde
         <p className="text-sm font-semibold">
           그날 예약 <span className="font-normal text-x-muted tabular-nums">{info.booked}</span>
         </p>
-        <Link href={`/admin1/bookings?from=${d}&to=${d}`} className="text-[12.5px] font-medium text-x-blue">
+        <Link href={`/admin1/bookings?status=active&from=${d}&to=${d}`} className="text-[12.5px] font-medium text-x-blue">
           전체 보기
         </Link>
       </div>

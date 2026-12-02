@@ -18,7 +18,7 @@ export default async function Bookings1Page({ searchParams }: { searchParams: Pr
   const sp = await searchParams;
   const filters: ListFilters = {
     q: sp.q?.slice(0, 40),
-    status: sp.status && sp.status in STATUS_FILTERS ? (sp.status as StatusFilter) : 'valid',
+    status: sp.status && sp.status in STATUS_FILTERS ? (sp.status as StatusFilter) : 'confirmed', // 기본은 예약 확정만(2026-12-02)
     from: sp.from && DATE_RE.test(sp.from) ? sp.from : undefined,
     to: sp.to && DATE_RE.test(sp.to) ? sp.to : undefined,
     sort: sp.sort && sp.sort in SORTS ? (sp.sort as BookingSort) : undefined,
@@ -35,8 +35,11 @@ export default async function Bookings1Page({ searchParams }: { searchParams: Pr
       pages={pages}
       counts={counts}
       today={kstToday()}
-      filters={{ status: filters.status ?? 'valid', q: filters.q ?? '', from: filters.from, to: filters.to, sort: filters.sort }}
-      statuses={Object.entries(STATUS_FILTERS).map(([value, v]) => ({ value, label: v.label }))}
+      filters={{ status: filters.status ?? 'confirmed', q: filters.q ?? '', from: filters.from, to: filters.to, sort: filters.sort }}
+      // '예약 확정'을 맨 앞에
+      statuses={Object.entries(STATUS_FILTERS)
+        .map(([value, v]) => ({ value, label: v.label }))
+        .sort((a, b) => Number(b.value === 'confirmed') - Number(a.value === 'confirmed'))}
       sorts={Object.entries(SORTS).map(([value, label]) => ({ value, label }))}
     />
   );
