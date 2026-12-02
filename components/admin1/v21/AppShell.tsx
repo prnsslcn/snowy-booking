@@ -256,8 +256,12 @@ const SIDE_OFF = 'text-x-ink-2 hover:bg-x-soft hover:[transform:translateX(3px)]
 
 function Sidebar({ onNavigate, drawer }: { onNavigate: () => void; drawer: boolean }) {
   const pathname = usePathname();
-  const [open, setOpen] = useState(false);
-  const hello = '안녕하세요, 관리자님!'.split(' ');
+  // '개요' 하위 목록은 처음부터 펼쳐 둠(2026-12-02) — 화살표로 접을 수 있음
+  const [open, setOpen] = useState(true);
+  // 첫 진입(booting) 때는 하위 목록도 다른 메뉴와 같은 흐름으로 '개요' 다음 차례에
+  const { booting } = useApp();
+  // 이스터에그(운영자 2026-12-02) — 공유 계정이라 성별 없는 호칭
+  const hello = 'Welcome back, Commander'.split(' ');
   // '개요' = 위 탭 다섯 화면(대시보드·현장 배정·예약 관리·운영 달력·매출) 묶음 — 그중 하나면 켜짐(레퍼런스 Overview 와 같게, 2026-12-02 되돌림)
   const overviewOn = TABS.some((t) => isOn(pathname, t.href));
   let k = 0;
@@ -288,7 +292,8 @@ function Sidebar({ onNavigate, drawer }: { onNavigate: () => void; drawer: boole
             </Fragment>
           ))}
         </h2>
-        <p className="mt-1.5 text-[13.5px] text-x-muted [animation:x-rise_.7s_var(--ease-x)_.75s_both]">오늘의 예약·현장·매출 현황</p>
+        {/* 인사말 아래 구분선 — 왼쪽부터 그어지며 등장(2026-12-02, 부제 대신) */}
+        <span className="mt-5 block h-px origin-left bg-x-line [animation:x-grow-x_.9s_var(--ease-x)_.75s_both]" aria-hidden="true" />
       </div>
 
       <p className={SIDE_LABEL} style={css({ '--k': k++ })}>
@@ -311,9 +316,20 @@ function Sidebar({ onNavigate, drawer }: { onNavigate: () => void; drawer: boole
           </button>
         </div>
         {open && (
-          <ul className="mt-0.5 mb-1.5 ml-[30px] grid gap-0.5 border-l-[1.5px] border-x-line pl-3.5">
+          <ul
+            className={cx(
+              'mt-0.5 mb-1.5 ml-[30px] grid gap-0.5 border-l-[1.5px] border-x-line pl-3.5',
+              booting ? 'animate-x-fade-in [animation-delay:calc(.6s+var(--k)*.06s)]' : '[animation:x-fade-in_.35s_var(--ease-x)_both]',
+            )}
+            style={css({ '--k': k })}
+          >
             {TABS.map((t, j) => (
-              <li key={t.href} className="[animation:x-rise_.45s_var(--ease-x)_both] [animation-delay:calc(var(--j)*45ms)]" style={css({ '--j': j })}>
+              // 첫 진입: 다른 사이드바 메뉴와 같은 움직임(왼쪽에서 미끄러져 · .6s + 순서×.06s)으로 '개요' 다음 차례에. 나중에 펼칠 때는 같은 방향으로 빠르게
+              <li
+                key={t.href}
+                className={booting ? 'animate-x-slide-right [animation-delay:calc(.6s+var(--k)*.06s)]' : '[animation:x-slide-right_.45s_var(--ease-x)_both] [animation-delay:calc(var(--j)*45ms)]'}
+                style={css({ '--j': j, '--k': k++ })}
+              >
                 <Link
                   href={t.href}
                   className={cx(
