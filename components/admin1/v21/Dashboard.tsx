@@ -250,13 +250,13 @@ function RevenueCard({ d, items }: { d: string; items: { label: string; sub?: st
               aria-hidden={i !== k}
               className="@container w-full flex-none px-[18px]"
             >
-              {/* 카드 폭이 좁으면(420px 미만) 이름 아래 금액 */}
-              <div className="flex items-center justify-between gap-4 @max-[420px]:flex-col @max-[420px]:items-start @max-[420px]:gap-2">
+              {/* 금액은 오른쪽 — 카드가 좁으면 글자를 줄이고, 아주 좁을 때(300px 미만)만 이름 아래로 */}
+              <div className="flex items-center justify-between gap-4 @max-[300px]:flex-col @max-[300px]:items-start @max-[300px]:gap-2">
                 <span className={cx('grid min-w-0', RV)} style={css({ '--i': 0 })}>
                   <span className="truncate text-[15px] text-x-muted">
                     {item.label}
-                    {/* 보조 설명 — 이름 옆 작게 */}
-                    {item.sub && <span className="ml-1.5 text-[12.5px] text-x-faint">{item.sub}</span>}
+                    {/* 보조 설명 — 이름 옆 작게, 카드가 좁으면 이름 아래 줄 */}
+                    {item.sub && <span className="ml-1.5 text-[12.5px] text-x-faint @max-[400px]:ml-0 @max-[400px]:block">{item.sub}</span>}
                   </span>
                   <span className="inline-flex items-center gap-1.5 text-[15px] font-medium">
                     {item.note}
@@ -265,7 +265,7 @@ function RevenueCard({ d, items }: { d: string; items: { label: string; sub?: st
                     </span>
                   </span>
                 </span>
-                <strong className={cx(BIG, 'text-[min(34px,9cqi)] compact:text-[min(30px,9cqi)]', RV)} style={css({ '--i': 1 })}>
+                <strong className={cx(BIG, 'text-[min(34px,9cqi)] compact:text-[min(30px,9cqi)] @max-[400px]:text-[min(28px,7.4cqi)]', RV)} style={css({ '--i': 1 })}>
                   {/* 보이는 칸만 셈: 첫 칸은 카드가 떠오르는 때에 맞춰, 넘겨 들어온 칸은 바로 */}
                   ₩ {i === k ? <CountUp key={run} value={item.value} delay={run === 0 ? (boot ? 1080 : 520) : 0} /> : full(item.value)}
                 </strong>
@@ -309,7 +309,7 @@ function TotalRevenueCard({ d, amount, count, from, to }: { d: string; amount: n
   const md = (iso: string) => `${iso.slice(5, 7)}.${iso.slice(8)}`;
   return (
     <section className={cx(CARD, RING, '@container isolate grid min-h-[92px] content-center overflow-hidden bg-[#070f19] text-white fit:min-h-0')} style={css({ '--d': d })}>
-      <div className="flex items-center justify-between gap-4 @max-[420px]:flex-col @max-[420px]:items-start @max-[420px]:gap-2">
+      <div className="flex items-center justify-between gap-4 @max-[300px]:flex-col @max-[300px]:items-start @max-[300px]:gap-2">
       <div className={cx('flex min-w-0 items-center gap-3', RV)} style={css({ '--i': 0 })}>
         <Link href="/admin1/sales" className={cx(CIRCLE.base, CIRCLE.white, CIRCLE.go, 'flex-none hover:bg-[#e8e8e8]')} aria-label="매출 화면">
           <Icon name="arrowUpRight" size={18} />
@@ -321,7 +321,7 @@ function TotalRevenueCard({ d, amount, count, from, to }: { d: string; amount: n
           {from && to && <span className="truncate text-[15px] font-medium tabular-nums">{count.toLocaleString('ko-KR')}건</span>}
         </span>
       </div>
-      <strong className={cx('text-[min(34px,9cqi)] leading-[1.1] font-medium tracking-[-0.035em] whitespace-nowrap tabular-nums compact:text-[min(30px,9cqi)]', RV)} style={css({ '--i': 1 })}>
+      <strong className={cx('text-[min(34px,9cqi)] leading-[1.1] font-medium tracking-[-0.035em] whitespace-nowrap tabular-nums compact:text-[min(30px,9cqi)] @max-[400px]:text-[min(28px,7.4cqi)]', RV)} style={css({ '--i': 1 })}>
         ₩ <CountUp value={amount} delay={boot ? 1170 : 610} />
       </strong>
       </div>
