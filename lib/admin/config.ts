@@ -1,6 +1,7 @@
 import 'server-only';
 
 import { requireAdmin } from '@/lib/admin/auth';
+import { fetchAll } from '@/lib/supabase/fetch-all';
 import { REVENUE_STATUSES } from '@/lib/admin/labels';
 import { kstToday } from '@/lib/policy/booking-window';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -96,7 +97,7 @@ export async function getCalendarMonth(ym: string): Promise<Record<string, Calen
     supabase.from('locked_dates').select('date, note').gte('date', from).lte('date', to),
     supabase.from('holidays').select('date, name').gte('date', from).lte('date', to),
     supabase.from('peak_periods').select('from_date, to_date').lte('from_date', to).gte('to_date', from),
-    supabase.from('bookings').select('date').gte('date', from).lte('date', to).in('status', [...REVENUE_STATUSES]),
+    fetchAll((a, b) => supabase.from('bookings').select('date').gte('date', from).lte('date', to).in('status', [...REVENUE_STATUSES]).order('id').range(a, b)),
   ]);
 
   const out: Record<string, CalendarDayInfo> = {};

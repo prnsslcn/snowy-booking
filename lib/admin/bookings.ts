@@ -1,6 +1,7 @@
 import 'server-only';
 
 import { requireAdmin } from '@/lib/admin/auth';
+import { fetchAll } from '@/lib/supabase/fetch-all';
 import { ACTIVE_STATUSES, REVENUE_STATUSES, seatLabel } from '@/lib/admin/labels';
 import { kstToday } from '@/lib/policy/booking-window';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -275,7 +276,9 @@ export async function getDashboard(): Promise<DashboardData> {
       .order('created_at'),
     supabase.from('bookings').select(LIST_COLUMNS).eq('status', 'cancel_requested').order('date'),
     // 매출 화면(lib/admin/sales.ts)과 같은 기준: 온라인(토스)만
-    supabase.from('bookings').select('amount, status, refund_amount').eq('source', 'online').gte('date', monthStart).lte('date', monthEnd).in('status', [...REVENUE_STATUSES, 'refunded']),
+    fetchAll((a, b) =>
+      supabase.from('bookings').select('amount, status, refund_amount').eq('source', 'online').gte('date', monthStart).lte('date', monthEnd).in('status', [...REVENUE_STATUSES, 'refunded']).order('id').range(a, b),
+    ),
     supabase
       .from('bookings')
       .select('id', { count: 'exact', head: true })

@@ -1,6 +1,7 @@
 import 'server-only';
 
 import { requireAdmin } from '@/lib/admin/auth';
+import { fetchAll } from '@/lib/supabase/fetch-all';
 import { REVENUE_STATUSES, seatLabel } from '@/lib/admin/labels';
 import { kstToday } from '@/lib/policy/booking-window';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -64,28 +65,38 @@ export async function getSales(from: string, to: string): Promise<SalesData> {
   await requireAdmin();
   const supabase = createAdminClient();
   const [main, online, types, units, blackouts, closed, keptQ] = await Promise.all([
-    supabase
-      .from('bookings')
-      .select('id, date, type, status, order_id, lookup_code, guest_name, guest_phone, guest_count, amount, units(label), product_types(name), payments(status, method, approved_at)')
-      .eq('source', 'online')
-      .in('status', [...REVENUE_STATUSES])
-      .gte('date', from)
-      .lte('date', to),
+    fetchAll((a, b) =>
+      supabase
+        .from('bookings')
+        .select('id, date, type, status, order_id, lookup_code, guest_name, guest_phone, guest_count, amount, units(label), product_types(name), payments(status, method, approved_at)')
+        .eq('source', 'online')
+        .in('status', [...REVENUE_STATUSES])
+        .gte('date', from)
+        .lte('date', to)
+        .order('id')
+        .range(a, b),
+    ),
     // 취소율: 결제까지 끝난 예약 중 취소·환불된 비율
-    supabase.from('bookings').select('status').eq('source', 'online').in('status', [...REVENUE_STATUSES, 'cancel_requested', 'refunded']).gte('date', from).lte('date', to),
+    fetchAll((a, b) =>
+      supabase.from('bookings').select('status').eq('source', 'online').in('status', [...REVENUE_STATUSES, 'cancel_requested', 'refunded']).gte('date', from).lte('date', to).order('id').range(a, b),
+    ),
     // 판매 상품만(특수 S1·S2 제외)
     supabase.from('product_types').select('type, name, sort').eq('is_active', true).order('sort'),
     supabase.from('units').select('id, type').eq('is_active', true),
     supabase.from('unit_blackouts').select('unit_id, from_date, to_date').lte('from_date', to).gte('to_date', from),
     supabase.from('closed_dates').select('date').gte('date', from).lte('date', to),
     // 취소됐지만 다 돌려주지 않은 금액(1일 전 50%·당일 0%) — 실제로 받은 돈이라 매출에 넣는다
-    supabase
-      .from('bookings')
-      .select('id, date, type, order_id, lookup_code, guest_name, guest_phone, guest_count, amount, refund_amount, product_types(name), payments(status, method, approved_at)')
-      .eq('source', 'online')
-      .eq('status', 'refunded')
-      .gte('date', from)
-      .lte('date', to),
+    fetchAll((a, b) =>
+      supabase
+        .from('bookings')
+        .select('id, date, type, order_id, lookup_code, guest_name, guest_phone, guest_count, amount, refund_amount, product_types(name), payments(status, method, approved_at)')
+        .eq('source', 'online')
+        .eq('status', 'refunded')
+        .gte('date', from)
+        .lte('date', to)
+        .order('id')
+        .range(a, b),
+    ),
   ]);
 
   type R = {
