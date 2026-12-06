@@ -27,6 +27,12 @@ export default function AdminLoginPage() {
       setLoading(false);
       return;
     }
+    // 새 관리자 화면(/admin1)에 처음 들어갈 때 한 번 첫 진입 연출(AppShell Intro)
+    try {
+      localStorage.setItem('snowy-admin1:intro', '1');
+    } catch {
+      /* 저장소를 못 쓰면 연출 없이 */
+    }
     router.replace('/admin');
     router.refresh();
   }

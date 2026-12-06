@@ -9,7 +9,7 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { createContext, Fragment, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { createContext, Fragment, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 
 import { BADGE, CIRCLE, POP_H4 } from '@/components/admin1/v21/cls';
 import { Icon } from '@/components/admin1/v21/Icon';
@@ -57,7 +57,27 @@ function useLogout() {
 }
 
 /* ───────── Brand: 조각들이 돌며 들어오고, 이름이 닦이듯 나타남 ───────── */
-const BLOB = '[transform-box:fill-box] origin-center animate-x-blob-in [animation-delay:calc(.1s+var(--k)*.08s)]';
+// 로그인 뒤 첫 진입 연출(Intro)이 있으면 로고는 연출 속 로고가 날아와 앉은 자리라 다시 들어오지 않음
+const BLOB = '[transform-box:fill-box] origin-center animate-x-blob-in [animation-delay:calc(.1s+var(--k)*.08s)] [html[data-x-intro]_&]:animate-none';
+
+/** 로고 색 [바깥 원, 안쪽 원, 선] — light: 남색 바탕 위(첫 진입 연출) */
+const MARK_DARK = ['#1f4469', '#3f6d9c', '#fff'] as const;
+const MARK_LIGHT = ['#ffffff', '#a9c2dc', '#1f4469'] as const;
+
+function BrandMark({ light, className, ...rest }: { light?: boolean; className?: string } & React.SVGProps<SVGSVGElement>) {
+  const [a, b, line] = light ? MARK_LIGHT : MARK_DARK;
+  return (
+    <svg className={className} viewBox="0 0 32 32" aria-hidden="true" {...rest}>
+      <circle className={BLOB} style={css({ '--k': 0 })} cx="10.5" cy="10.5" r="7.5" fill={a} />
+      <circle className={BLOB} style={css({ '--k': 1 })} cx="21.5" cy="10.5" r="7.5" fill={b} />
+      <circle className={BLOB} style={css({ '--k': 3 })} cx="10.5" cy="21.5" r="7.5" fill={b} />
+      <circle className={BLOB} style={css({ '--k': 2 })} cx="21.5" cy="21.5" r="7.5" fill={a} />
+      <g className={BLOB} style={css({ '--k': 4 })} stroke={line} strokeWidth="1.6" strokeLinecap="round">
+        <path d="M16 10.5v11M11.2 13.2l9.6 5.6M11.2 18.8l9.6-5.6" />
+      </g>
+    </svg>
+  );
+}
 
 function Brand() {
   return (
@@ -66,17 +86,119 @@ function Brand() {
       className="group sticky top-3.5 z-40 flex items-center gap-2.5 self-start justify-self-start rounded-[14px] bg-x-frame py-1 pr-1.5 [grid-area:brand]"
       aria-label="Snowy Admin — 대시보드로"
     >
-      <svg className="size-9 overflow-visible [transition:transform_.6s_var(--ease-x-spring)] group-hover:[transform:rotate(90deg)]" viewBox="0 0 32 32" aria-hidden="true">
-        <circle className={BLOB} style={css({ '--k': 0 })} cx="10.5" cy="10.5" r="7.5" fill="#1f4469" />
-        <circle className={BLOB} style={css({ '--k': 1 })} cx="21.5" cy="10.5" r="7.5" fill="#3f6d9c" />
-        <circle className={BLOB} style={css({ '--k': 3 })} cx="10.5" cy="21.5" r="7.5" fill="#3f6d9c" />
-        <circle className={BLOB} style={css({ '--k': 2 })} cx="21.5" cy="21.5" r="7.5" fill="#1f4469" />
-        <g className={BLOB} style={css({ '--k': 4 })} stroke="#fff" strokeWidth="1.6" strokeLinecap="round">
-          <path d="M16 10.5v11M11.2 13.2l9.6 5.6M11.2 18.8l9.6-5.6" />
-        </g>
-      </svg>
+      <BrandMark data-x-brand-mark className="size-9 overflow-visible [transition:transform_.6s_var(--ease-x-spring)] group-hover:[transform:rotate(90deg)]" />
       <span className="inline-block text-[22px] font-semibold tracking-[-0.02em] [clip-path:inset(0_0_0_0)] animate-x-wipe-in max-[1020px]:hidden">Snowy Admin</span>
     </Link>
+  );
+}
+
+/* ───────── Intro: 로그인 뒤 첫 진입 한 번(2026-12-06) ─────────
+   남색 화면 가운데 로고·이름 → 이름이 사라지고 로고가 왼쪽 위 로고 자리로 날아가 앉음 →
+   그 자리에서 원이 퍼지며(circular reveal) 화면이 열리고, 그때부터 틀·카드·차트 등장이 시작된다.
+   로고 색은 가운데에서 출발할 때부터 날아가는 내내 흰 로고 → 원래 남색 로고로 각 조각의 색이 직접 바뀐다(받침 원 없음).
+   남색 로고가 남색 바탕에 묻히지 않게, 원은 도착 조금 전(REVEAL_LEAD)부터 도착 자리에서 열리기 시작해 로고가 흰 바탕에 내려앉는다.
+   켜는 곳: 로그인 성공 시 localStorage 표시 → admin1 레이아웃 <head> 스크립트가 html[data-x-intro] 로 바꾸고 표시는 지움
+   (서버가 그린 첫 그림부터 남색 화면이라 대시보드가 먼저 비치지 않음). 움직임 줄이기면 건너뜀 */
+const EASE_GLIDE = 'cubic-bezier(.76,0,.24,1)';
+/** 로고가 날아가는 시간·출발 지연(ms) — 색 바뀜도 같은 구간 */
+const FLY = 1000;
+const FLY_DELAY = 160;
+/** 도착보다 얼마나 먼저 원이 열리기 시작하는지(ms) */
+const REVEAL_LEAD = 500;
+
+function Intro({ onLive }: { onLive: () => void }) {
+  const [done, setDone] = useState(false);
+  const layer = useRef<HTMLDivElement>(null);
+  const mark = useRef<HTMLDivElement>(null);
+  const name = useRef<HTMLParagraphElement>(null);
+
+  useLayoutEffect(() => {
+    if (document.documentElement.dataset.xIntro !== '1') {
+      onLive();
+      return;
+    }
+    let live = false;
+    const goLive = () => {
+      if (live) return;
+      live = true;
+      onLive();
+    };
+    // 날아오는 로고가 앉을 진짜 로고 — 원이 도착 전에 열리므로 그동안 숨겨 두 개로 겹쳐 보이지 않게
+    const target = document.querySelector<SVGElement>('[data-x-brand-mark]');
+    if (target) target.style.visibility = 'hidden';
+    const finish = () => {
+      if (target) target.style.visibility = '';
+      goLive();
+      setDone(true);
+    };
+    const timers: number[] = [];
+    const later = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms));
+    // 무슨 일이 있어도 5초 뒤에는 화면을 연다
+    later(5000, finish);
+
+    // 도착한 로고 자리에서 원이 열림. 로고는 막 밖(위)에 있어 원에 가려지지 않고, 다 열린 뒤 아래 진짜 로고와 같은 색·자리라 그대로 넘겨짐
+    const reveal = (cx: number, cy: number) => {
+      const l = layer.current;
+      if (!l) return finish();
+      goLive();
+      l.style.setProperty('--x-cx', `${cx}px`);
+      l.style.setProperty('--x-cy', `${cy}px`);
+      const R = Math.hypot(Math.max(cx, innerWidth - cx), Math.max(cy, innerHeight - cy)) + 4;
+      const a = l.animate([{ '--x-hole': '0px' }, { '--x-hole': `${R}px` }], { duration: 1100, easing: 'cubic-bezier(.45,0,.2,1)', fill: 'forwards' });
+      a.onfinish = finish;
+    };
+
+    const fly = () => {
+      const m = mark.current;
+      const t = target?.getBoundingClientRect();
+      // 이름은 사이트 blockIn(흐림 11px · 18% 아래 · 투명)을 거꾸로 — 들어온 길로 흐려지며 내려가 사라짐
+      name.current?.animate([{ opacity: 1, filter: 'blur(0px)', translate: '-50% 0' }, { opacity: 0, filter: 'blur(11px)', translate: '-50% 18%' }], {
+        duration: 500,
+        easing: 'cubic-bezier(.64,0,.78,0)',
+        fill: 'forwards',
+      });
+      if (!m || !t || !t.width) return later(300, () => reveal(innerWidth / 2, innerHeight / 2));
+      const r = m.getBoundingClientRect();
+      const dx = t.left + t.width / 2 - (r.left + r.width / 2);
+      const dy = t.top + t.height / 2 - (r.top + r.height / 2);
+      const timing = { duration: FLY, delay: FLY_DELAY, fill: 'forwards' as const };
+      m.animate(
+        [{ transform: 'translate(-50%, -50%) scale(2.4)' }, { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(${t.width / 36})` }],
+        { ...timing, easing: EASE_GLIDE },
+      );
+      // 로고 조각마다 색이 흰 로고 → 남색 로고로 바뀜 — 날아가는 구간 그대로(출발~도착)
+      const morph = { ...timing, easing: 'cubic-bezier(.45,0,.55,1)' };
+      const parts = m.querySelectorAll<SVGElement>('svg > *');
+      const prop = (i: number) => (i === 4 ? 'stroke' : 'fill');
+      const tone = (i: number) => (i === 4 ? 2 : i === 0 || i === 3 ? 0 : 1);
+      parts.forEach((el, i) => el.animate([{ [prop(i)]: MARK_LIGHT[tone(i)] }, { [prop(i)]: MARK_DARK[tone(i)] }], morph));
+      later(FLY_DELAY + FLY - REVEAL_LEAD, () => reveal(t.left + t.width / 2, t.top + t.height / 2));
+    };
+
+    // 로고·이름이 들어와 잠시 머무는 시간(첫 그림부터 약 2초) — 스크립트가 늦게 붙었으면 바로 날아감
+    later(Math.max(400, 2000 - performance.now()), fly);
+    return () => {
+      timers.forEach(clearTimeout);
+      if (target) target.style.visibility = '';
+    };
+  }, [onLive]);
+
+  if (done) return null;
+  return (
+    <>
+    {/* 로고는 원으로 열리는 막(마스크) 밖에 둔다 — 열리는 동안에도 보이며 색이 바뀜 */}
+    <div ref={mark} className="fixed top-1/2 left-1/2 z-[301] hidden size-9 [transform:translate(-50%,-50%)_scale(2.4)] [html[data-x-intro]_&]:block" aria-hidden="true">
+      <BrandMark light className="size-9 overflow-visible [&>*]:[animation:x-blob-in_.8s_var(--ease-x-spring)_calc(.15s+var(--k)*.09s)_backwards]!" />
+    </div>
+    <div ref={layer} data-x-intro-layer className="fixed inset-0 z-[300] hidden bg-x-blue [html[data-x-intro]_&]:block" aria-hidden="true">
+      <p
+        ref={name}
+        className="fixed top-[calc(50%+72px)] left-1/2 text-[26px] font-semibold tracking-[-0.02em] whitespace-nowrap text-white [translate:-50%_0] [will-change:opacity,filter,translate] [animation:x-block-in_.9s_cubic-bezier(.22,1,.36,1)_.4s_backwards]"
+      >
+        Snowy Admin 2.0
+      </p>
+    </div>
+    </>
   );
 }
 
@@ -378,14 +500,15 @@ function Sidebar({ onNavigate, drawer }: { onNavigate: () => void; drawer: boole
 }
 
 /* ───────── Main: 화면마다 다시 내려앉음 · 3초 뒤 settled ───────── */
-function Main({ booting, children }: { booting: boolean; children: ReactNode }) {
+function Main({ booting, live, children }: { booting: boolean; live: boolean; children: ReactNode }) {
   // 레퍼런스는 화면을 옮기면 처음부터 settled(빠른 등장)였지만, 스노위는 옮길 때마다 카드가 차례로 내려앉는 연출을 끝까지 —
   // 첫 진입·이동 모두 3초 뒤 settled(그 뒤 새로 생기는 것만 빠르게). 첫 진입만 패널 등장 + --base 560ms.
   const [settled, setSettled] = useState(false);
   useEffect(() => {
+    if (!live) return;
     const t = setTimeout(() => setSettled(true), 3000);
     return () => clearTimeout(t);
-  }, []);
+  }, [live]);
   return (
     <main
       className={cx(
@@ -409,20 +532,26 @@ export function AppShell({ email, notices, children }: { email: string; notices:
   const [prefs, setPrefsState] = useState<Prefs>({ density: 'default', reduced: false });
 
   // 서버가 그린 화면은 스크립트가 붙기 전까지 움직임을 멈춰 둔다(admin1.css data-x-live) —
-  // 붙는 동안 바쁜 메인 스레드에 등장 앞부분이 먹혀 빨라 보이던 것. 레퍼런스(SPA)처럼 그림이 준비된 뒤 처음부터 재생
-  useLayoutEffect(() => {
-    const root = document.documentElement;
-    root.dataset.xLive = '1';
-    return () => {
-      delete root.dataset.xLive;
-    };
+  // 붙는 동안 바쁜 메인 스레드에 등장 앞부분이 먹혀 빨라 보이던 것. 레퍼런스(SPA)처럼 그림이 준비된 뒤 처음부터 재생.
+  // 첫 진입 연출(Intro)이 있으면 원이 펼쳐지기 시작할 때 재생(onLive)
+  const [live, setLive] = useState(false);
+  const goLive = useCallback(() => {
+    document.documentElement.dataset.xLive = '1';
+    setLive(true);
   }, []);
+  useEffect(
+    () => () => {
+      delete document.documentElement.dataset.xLive;
+    },
+    [],
+  );
 
   // 첫 진입: 3.2초 동안 긴 등장(레퍼런스 store.jsx)
   useEffect(() => {
+    if (!live) return;
     const t = setTimeout(() => setBooting(false), 3200);
     return () => clearTimeout(t);
-  }, []);
+  }, [live]);
 
   // 화면 설정(밀도·움직임 줄이기) — 이 브라우저에만 기억
   useEffect(() => {
@@ -450,10 +579,11 @@ export function AppShell({ email, notices, children }: { email: string; notices:
 
   return (
     <AppCtx.Provider value={{ booting, prefs, setPrefs }}>
+      <Intro onLive={goLive} />
       <div
         data-x-shell
         className={cx(
-          'mx-auto my-3.5 grid min-h-[calc(100vh-28px)] w-[min(1440px,calc(100%-80px))] grid-cols-[252px_minmax(0,1fr)] grid-rows-[auto_1fr] gap-x-6 gap-y-3.5 rounded-x-xl bg-x-frame pt-3.5 pr-[22px] pb-4 pl-[26px] animate-x-shell-in [grid-template-areas:"brand_top"_"side_main"]',
+          'mx-auto my-3.5 grid min-h-[calc(100vh-28px)] w-[min(1440px,calc(100%-80px))] grid-cols-[252px_minmax(0,1fr)] grid-rows-[auto_1fr] gap-x-6 gap-y-3.5 rounded-x-xl bg-x-frame pt-3.5 pr-[22px] pb-4 pl-[26px] animate-x-shell-in [html[data-x-intro]_&]:animate-none [grid-template-areas:"brand_top"_"side_main"]',
           'max-[1280px]:grid-cols-[224px_minmax(0,1fr)] max-[1280px]:gap-x-5',
           'max-[1020px]:grid-cols-[auto_minmax(0,1fr)] max-[1020px]:[grid-template-areas:"brand_top"_"main_main"]',
           'max-[720px]:m-0 max-[720px]:min-h-screen max-[720px]:w-full max-[720px]:gap-y-3.5 max-[720px]:rounded-none max-[720px]:px-3 max-[720px]:pt-3.5 max-[720px]:pb-5',
@@ -465,7 +595,7 @@ export function AppShell({ email, notices, children }: { email: string; notices:
         <TopBar onMenu={() => setDrawer(true)} email={email} notices={notices} />
         <Sidebar onNavigate={() => setDrawer(false)} drawer={drawer} />
         {drawer && <div className="fixed inset-0 z-[85] hidden bg-[rgba(14,14,18,.3)] [animation:x-fade-in_.3s_backwards] max-[1020px]:block" onClick={() => setDrawer(false)} />}
-        <Main key={pathname} booting={booting}>
+        <Main key={pathname} booting={booting} live={live}>
           {children}
         </Main>
       </div>

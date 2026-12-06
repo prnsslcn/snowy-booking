@@ -196,8 +196,10 @@ export function Calendar1({ ym, days, today }: { ym: string; days: Record<string
                     closed && 'bg-x-soft-2',
                     !own && 'cursor-default opacity-[.42]',
                     isSel && 'bg-white shadow-[inset_0_0_0_1.5px_var(--color-x-ink),0_12px_22px_-16px_rgba(0,0,0,.4)] hover:bg-white',
+                    // 처음 나올 때 현장 배정 자리 칸처럼 왼쪽 위부터 물결로 튀어나옴(달 넘김은 미끄러짐만)
+                    dir === 0 && 'animate-x-dot-in [animation-delay:calc(var(--base,0ms)+var(--d,0ms)+260ms+var(--w)*28ms)] settled:[animation-delay:calc(var(--w)*14ms)]',
                   )}
-                  style={css({ '--k': k })}
+                  style={css({ '--k': k, '--w': (k % 7) + Math.floor(k / 7) })}
                   onClick={() => own && setSel(d)}
                   aria-label={`${dayTitle(d)}${evs.length ? `, ${evs.map((e) => e.text).join(', ')}` : ''}`}
                   aria-pressed={isSel}

@@ -113,6 +113,8 @@
   100% { box-shadow: 0 0 0 0 transparent; }
 }
 @keyframes x-blob-in { from { opacity: 0; transform: scale(0) rotate(-90deg); } }
+/* 사이트 blockIn(components/site/motion.ts)과 같은 값 — 첫 진입 연출의 'Snowy Admin' */
+@keyframes x-block-in { from { opacity: 0; filter: blur(11px); translate: -50% 18%; } }
 @keyframes x-wipe-in { from { clip-path: inset(0 100% 0 0); transform: translateX(-10px); } }
 @keyframes x-ind-in { from { opacity: 0; scale: 0.4 0.8; } }
 @keyframes x-bell-ring {
@@ -167,6 +169,17 @@ html:not([data-x-live]) [data-x-shell] *,
 html:not([data-x-live]) [data-x-shell] *::before,
 html:not([data-x-live]) [data-x-shell] *::after {
   animation-play-state: paused !important;
+}
+
+/* 첫 진입 연출(AppShell Intro) — 남색 막에 로고 자리부터 구멍이 퍼짐(circular reveal). 구멍 반지름은 움직일 수 있게 등록 */
+@property --x-hole {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+[data-x-intro-layer] {
+  -webkit-mask-image: radial-gradient(circle at var(--x-cx, -20px) var(--x-cy, -20px), transparent var(--x-hole), #000 calc(var(--x-hole) + 1px));
+  mask-image: radial-gradient(circle at var(--x-cx, -20px) var(--x-cy, -20px), transparent var(--x-hole), #000 calc(var(--x-hole) + 1px));
 }
 
 /* 화면 설정 '움직임 줄이기' · 시스템 설정 — 레퍼런스 base.css 그대로 */
