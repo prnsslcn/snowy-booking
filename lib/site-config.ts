@@ -5,10 +5,11 @@
 // '스노위랜드'는 리조트 시설 이름이라 우리 브랜드로 쓰지 않는다(CLAUDE.md §16)
 export const SITE_NAME = '스노위 카바나·카라반';
 /**
- * 고객 알림톡이 실제로 나가는지(카카오 템플릿 승인 + Vercel 에 채널·템플릿 ID 설정 후 true 로).
- * false 동안 손님 화면은 '알림톡으로 보내 드림' 대신 '예약 완료 화면을 캡처해 두세요'로 안내한다(2026-11-30).
+ * 고객 알림톡이 실제로 나가는지. false 면 손님 화면은 '알림톡으로 보내 드림' 대신 '예약 완료 화면을 캡처해 두세요'로 안내한다.
+ * (2026-12-06) 카카오 템플릿 승인 + Vercel 설정 + 운영 발송 확인 → true.
+ * 솔라피 키는 '알림톡 발송' 권한만 + 허용 IP 0.0.0.0/0 이어야 한다(문자 권한이 있으면 고정 IP 를 요구해 Vercel 에서 거부됨).
  */
-export const ALIMTALK_LIVE = false;
+export const ALIMTALK_LIVE = true;
 
 /** 알림톡 템플릿 머리말과 같은 이름(템플릿 문구는 lib/notifications/messages.ts) */
 export const SMS_BRAND = '스노위 카바나·카라반';
