@@ -2,13 +2,13 @@
 
 /*
   /admin1 운영 설정 — Dashboard v21 pages/Account.jsx 구조:
-  [영업 종료 안내 문구(큰 카드) | 영업 상태 카드 + 시즌 운영 기간] → [공지 | 성수기 | 공휴일].
+  [영업 상태 카드(영업 종료하기 → 안내 문구 아코디언 → 영업 종료) | 시즌 운영 기간] → [공지 | 성수기 | 공휴일].
   동작은 기존 /admin/settings(SettingsForm · PeakHolidayManager) 그대로 —
   저장 버튼 없음: 스위치·날짜는 바꾸면 바로, 글자 칸은 칸을 벗어날 때 저장(saveSettingsAction 은 설정 전체를 한 번에).
 */
 
 import { useRouter } from 'next/navigation';
-import { useRef, useState, useTransition, type ReactNode } from 'react';
+import { useId, useRef, useState, useTransition, type ReactNode } from 'react';
 
 import { BTN, CARD, CARD_HEAD, CHIP, H3, RV } from '@/components/admin1/v21/cls';
 import { Icon } from '@/components/admin1/v21/Icon';
@@ -30,6 +30,14 @@ const LABEL = 'grid gap-[7px] text-[13px] font-medium text-x-ink-2';
 const TEXT_INPUT =
   'h-11 w-full min-w-0 rounded-[14px] bg-x-soft px-4 text-[14px] font-normal text-x-ink outline-none [transition:box-shadow_.2s,background_.2s] placeholder:text-x-muted focus:bg-white focus:shadow-[inset_0_0_0_1.5px_var(--color-x-blue)]';
 const HINT = 'text-xs font-normal text-x-muted';
+/** 남색 카드 안 글자 칸 */
+const DARK_INPUT = 'bg-white/[.12] text-white placeholder:text-white/50 focus:bg-white/[.18] focus:shadow-[inset_0_0_0_1.5px_rgba(255,255,255,.55)]';
+/** 아코디언 — 요금 자물쇠(Pricing.tsx)와 같은 곡선·줄마다 차례로 흐림이 걷히며 떠오름 */
+const OPEN_EASE = 'ease-[cubic-bezier(0.22,1,0.36,1)]';
+const rowIn = (open: boolean, i: number, extra?: string) => ({
+  className: cx(extra, '[transition:opacity_.7s,transform_.7s,filter_.7s]', OPEN_EASE, open ? 'translate-y-0 opacity-100 blur-[0px]' : '-translate-y-1.5 opacity-0 blur-[3px]'),
+  style: { transitionDelay: open ? `${180 + i * 70}ms` : '0ms' },
+});
 /** 레퍼런스 .acct-row */
 const ROW = 'flex items-center justify-between gap-3.5 border-b border-x-line py-[11px] last:border-b-0';
 
@@ -110,10 +118,17 @@ export function Settings1({
       confirmLabel: v ? '영업 종료' : '다시 열기',
       danger: v,
     });
-    if (ok) set('businessClosed', v);
+    if (ok) {
+      set('businessClosed', v);
+      setClosing(false);
+    }
   };
 
   const closed = s.businessClosed;
+  const closeId = useId();
+  const [closing, setClosing] = useState(false);
+  // 영업 종료 중이면 안내 문구를 늘 펼쳐 둔다
+  const panel = closed || closing;
 
   return (
     <>
@@ -121,60 +136,71 @@ export function Settings1({
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-[18px] compact:gap-3.5">
         <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] items-start gap-[18px] compact:gap-3.5 @max-[860px]/main:grid-cols-[minmax(0,1fr)]">
-          {/* 영업 종료 안내 문구 — 레퍼런스 acct-profile 자리 */}
-          <section className={cx(CARD, 'flex flex-col gap-[22px]')} style={css({ '--d': '0ms' })}>
-            <div className={cx('flex flex-wrap items-center gap-4', RV)} style={css({ '--i': 0 })}>
-              <span className={cx('grid size-[56px] flex-none place-items-center rounded-full', closed ? 'bg-x-solid text-white' : 'bg-x-blue-bg text-x-blue')}>
-                <Icon name="door" size={24} />
-              </span>
-              <span className="grid min-w-0 flex-1">
-                <strong className="text-[20px] font-semibold">영업 종료 안내</strong>
-                <em className="text-[13.5px] text-x-muted not-italic">영업 종료를 켜면 홈·예약 화면에 보이는 문구</em>
-              </span>
-              <span className={closed ? CHIP.solid : CHIP.green}>{closed ? '지금 보이는 중' : '꺼져 있음'}</span>
-            </div>
-
-            <div className="grid grid-cols-[minmax(0,1fr)] gap-x-4 gap-y-3.5">
-              <label className={cx(LABEL, RV)} style={css({ '--i': 1 })}>
-                안내 제목
-                <input value={s.closedTitle} onChange={(e) => type('closedTitle', e.target.value)} onBlur={commit} placeholder={defaults.title} className={TEXT_INPUT} />
-                <em className={cx(HINT, 'not-italic')}>비우면 기본 문구 · 미리보기: {y(s.closedTitle || defaults.title)}</em>
-              </label>
-              <label className={cx(LABEL, RV)} style={css({ '--i': 2 })}>
-                안내 내용
-                <textarea
-                  value={s.closedMessage}
-                  onChange={(e) => type('closedMessage', e.target.value)}
-                  onBlur={commit}
-                  placeholder={defaults.message}
-                  rows={4}
-                  className={cx(TEXT_INPUT, 'h-auto resize-y py-3 leading-relaxed')}
-                />
-                <em className={cx(HINT, 'not-italic')}>{'{year}'} 는 올해로 바뀝니다. 줄바꿈 그대로 보입니다.</em>
-              </label>
-            </div>
-            <p className={cx('text-xs text-x-muted', RV)} style={css({ '--i': 3 })}>
-              이 화면은 바꾸면 바로 저장됩니다. 글자 칸은 입력을 마치고 칸을 벗어나면 저장됩니다.
+          {/*
+            영업 상태 — 레퍼런스 acct-plan 자리(단색). (2026-12-06) 영업 종료 안내 문구 칸을 이 카드 안으로 숨김:
+            '영업 종료하기'를 누르면 아코디언(요금 자물쇠·손님 홈 '자세히 보기'와 같은 grid-rows 0fr→1fr)으로
+            안내 제목·내용이 펼쳐지고, 맨 아래 빨간 '영업 종료'로 확정. 영업 종료 중에는 문구를 늘 펼쳐 두고 '다시 열기'
+          */}
+          <section className={cx(CARD, 'flex flex-col items-start gap-2.5 text-white', closed ? 'bg-x-solid' : 'bg-x-blue')} style={css({ '--d': '0ms' })}>
+            <span className={cx('grid size-[42px] place-items-center rounded-full bg-white/20', RV)} style={css({ '--i': 0 })}>
+              <Icon name={closed ? 'lock' : 'snow'} size={20} />
+            </span>
+            <h3 className={cx('text-[21px] font-semibold tracking-[-0.02em]', RV)} style={css({ '--i': 1 })}>
+              {closed ? '영업 종료 중' : '영업 중'}
+            </h3>
+            <p className={cx('text-[13.5px] text-white/[.78]', RV)} style={css({ '--i': 2 })}>
+              {closed ? '홈·예약 화면이 영업 종료 안내(/off)로 바뀌고 새 예약이 막혀 있습니다.' : '켜면 홈·예약 화면이 영업 종료 안내(/off)로 바뀌고 새 예약이 막힙니다. 시설 소개는 그대로 보입니다.'}
             </p>
+            {closed ? (
+              <button type="button" disabled={pending} className={cx(BTN.sm, 'mt-1 bg-white text-x-ink hover:bg-x-blue-bg', RV)} style={css({ '--i': 3 })} onClick={() => toggleClosed(false)}>
+                <Icon name="snow" size={15} /> 다시 열기
+              </button>
+            ) : (
+              <button
+                type="button"
+                aria-expanded={closing}
+                aria-controls={closeId}
+                className={cx(BTN.sm, 'mt-1 bg-white text-x-ink hover:bg-x-blue-bg', RV)}
+                style={css({ '--i': 3 })}
+                onClick={() => setClosing(!closing)}
+              >
+                <Icon name="lock" size={15} /> 영업 종료하기
+                <Icon name="chevronDown" size={15} className={cx('[transition:transform_.7s]', OPEN_EASE, closing && '[transform:rotate(180deg)]')} />
+              </button>
+            )}
+            <div id={closeId} className={cx('-mt-2.5 grid w-full [transition:grid-template-rows_.9s]', OPEN_EASE, panel ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]')}>
+              <div className="-m-1 overflow-hidden p-1" inert={!panel}>
+                <div className="mt-2.5 grid gap-3.5 border-t border-white/20 pt-4">
+                  <label {...rowIn(panel, 0, cx(LABEL, 'text-white'))}>
+                    영업 종료 안내 제목
+                    <input value={s.closedTitle} onChange={(e) => type('closedTitle', e.target.value)} onBlur={commit} placeholder={defaults.title} className={cx(TEXT_INPUT, DARK_INPUT)} />
+                    <em className={cx(HINT, 'text-white/60 not-italic')}>비우면 기본 문구 · 미리보기: {y(s.closedTitle || defaults.title)}</em>
+                  </label>
+                  <label {...rowIn(panel, 1, cx(LABEL, 'text-white'))}>
+                    영업 종료 안내 내용
+                    <textarea
+                      value={s.closedMessage}
+                      onChange={(e) => type('closedMessage', e.target.value)}
+                      onBlur={commit}
+                      placeholder={defaults.message}
+                      rows={4}
+                      className={cx(TEXT_INPUT, DARK_INPUT, 'h-auto resize-y py-3 leading-relaxed')}
+                    />
+                    <em className={cx(HINT, 'text-white/60 not-italic')}>{'{year}'} 는 올해로 바뀝니다. 줄바꿈 그대로 보입니다. 글자 칸은 칸을 벗어나면 저장됩니다.</em>
+                  </label>
+                  {!closed && (
+                    <div {...rowIn(panel, 2)}>
+                      <button type="button" disabled={pending} className={cx(BTN.base, 'w-full bg-x-red text-white hover:bg-[#d13d42]')} onClick={() => toggleClosed(true)}>
+                        <Icon name="lock" size={16} /> 영업 종료
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
           </section>
 
           <div className="grid content-start gap-[18px] compact:gap-3.5">
-            {/* 영업 상태 — 레퍼런스 acct-plan 자리(단색) */}
-            <section className={cx(CARD, 'flex flex-col items-start gap-2.5 text-white', closed ? 'bg-x-solid' : 'bg-x-blue')} style={css({ '--d': '90ms' })}>
-              <span className={cx('grid size-[42px] place-items-center rounded-full bg-white/20', RV)} style={css({ '--i': 0 })}>
-                <Icon name={closed ? 'lock' : 'snow'} size={20} />
-              </span>
-              <h3 className={cx('text-[21px] font-semibold tracking-[-0.02em]', RV)} style={css({ '--i': 1 })}>
-                {closed ? '영업 종료 중' : '영업 중'}
-              </h3>
-              <p className={cx('text-[13.5px] text-white/[.78]', RV)} style={css({ '--i': 2 })}>
-                {closed ? '홈·예약 화면이 영업 종료 안내(/off)로 바뀌고 새 예약이 막혀 있습니다.' : '켜면 홈·예약 화면이 영업 종료 안내(/off)로 바뀌고 새 예약이 막힙니다. 시설 소개는 그대로 보입니다.'}
-              </p>
-              <button type="button" disabled={pending} className={cx(BTN.sm, 'mt-1 bg-white text-x-ink hover:bg-x-blue-bg', RV)} style={css({ '--i': 3 })} onClick={() => toggleClosed(!closed)}>
-                <Icon name={closed ? 'snow' : 'lock'} size={15} /> {closed ? '다시 열기' : '영업 종료하기'}
-              </button>
-            </section>
-
             {/* 시즌 운영 기간 */}
             <section className={CARD} style={css({ '--d': '160ms' })}>
               <header className={cx(CARD_HEAD, RV)} style={css({ '--i': 0 })}>
