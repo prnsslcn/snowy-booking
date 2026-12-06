@@ -8,7 +8,7 @@
     ReceivedCard     → 매출(이번 달 / 오늘 이용 / 앞으로 7일 — 좌우로 쓸어 넘김 + 인디케이터)
     ReportCard       → 월말 보고서(엑셀)
     IncomeSources    → 앞으로 7일 상품별 예약 금액(빗금 막대)
-    BalanceGauge     → 점유율 게이지(오늘 / 내일 / 7일)
+    BalanceGauge     → 의심 예약(2026-12-06, 점유율 게이지 대신 — 이용 전 건수 + 상위 묶음)
 */
 
 import Link from 'next/link';
@@ -329,6 +329,66 @@ function TotalRevenueCard({ d, amount, count, from, to }: { d: string; amount: n
   );
 }
 
+/* ───────── 의심 예약 (BalanceGauge 자리, 2026-12-06 점유율 대신) ─────────
+   이용 전 의심 예약 건수 + 이용 전이 많은 묶음 몇 개. 줄 · 화살표를 누르면 의심 예약 화면 */
+function SuspiciousCard({ d, data }: { d: string; data: Dashboard1Data['suspicious'] }) {
+  const hot = data.upcoming > 0;
+  return (
+    <section className={cx(CARD, LIFT, 'flex min-h-0 flex-col gap-3.5 short:gap-2')} style={css({ '--d': d })}>
+      <header className={cx(CARD_HEAD, RV)} style={css({ '--i': 0 })}>
+        <h3 className={H3}>의심 예약</h3>
+        <Link href="/admin1/suspicious" className={cx(CIRCLE.base, CIRCLE.go)} aria-label="의심 예약 화면">
+          <Icon name="arrowUpRight" size={19} />
+        </Link>
+      </header>
+
+      <div className={cx('flex items-center gap-3', RV)} style={css({ '--i': 1 })}>
+        <span className={cx('grid size-[42px] flex-none place-items-center rounded-full', hot ? 'bg-x-red-bg text-x-red' : 'bg-x-soft')}>
+          <Icon name="alert" size={19} />
+        </span>
+        <span className="grid">
+          <strong className={cx('text-[30px] leading-none font-semibold tracking-[-0.035em] tabular-nums', hot && 'text-x-red')}>
+            <CountUp value={data.upcoming} format={(v) => `${Math.round(v)}건`} />
+          </strong>
+          <span className="mt-1 text-[12px] text-x-muted">이용 전 의심 예약</span>
+        </span>
+      </div>
+
+      <ul className="grid min-h-0 content-start gap-1 overflow-hidden">
+        {data.top.length === 0 && (
+          <li className={cx('rounded-2xl bg-x-soft px-3 py-3 text-[13px] text-x-muted', RV)} style={css({ '--i': 2 })}>
+            이번 시즌 의심 예약이 없습니다
+          </li>
+        )}
+        {data.top.map((g, k) => (
+          <li key={`${g.strength}:${g.title}:${k}`} className={RV} style={css({ '--i': k + 2 })}>
+            <Link href="/admin1/suspicious" className="flex items-center gap-2.5 rounded-2xl px-2 py-1.5 [transition:background_.2s] hover:bg-x-soft short:py-1">
+              <span className={cx('grid size-7 flex-none place-items-center rounded-full', g.strength === 'strong' ? 'bg-x-red-bg text-[#b42328]' : 'bg-x-amber-bg text-[#8a6100]')}>
+                <Icon name={g.strength === 'strong' ? 'user' : 'users'} size={13} />
+              </span>
+              <span className="grid min-w-0 flex-1">
+                <span className="truncate text-[13.5px] font-medium">{g.title}</span>
+                <span className="truncate text-[11.5px] text-x-muted">{g.why}</span>
+              </span>
+              <span className="grid justify-items-end text-[11.5px] whitespace-nowrap tabular-nums">
+                <span className="text-x-muted">시즌 {g.total}건</span>
+                {g.upcoming > 0 && <span className="font-medium text-x-red">이용 전 {g.upcoming}</span>}
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+
+      <p className={cx('mt-auto flex items-center justify-between gap-2 rounded-full py-[5px] pr-[5px] pl-3.5 text-[11.5px] text-x-muted shadow-[inset_0_0_0_1px_var(--color-x-line)] short:py-[3px]', RV)} style={css({ '--i': 6 })}>
+        이번 시즌
+        <span className={cx(hot ? CHIP.red : CHIP.base, 'h-[22px] text-[11px]')}>
+          확실 {data.strong} · 동명이인 가능 {data.weak}
+        </span>
+      </p>
+    </section>
+  );
+}
+
 /* ───────── 앞으로 7일 예약 금액 (IncomeSources) ───────── */
 /** 막대 색·빗금 — 레퍼런스 .ibar.is-* */
 const BAR = {
@@ -484,105 +544,17 @@ function NextSevenCard({ d, data, reportHref }: { d: string; data: Dashboard1Dat
   );
 }
 
-/* ───────── 점유율 게이지 (BalanceGauge) ───────── */
-const TICKS = 26;
-const FROM = [31, 68, 105]; // #1f4469
-const TO = [169, 194, 220]; // #a9c2dc
-const shade = (t: number) => `rgb(${FROM.map((c, i) => Math.round(c + (TO[i] - c) * t)).join(' ')})`;
-
-function OccupancyGauge({ d, modes, upcoming7, occ7 }: { d: string; modes: { id: string; label: string; color: string; value: number; note: string }[]; upcoming7: number; occ7: number }) {
-  const [mode, setMode] = useState(modes[0].id);
-  const m = modes.find((x) => x.id === mode) ?? modes[0];
-  const lit = Math.round((Math.min(100, Math.max(0, m.value)) / 100) * TICKS);
-
-  return (
-    <section className={cx(CARD, LIFT, 'flex flex-col gap-3.5 short:gap-2')} style={css({ '--d': d })}>
-      <header className={cx(CARD_HEAD, RV)} style={css({ '--i': 0 })}>
-        <h3 className={H3}>점유율</h3>
-        <Link href="/admin1/board" className={cx(CIRCLE.base, CIRCLE.go)} aria-label="현장 배정">
-          <Icon name="arrowUpRight" size={19} />
-        </Link>
-      </header>
-
-      <div className={cx('grid grid-cols-[1fr_auto] gap-x-2 gap-y-1', RV)} style={css({ '--i': 1 })} role="tablist" aria-label="게이지 보기">
-        {modes.map((x, i) => {
-          const on = mode === x.id;
-          return (
-            <button
-              key={x.id}
-              type="button"
-              role="tab"
-              aria-selected={on}
-              className={cx(
-                'inline-flex items-center gap-2 justify-self-start rounded-full py-1 pr-2.5 pl-[5px] text-[13.5px] [transition:background_.25s,color_.25s] hover:text-x-ink short:py-0.5',
-                on ? 'bg-x-soft text-x-ink' : 'text-x-muted',
-                i === 2 && 'col-start-2 row-start-1 justify-self-end',
-              )}
-              onClick={() => setMode(x.id)}
-            >
-              <i className={cx(DOT, 'size-3 [transition:transform_.35s_var(--ease-x-spring)]', on && '[transform:scale(1.2)]')} style={css({ '--c': x.color })} />
-              {x.label}
-            </button>
-          );
-        })}
-      </div>
-
-      <div className={cx('relative mt-auto @max-[780px]/main:mx-auto @max-[780px]/main:w-[min(100%,340px)]', RV)} style={css({ '--i': 2 })}>
-        <svg key={mode} viewBox="0 0 220 120" className="block h-auto max-h-[155px] w-full overflow-visible fit:max-h-[min(155px,17vh)] short:max-h-[min(155px,12.5vh)]" aria-hidden="true">
-          {Array.from({ length: TICKS }, (_, k) => {
-            const a = Math.PI - (k / (TICKS - 1)) * Math.PI;
-            const x = 110 + Math.cos(a) * 88;
-            const y = 108 - Math.sin(a) * 88;
-            const on = k < lit;
-            const deg = 90 - (a * 180) / Math.PI;
-            return (
-              <g key={k} transform={`rotate(${deg} ${x} ${y})`}>
-                <rect
-                  className="origin-center fill-x-soft-2 [transform-box:fill-box] [transition:fill_.4s] animate-x-tick-in [animation-delay:calc(var(--base,0ms)+var(--d,0ms)+420ms+var(--k)*32ms)] settled:[animation-delay:calc(var(--k)*20ms)]"
-                  x={x - 5}
-                  y={y - 15}
-                  width="10"
-                  height="30"
-                  rx="5"
-                  style={css({ '--k': k, ...(on ? { fill: shade(k / Math.max(lit - 1, 1)) } : {}) })}
-                />
-              </g>
-            );
-          })}
-        </svg>
-        <div className="pointer-events-none absolute right-0 bottom-0.5 left-0 grid justify-items-center">
-          <strong className="text-[30px] leading-[1.1] font-semibold tracking-[-0.035em]">
-            <CountUp key={mode} value={m.value} format={(v) => `${Math.round(v)}%`} />
-          </strong>
-          <span className="text-[12.5px] text-x-muted">{m.note}</span>
-        </div>
-      </div>
-
-      <p className={cx('flex items-center justify-between gap-2 rounded-full py-[5px] pr-[5px] pl-3.5 text-[11.5px] text-x-muted shadow-[inset_0_0_0_1px_var(--color-x-line)] short:py-[3px]', RV)} style={css({ '--i': 3 })}>
-        7일 안 확정 예약 {upcoming7}건
-        <span className={cx(CHIP.blue, 'h-[22px] text-[11px]')}>{Math.round(occ7)}%</span>
-      </p>
-    </section>
-  );
-}
-
 /* ───────── 화면 ───────── */
 /** 대시보드 칸 — 레퍼런스 .dash · .dash-row · .dash-stack · .dash-pair */
 const GRID = 'grid gap-3 compact:gap-3.5 fit:min-h-0';
 
 export function Dashboard1({ data }: { data: Dashboard1Data }) {
 
-  const totalUnits = data.occupancy.reduce((s, o) => s + o.total, 0);
-  const totalSold = data.occupancy.reduce((s, o) => s + o.sold, 0);
   const seated = data.todayBookings.filter((b) => b.status === 'checked_in').length; // 이용 중 = 입실, 퇴실은 제외
   const waiting = data.todayBookings.filter((b) => b.status === 'confirmed').length;
   const [yy, mm] = data.today.split('-').map(Number);
   const monthTo = `${data.today.slice(0, 7)}-${String(new Date(Date.UTC(yy, mm, 0)).getUTCDate()).padStart(2, '0')}`;
   const reportHref = `/api/admin/report?from=${data.today.slice(0, 7)}-01&to=${monthTo}`;
-  const sold7 = data.next7.byType.reduce((a, b) => a + b.sold, 0);
-  const cap7 = data.next7.byType.reduce((a, b) => a + b.capacity, 0);
-  const occ7 = cap7 ? (sold7 / cap7) * 100 : 0;
-  const pct = (s: number, t: number) => (t ? (s / t) * 100 : 0);
 
   return (
     <>
@@ -606,16 +578,7 @@ export function Dashboard1({ data }: { data: Dashboard1Data }) {
         </div>
         <div className={cx(GRID, 'grid-cols-[minmax(0,2.65fr)_minmax(250px,1fr)] @max-[780px]/main:grid-cols-1')}>
           <NextSevenCard d="360ms" data={data} reportHref={reportHref} />
-          <OccupancyGauge
-            d="450ms"
-            upcoming7={data.upcoming7}
-            occ7={occ7}
-            modes={[
-              { id: 'today', label: '오늘', color: 'var(--color-x-blue-soft)', value: pct(totalSold, totalUnits), note: `${totalSold} / ${totalUnits} 운영 유닛` },
-              { id: 'tomorrow', label: '내일', color: 'var(--color-x-blue)', value: pct(data.tomorrow.sold, data.tomorrow.total), note: `${data.tomorrow.sold} / ${data.tomorrow.total} 내일` },
-              { id: 'week', label: '7일', color: 'var(--color-x-soft-2)', value: occ7, note: '앞으로 7일 평균' },
-            ]}
-          />
+          <SuspiciousCard d="450ms" data={data.suspicious} />
         </div>
       </div>
     </>
