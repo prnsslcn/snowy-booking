@@ -9,8 +9,9 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState, useTransition } from 'react';
+import { useEffect, useId, useRef, useState, useTransition } from 'react';
 
+import { useApp } from '@/components/admin1/v21/AppShell';
 import { BTN, CARD, CARD_HEAD, CHIP, CIRCLE, H3, LIFT, RV } from '@/components/admin1/v21/cls';
 import { Icon } from '@/components/admin1/v21/Icon';
 import { css, cx, PageHead } from '@/components/admin1/v21/ui';
@@ -58,7 +59,7 @@ export function Pricing1({ products, peaks, holidays, today }: { products: Produ
       <div className="grid grid-cols-[minmax(0,1fr)] gap-[18px] compact:gap-3.5">
         <div className="grid grid-cols-3 gap-[18px] compact:gap-3.5 @max-[900px]/main:grid-cols-[minmax(0,1fr)]">
           {products.map((p, k) => (
-            <PriceCard key={p.type} p={p} d={`${k * 70}ms`} />
+            <PriceCard key={p.type} p={p} d={`${k * 70}ms`} k={k} />
           ))}
         </div>
 
@@ -173,10 +174,42 @@ export function Pricing1({ products, peaks, holidays, today }: { products: Produ
   );
 }
 
-/** 상품 요금 카드 — 레퍼런스 pocket-hero 자리(아이콘·칩 → 큰 금액 → 아래 버튼) */
-function PriceCard({ p, d }: { p: Product; d: string }) {
+/*
+  잘못 누름 방지(2026-12-06): 요금 칸은 처음에 잠겨 접혀 있고, 가운데 자물쇠를 한 번 누르면 펼쳐진다.
+  펼침은 손님 홈 상품 장 '자세히 보기'(components/site/Spaces.tsx Details, grill-booking FaqAccordion)와 같은
+  아코디언 — grid-rows 0fr→1fr 로 높이를 열고, 안의 줄은 위에서부터 차례로 흐림이 걷히며 떠오른다.
+  다시 누르면 접히며 저장 안 한 값은 되돌린다. 저장에 성공하면 다시 잠근다.
+*/
+const OPEN_EASE = 'ease-[cubic-bezier(0.22,1,0.36,1)]';
+const rowIn = (open: boolean, i: number) => ({
+  className: cx('[transition:opacity_.7s,transform_.7s,filter_.7s]', OPEN_EASE, open ? 'translate-y-0 opacity-100 blur-[0px]' : '-translate-y-1.5 opacity-0 blur-[3px]'),
+  style: { transitionDelay: open ? `${180 + i * 70}ms` : '0ms' },
+});
+
+/**
+ * 자물쇠 — 열리면 고리가 위로 들리고 오른쪽 다리가 몸통에서 빠진다(흔한 '열린 자물쇠' 모양).
+ * 두 모양의 경로 명령 구성을 같게 두어 d 트랜지션으로 이어지게(Safari 는 바로 바뀜)
+ */
+const SHACKLE = { closed: 'M8 10.5V7.5a4 4 0 0 1 8 0v3', open: 'M8 10.5V5.5a4 4 0 0 1 8 0v0.01' };
+function LockIcon({ open }: { open: boolean }) {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <rect x="4.5" y="10.5" width="15" height="10.5" rx="2.5" />
+      <path d={open ? SHACKLE.open : SHACKLE.closed} className={cx('[transition:d_.5s]', OPEN_EASE)} style={{ d: `path('${open ? SHACKLE.open : SHACKLE.closed}')` }} />
+      <circle cx="12" cy="15.75" r="1.1" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+/** 상품 요금 카드 — 레퍼런스 pocket-hero 자리(아이콘·칩 → 자물쇠 → 펼치면 금액 칸·저장) */
+function PriceCard({ p, d, k }: { p: Product; d: string; k: number }) {
   const router = useRouter();
+  const { booting, prefs } = useApp();
+  const [boot] = useState(booting); // 첫 진입 여부는 처음 값으로 고정
+  const lockRef = useRef<HTMLButtonElement>(null);
+  const id = useId();
   const [pending, start] = useTransition();
+  const [open, setOpen] = useState(false);
   const [wd, setWd] = useState(String(p.weekday));
   const [we, setWe] = useState(String(p.weekend));
   const [msg, setMsg] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
@@ -190,6 +223,54 @@ function PriceCard({ p, d }: { p: Product; d: string }) {
   const changed = Number(wd) !== p.weekday || Number(we) !== p.weekend;
   const valid = wd !== '' && we !== '';
 
+  // 누르라는 힌트(문구 없이 움직임만): 잠겨 있는 동안 2초마다 둘레에 물결이 퍼지고 자물쇠를 열어 보려는 듯 흔든다.
+  // 첫 번은 카드가 떠오른 뒤, 카드마다 조금씩 어긋나게. 펼치면 멈추고 다시 잠그면 이어서
+  useEffect(() => {
+    if (open || prefs.reduced || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const hint = () => {
+      const btn = lockRef.current;
+      const el = btn?.firstElementChild;
+      if (!btn || !el) return;
+      btn.animate(
+        [
+          { boxShadow: 'inset 0 0 0 1px var(--color-x-line), 0 0 0 0 color-mix(in srgb, var(--color-x-blue) 35%, transparent)' },
+          { boxShadow: 'inset 0 0 0 1px var(--color-x-line), 0 0 0 14px color-mix(in srgb, var(--color-x-blue) 0%, transparent)' },
+        ],
+        { duration: 1500, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+      );
+      el.animate(
+        [
+          { transform: 'rotate(0deg)' },
+          { transform: 'rotate(-14deg)', offset: 0.2 },
+          { transform: 'rotate(11deg)', offset: 0.42 },
+          { transform: 'rotate(-6deg)', offset: 0.64 },
+          { transform: 'rotate(3deg)', offset: 0.82 },
+          { transform: 'rotate(0deg)' },
+        ],
+        { duration: 1300, easing: 'ease-in-out' },
+      );
+    };
+    let loop = 0;
+    const first = window.setTimeout(() => {
+      hint();
+      loop = window.setInterval(hint, 2000);
+    }, (boot ? 1900 : 1100) + k * 180);
+    return () => {
+      window.clearTimeout(first);
+      window.clearInterval(loop);
+    };
+  }, [open, boot, k, prefs.reduced]);
+
+  function toggle() {
+    if (open) {
+      // 접으면 저장 안 한 값은 버린다
+      setWd(String(p.weekday));
+      setWe(String(p.weekend));
+    }
+    setMsg(null);
+    setOpen(!open);
+  }
+
   async function save() {
     const ok = await confirmDialog(`${p.name} 요금을 주중 ${won(Number(wd))} / 주말·공휴일·성수기 ${won(Number(we))}로 바꿀까요?\n이미 받은 예약 금액은 바뀌지 않습니다.`, { confirmLabel: '저장' });
     if (!ok) return;
@@ -197,12 +278,15 @@ function PriceCard({ p, d }: { p: Product; d: string }) {
     start(async () => {
       const r = await updatePricesAction(p.type, Number(wd), Number(we));
       setMsg(r.ok ? { kind: 'ok', text: '저장했습니다. 새 예약부터 적용됩니다.' } : { kind: 'error', text: r.error ?? '저장하지 못했습니다.' });
+      if (r.ok) setOpen(false);
       router.refresh();
     });
   }
 
-  const field = (label: string, value: string, set: (v: string) => void, i: number, strong?: boolean) => (
-    <label className={cx('grid gap-1 rounded-2xl px-3.5 py-3 [transition:background_.2s,box-shadow_.2s] focus-within:bg-white focus-within:shadow-[inset_0_0_0_1.5px_var(--color-x-blue)]', strong ? 'bg-x-blue-bg' : 'bg-x-soft', RV)} style={css({ '--i': i })}>
+  const field = (label: string, value: string, set: (v: string) => void, strong?: boolean) => (
+    <label
+      className={cx('grid gap-1 rounded-2xl px-3.5 py-3 [transition:background_.2s,box-shadow_.2s] focus-within:bg-white focus-within:shadow-[inset_0_0_0_1.5px_var(--color-x-blue)]', strong ? 'bg-x-blue-bg' : 'bg-x-soft')}
+    >
       <span className="text-[12.5px] text-x-muted">{label}</span>
       <span className="flex items-baseline gap-0.5">
         <span className="text-[22px] font-medium text-x-muted">₩</span>
@@ -211,6 +295,7 @@ function PriceCard({ p, d }: { p: Product; d: string }) {
           onChange={(e) => set(e.target.value.replace(/\D/g, '').slice(0, 8))}
           inputMode="numeric"
           aria-label={`${p.name} ${label}`}
+          tabIndex={open ? undefined : -1}
           className="w-full min-w-0 bg-transparent text-[28px] leading-[1.15] font-medium tracking-[-0.03em] tabular-nums outline-none"
         />
       </span>
@@ -226,31 +311,60 @@ function PriceCard({ p, d }: { p: Product; d: string }) {
         <h3 className={cx(H3, 'flex-1')}>{p.name}</h3>
         <span className={CHIP.base}>1동 1일</span>
       </header>
-      {field('주중', wd, setWd, 1)}
-      {field('주말·공휴일·성수기', we, setWe, 2, true)}
-      <div className={cx('mt-auto flex items-center gap-2', RV)} style={css({ '--i': 3 })}>
-        {msg ? (
-          <p role={msg.kind === 'error' ? 'alert' : 'status'} className={cx('flex-1 text-[12.5px]', msg.kind === 'error' ? 'text-x-red' : 'text-x-blue')}>
+      <div className={cx('grid justify-items-center gap-2', RV)} style={css({ '--i': 1 })}>
+        <button
+          ref={lockRef}
+          type="button"
+          onClick={toggle}
+          aria-expanded={open}
+          aria-controls={id}
+          aria-label={open ? `${p.name} 요금 잠그기` : `${p.name} 요금 잠금 풀기`}
+          className={cx(CIRCLE.base, 'size-[52px]', open && CIRCLE.open)}
+        >
+          <span className="grid origin-[50%_70%] place-items-center">
+            <LockIcon open={open} />
+          </span>
+        </button>
+        {msg && !open ? (
+          <p role={msg.kind === 'error' ? 'alert' : 'status'} className={cx('text-[12.5px]', msg.kind === 'error' ? 'text-x-red' : 'text-x-blue')}>
             {msg.text}
           </p>
-        ) : (
-          <p className="flex-1 text-[12.5px] text-x-muted">{changed ? '바뀐 요금은 저장해야 적용됩니다' : '바꾼 요금은 새 예약부터'}</p>
-        )}
-        {changed && (
-          <button
-            type="button"
-            className={cx(BTN.xs, BTN.ghost)}
-            onClick={() => {
-              setWd(String(p.weekday));
-              setWe(String(p.weekend));
-            }}
-          >
-            되돌리기
-          </button>
-        )}
-        <button type="button" className={cx(BTN.sm, changed ? BTN.blue : BTN.soft)} disabled={pending || !changed || !valid} onClick={save}>
-          저장
-        </button>
+        ) : null}
+      </div>
+      {/* 카드의 줄 간격(gap-3)은 펼침 안쪽(pt-3)으로 옮겨, 접혔을 때 자물쇠 아래가 비지 않게 */}
+      <div id={id} className={cx('-mt-3 grid [transition:grid-template-rows_.9s]', OPEN_EASE, open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]')}>
+        <div className="-m-1 overflow-hidden p-1" inert={!open}>
+          <div className="grid gap-3 pt-3">
+            <div {...rowIn(open, 0)}>{field('주중', wd, setWd)}</div>
+            <div {...rowIn(open, 1)}>{field('주말·공휴일·성수기', we, setWe, true)}</div>
+            <div {...rowIn(open, 2)}>
+              <div className="flex items-center gap-2">
+                {msg && open ? (
+                  <p role={msg.kind === 'error' ? 'alert' : 'status'} className={cx('flex-1 text-[12.5px]', msg.kind === 'error' ? 'text-x-red' : 'text-x-blue')}>
+                    {msg.text}
+                  </p>
+                ) : (
+                  <p className="flex-1 text-[12.5px] text-x-muted">{changed ? '바뀐 요금은 저장해야 적용됩니다' : '바꾼 요금은 새 예약부터'}</p>
+                )}
+                {changed && (
+                  <button
+                    type="button"
+                    className={cx(BTN.xs, BTN.ghost)}
+                    onClick={() => {
+                      setWd(String(p.weekday));
+                      setWe(String(p.weekend));
+                    }}
+                  >
+                    되돌리기
+                  </button>
+                )}
+                <button type="button" className={cx(BTN.sm, changed ? BTN.blue : BTN.soft)} disabled={pending || !changed || !valid} onClick={save}>
+                  저장
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   );
