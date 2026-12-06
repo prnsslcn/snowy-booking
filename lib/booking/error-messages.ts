@@ -2,7 +2,7 @@
  * 예약·결제·환불 오류 코드 → 고객 안내 문구 (클라이언트·서버 공용, docs/booking-flow.md §11).
  */
 
-import { MAX_UPCOMING_PER_PHONE, ONE_PER_DAY_NOTICE } from '@/lib/site-config';
+import { MAX_SEASON_PER_PHONE, ONE_PER_DAY_NOTICE } from '@/lib/site-config';
 import { BOOKING_WINDOW_EN, BOOKING_WINDOW_KO, SAME_DAY_CUTOFF_HOUR } from '@/lib/policy/booking-window';
 
 const CUTOFF = `${String(SAME_DAY_CUTOFF_HOUR).padStart(2, '0')}:00`;
@@ -10,7 +10,7 @@ const CUTOFF = `${String(SAME_DAY_CUTOFF_HOUR).padStart(2, '0')}:00`;
 const MESSAGES: Record<string, string> = {
   SOLD_OUT: '선택하신 날짜의 상품이 모두 예약되었습니다. 다른 날짜나 상품을 선택해 주세요.',
   DUPLICATE_PHONE_DATE: `${ONE_PER_DAY_NOTICE} 기존 예약은 예약 조회에서 확인해 주세요.`,
-  PHONE_LIMIT: `이용 전 예약은 휴대폰번호당 최대 ${MAX_UPCOMING_PER_PHONE}건까지 가능합니다. 기존 예약은 예약 조회에서 확인해 주세요.`,
+  PHONE_LIMIT: `휴대폰번호당 시즌 중 최대 ${MAX_SEASON_PER_PHONE}건까지 예약할 수 있습니다. 기존 예약은 예약 조회에서 확인해 주세요.`,
   DATE_CLOSED: '휴장일입니다.',
   DATE_LOCKED: '예약이 마감된 날짜입니다.',
   OUT_OF_WINDOW: `예약은 오늘부터 ${BOOKING_WINDOW_KO} 이내 날짜만 가능합니다(당일 예약은 ${CUTOFF}까지).`,
@@ -37,7 +37,7 @@ const MESSAGES: Record<string, string> = {
 const MESSAGES_EN: Record<string, string> = {
   SOLD_OUT: 'This type is fully booked for the selected date. Please choose another date or type.',
   DUPLICATE_PHONE_DATE: 'Each mobile number can book one unit per day. You can check your existing booking under Find or Cancel a Booking.',
-  PHONE_LIMIT: `Each mobile number can hold up to ${MAX_UPCOMING_PER_PHONE} upcoming bookings. You can check your existing bookings under Find or Cancel a Booking.`,
+  PHONE_LIMIT: `Each mobile number can make up to ${MAX_SEASON_PER_PHONE} bookings per season. You can check your existing bookings under Find or Cancel a Booking.`,
   DATE_CLOSED: 'We are closed on this date.',
   DATE_LOCKED: 'Booking is closed for this date.',
   OUT_OF_WINDOW: `You can book up to ${BOOKING_WINDOW_EN} ahead (same-day bookings close at ${CUTOFF}).`,
