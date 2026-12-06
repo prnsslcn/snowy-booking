@@ -2,7 +2,7 @@
 
 /*
   /admin1 운영 설정 — Dashboard v21 pages/Account.jsx 구조:
-  [영업 상태 카드(영업 종료하기 → 안내 문구 아코디언 → 영업 종료) | 시즌 운영 기간] → [공지 | 성수기 | 공휴일].
+  1열: 영업 상태 카드(영업 종료하기 → 안내 문구 아코디언 → 영업 종료) · 시즌 운영 기간 · 공지 → '성수기 및 공휴일 설정' 구분 → 성수기 · 공휴일.
   동작은 기존 /admin/settings(SettingsForm · PeakHolidayManager) 그대로 —
   저장 버튼 없음: 스위치·날짜는 바꾸면 바로, 글자 칸은 칸을 벗어날 때 저장(saveSettingsAction 은 설정 전체를 한 번에).
 */
@@ -114,7 +114,7 @@ export function Settings1({
   const commit = () => save(s);
 
   const toggleClosed = async (v: boolean) => {
-    const ok = await confirmDialog(v ? '영업 종료를 켤까요?\n홈·예약 화면이 영업 종료 안내로 바뀌고 새 예약이 막힙니다.' : '영업 종료를 끄고 다시 예약을 받을까요?', {
+    const ok = await confirmDialog(v ? '영업 종료를 켤까요?\n홈 · 예약 화면이 영업 종료 안내로 바뀌고 새 예약이 막힙니다.' : '영업 종료를 끄고 다시 예약을 받을까요?', {
       confirmLabel: v ? '영업 종료' : '다시 열기',
       danger: v,
     });
@@ -135,7 +135,8 @@ export function Settings1({
       <PageHead title="운영 설정" />
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-[18px] compact:gap-3.5">
-        <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] items-start gap-[18px] compact:gap-3.5 @max-[860px]/main:grid-cols-[minmax(0,1fr)]">
+        {/* (2026-12-06) 화면 폭과 관계없이 1열 — 영업 상태 · 시즌 · 공지 → 구분선 → 성수기 · 공휴일 */}
+        <div className="contents">
           {/*
             영업 상태 — 레퍼런스 acct-plan 자리(단색). (2026-12-06) 영업 종료 안내 문구 칸을 이 카드 안으로 숨김:
             '영업 종료하기'를 누르면 아코디언(요금 자물쇠·손님 홈 '자세히 보기'와 같은 grid-rows 0fr→1fr)으로
@@ -149,7 +150,7 @@ export function Settings1({
               {closed ? '영업 종료 중' : '영업 중'}
             </h3>
             <p className={cx('text-[13.5px] text-white/[.78]', RV)} style={css({ '--i': 2 })}>
-              {closed ? '홈·예약 화면이 영업 종료 안내(/off)로 바뀌고 새 예약이 막혀 있습니다.' : '켜면 홈·예약 화면이 영업 종료 안내(/off)로 바뀌고 새 예약이 막힙니다. 시설 소개는 그대로 보입니다.'}
+              {closed ? '홈 · 예약 화면이 영업 종료 안내(/off)로 바뀌고 새 예약이 막혀 있습니다.' : '켜면 홈 · 예약 화면이 영업 종료 안내(/off)로 바뀌고 새 예약이 막힙니다. 시설 소개는 그대로 보입니다.'}
             </p>
             {closed ? (
               <button type="button" disabled={pending} className={cx(BTN.sm, 'mt-1 bg-white text-x-ink hover:bg-x-blue-bg', RV)} style={css({ '--i': 3 })} onClick={() => toggleClosed(false)}>
@@ -200,7 +201,7 @@ export function Settings1({
             </div>
           </section>
 
-          <div className="grid content-start gap-[18px] compact:gap-3.5">
+          <div className="contents">
             {/* 시즌 운영 기간 */}
             <section className={CARD} style={css({ '--d': '160ms' })}>
               <header className={cx(CARD_HEAD, RV)} style={css({ '--i': 0 })}>
@@ -228,7 +229,7 @@ export function Settings1({
           </div>
         </div>
 
-        <div className="grid grid-cols-3 items-start gap-[18px] compact:gap-3.5 @max-[900px]/main:grid-cols-[minmax(0,1fr)]">
+        <div className="contents">
           {/* 공지 */}
           <section className={CARD} style={css({ '--d': '230ms' })}>
             <header className={cx(CARD_HEAD, RV)} style={css({ '--i': 0 })}>
@@ -268,6 +269,10 @@ export function Settings1({
             </div>
           </section>
 
+          {/* 구분 — 아래는 주말 요금일을 정하는 설정 */}
+          <h2 className="mt-4 flex items-center gap-4 text-[22px] font-bold tracking-[-0.02em] [animation:x-rise_.7s_var(--ease-x)_backwards] [animation-delay:calc(var(--base,0ms)+260ms)] settled:[animation-delay:0ms] after:h-px after:flex-1 after:bg-x-ink/30 after:content-['']">
+            성수기 및 공휴일 설정
+          </h2>
           <PeakCard peaks={peaks} />
           <HolidayCard holidays={holidays} range={range} />
         </div>

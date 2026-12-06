@@ -289,7 +289,7 @@ export function PageHead({ title, crumbs = [], children }: { title: string; crum
 const PALETTE = ['#1f4469', '#0f2a47', '#0e1a2b', '#3f6d9c', '#7f92a8'];
 
 export function Avatar({ name, size = 44, className }: { name: string; size?: number; className?: string }) {
-  const initials = name.trim().slice(0, 1) || '·';
+  const initials = name.trim().slice(0, 1) || ' · ';
   const color = PALETTE[[...name].reduce((h, ch) => h + ch.charCodeAt(0), 0) % PALETTE.length];
   return (
     <span

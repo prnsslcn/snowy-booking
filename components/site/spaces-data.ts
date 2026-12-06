@@ -23,13 +23,13 @@ export function buildSpaces(products: Product[] | null, locale: Locale, allPhoto
   photos: (p.content?.photos ?? []).slice(0, allPhotos ? undefined : 3).map((ph) => ({ ...ph, alt: photoAlt(ph, locale) })),
   details: [
     t(`최대 ${p.maxCapacity}인(영유아 포함), 최소 인원 제한은 없습니다.`, `Up to ${p.maxCapacity} people, infants included. There is no minimum.`),
-    t('이용 시간은 10:00–17:00입니다. 조기 입실·연장 이용은 없습니다.', 'Hours are 10:00–17:00. Early check-in and extensions are not available.'),
+    t('이용 시간은 10:00–17:00입니다. 조기 입실 · 연장 이용은 없습니다.', 'Hours are 10:00–17:00. Early check-in and extensions are not available.'),
     t(
-      `주말 요금(${money(p.priceWeekend, locale)})은 금·토·일, 공휴일과 그 전날, 동계 성수기에 적용됩니다.`,
+      `주말 요금(${money(p.priceWeekend, locale)})은 금 · 토 · 일, 공휴일과 그 전날, 동계 성수기에 적용됩니다.`,
       `The weekend rate (${money(p.priceWeekend, locale)}) applies on Fridays, Saturdays, Sundays, public holidays and the day before, and throughout the winter peak season.`,
     ),
     t(`${N.onePerDay} 자리는 이용 당일 현장에서 배정합니다.`, `${N.onePerDay} Your unit is assigned on site on the day of your visit.`),
-    t(`취소·환불: ${N.refundSummary}`, `Cancellation and refunds: ${N.refundSummary}`),
+    t(`취소 · 환불: ${N.refundSummary}`, `Cancellation and refunds: ${N.refundSummary}`),
     `${N.ticket} ${N.parking}`,
   ],
 }));

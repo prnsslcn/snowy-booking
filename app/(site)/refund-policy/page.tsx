@@ -7,7 +7,7 @@ import { CONTACT_PHONE } from '@/lib/site-config';
 export async function generateMetadata(): Promise<Metadata> {
   return (await getLocale()) === 'en'
     ? { title: 'Cancellation & Refund Policy', description: 'Snowy Cabana & Caravan cancellation and refund policy' }
-    : { title: '취소·환불정책', description: '스노위 카바나·카라반 취소 및 환불정책' };
+    : { title: '취소 · 환불정책', description: '스노위 카바나·카라반 취소 및 환불정책' };
 }
 
 export default async function RefundPolicyPage() {
@@ -15,7 +15,7 @@ export default async function RefundPolicyPage() {
   return (
     <LegalPage
       display="Refund Policy"
-      title={locale === 'en' ? 'Cancellation & Refund Policy' : '취소·환불정책'}
+      title={locale === 'en' ? 'Cancellation & Refund Policy' : '취소 · 환불정책'}
       current="/refund-policy"
       locale={locale}
     >
@@ -67,7 +67,7 @@ function RefundKo() {
       <h2>취소 방법</h2>
       <ul>
         <li>
-          <a href="/booking/lookup">예약 조회·취소</a>에서 휴대폰 번호와 예약번호(4자리)로 예약을 조회한 뒤 직접
+          <a href="/booking/lookup">예약 조회 · 취소</a>에서 휴대폰 번호와 예약번호(4자리)로 예약을 조회한 뒤 직접
           취소할 수 있습니다. 이용 당일에도 입실 전이라면 취소할 수 있으며, 이때 환불 금액은 없습니다.
         </li>
         <li>취소는 예약 전체 단위로만 가능합니다.</li>
@@ -78,7 +78,7 @@ function RefundKo() {
       <ul>
         <li>취소하면 위 규정에 따른 환불이 즉시 신청됩니다.</li>
         <li>
-          환불은 최초 결제 수단으로 처리되며(결제대행사 토스페이먼츠를 통한 결제 취소), 카드사·결제수단 사정에
+          환불은 최초 결제 수단으로 처리되며(결제대행사 토스페이먼츠를 통한 결제 취소), 카드사 · 결제수단 사정에
           따라 영업일 기준 3~5일이 걸릴 수 있습니다.
         </li>
       </ul>
@@ -90,7 +90,7 @@ function RefundKo() {
       </p>
 
       <h2>문의</h2>
-      <p>취소·환불 관련 문의: {CONTACT_PHONE ? `${CONTACT_PHONE} · ` : ''}campingclub2020@naver.com</p>
+      <p>취소 · 환불 관련 문의: {CONTACT_PHONE ? `${CONTACT_PHONE} · ` : ''}campingclub2020@naver.com</p>
     </>
   );
 }

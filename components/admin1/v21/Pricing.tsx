@@ -50,7 +50,7 @@ export function Pricing1({ products, peaks, holidays, today }: { products: Produ
     <>
       <PageHead title="요금">
         <Link href="/admin1/settings" className={cx(BTN.sm, BTN.outline)}>
-          <Icon name="calendar" size={16} /> 성수기·공휴일 설정
+          <Icon name="calendar" size={16} /> 성수기 · 공휴일 설정
         </Link>
       </PageHead>
 
@@ -207,7 +207,7 @@ function PriceCard({ p, d, k }: { p: Product; d: string; k: number }) {
   }
 
   async function save() {
-    const ok = await confirmDialog(`${p.name} 요금을 주중 ${won(Number(wd))} / 주말·공휴일·성수기 ${won(Number(we))}로 바꿀까요?\n이미 받은 예약 금액은 바뀌지 않습니다.`, { confirmLabel: '저장' });
+    const ok = await confirmDialog(`${p.name} 요금을 주중 ${won(Number(wd))} / 주말 · 공휴일 · 성수기 ${won(Number(we))}로 바꿀까요?\n이미 받은 예약 금액은 바뀌지 않습니다.`, { confirmLabel: '저장' });
     if (!ok) return;
     setMsg(null);
     start(async () => {
@@ -270,7 +270,7 @@ function PriceCard({ p, d, k }: { p: Product; d: string; k: number }) {
         <div className="-m-1 overflow-hidden p-1" inert={!open}>
           <div className="grid gap-3 pt-3">
             <div {...rowIn(open, 0)}>{field('주중', wd, setWd)}</div>
-            <div {...rowIn(open, 1)}>{field('주말·공휴일·성수기', we, setWe, true)}</div>
+            <div {...rowIn(open, 1)}>{field('주말 · 공휴일 · 성수기', we, setWe, true)}</div>
             <div {...rowIn(open, 2)}>
               <div className="flex items-center gap-2">
                 {msg && open ? (

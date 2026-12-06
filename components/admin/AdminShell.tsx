@@ -29,7 +29,7 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
   {
     label: '설정',
     items: [
-      { href: '/admin/units', label: '유닛·점검', en: 'Units', icon: 'units' },
+      { href: '/admin/units', label: '유닛 · 점검', en: 'Units', icon: 'units' },
       { href: '/admin/pricing', label: '요금', en: 'Pricing', icon: 'pricing' },
       { href: '/admin/settings', label: '운영 설정', en: 'Settings', icon: 'settings' },
     ],

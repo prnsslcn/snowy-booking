@@ -141,8 +141,8 @@ export function Sales1({ s, presets, tooLong }: { s: SalesData; presets: Range[]
             note={s.kept.amount ? `취소 후 남은 금액 ${won(s.kept.amount)} 포함` : '토스 결제 · 이용일 기준'}
             spark={dailyAmount}
           />
-          <StatCard d="70ms" icon="invoice" label="예약" value={s.total.count} kind="count" note="확정·입실·퇴실" spark={dailyCount} />
-          <StatCard d="140ms" icon="snow" label="점유율" value={pctOf(sold, cap)} kind="pct" note={`${sold.toLocaleString('ko-KR')} / ${cap.toLocaleString('ko-KR')} 유닛·일`} />
+          <StatCard d="70ms" icon="invoice" label="예약" value={s.total.count} kind="count" note="확정 · 입실 · 퇴실" spark={dailyCount} />
+          <StatCard d="140ms" icon="snow" label="점유율" value={pctOf(sold, cap)} kind="pct" note={`${sold.toLocaleString('ko-KR')} / ${cap.toLocaleString('ko-KR')} 유닛 · 일`} />
           <StatCard
             d="210ms"
             icon="trendDown"
@@ -150,7 +150,7 @@ export function Sales1({ s, presets, tooLong }: { s: SalesData; presets: Range[]
             value={pctOf(s.cancel.cancelled, s.cancel.base)}
             kind="pct"
             tone="dark"
-            note={`${s.cancel.cancelled} / ${s.cancel.base}건 · 결제 후 취소·환불`}
+            note={`${s.cancel.cancelled} / ${s.cancel.base}건 · 결제 후 취소 · 환불`}
           />
         </div>
 
@@ -276,7 +276,7 @@ export function Sales1({ s, presets, tooLong }: { s: SalesData; presets: Range[]
             </button>
           )}
           <p className="mt-3 px-1 text-xs leading-relaxed text-x-muted">
-            점유율은 현재 운영 중인 유닛 수 기준(휴무일·점검 유닛 제외). 1일 전·당일 취소로 돌려주지 않은 금액은 매출에 넣고 건수·점유에서는 뺍니다.
+            점유율은 현재 운영 중인 유닛 수 기준(휴무일 · 점검 유닛 제외). 1일 전 · 당일 취소로 돌려주지 않은 금액은 매출에 넣고 건수 · 점유에서는 뺍니다.
           </p>
         </section>
       </div>

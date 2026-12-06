@@ -27,7 +27,7 @@ const MESSAGES: Record<string, string> = {
   CANCEL_IN_PROGRESS: '취소를 처리하고 있습니다. 잠시 후 예약 조회에서 결과를 확인해 주세요.',
   TOO_MANY_REQUESTS: '요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.',
   PAYMENT_NOT_COMPLETED: '결제가 완료되지 않아 예약이 확정되지 않았습니다. 결제된 금액이 있으면 자동 취소됩니다.',
-  METHOD_NOT_ALLOWED: '신용·체크카드 또는 간편결제로만 결제할 수 있습니다. 결제된 금액은 자동 취소됩니다.',
+  METHOD_NOT_ALLOWED: '신용 · 체크카드 또는 간편결제로만 결제할 수 있습니다. 결제된 금액은 자동 취소됩니다.',
   TOSS_CANCEL_FAILED: '취소가 접수되었지만 환불 처리가 지연되고 있습니다. 확인 후 처리해 드리겠습니다.',
   BOOKING_NOT_PENDING: '결제 시간이 초과되어 자동 취소되었습니다. 결제된 금액은 환불됩니다.',
   AMOUNT_MISMATCH: '결제 금액이 올바르지 않아 자동 취소되었습니다. 결제된 금액은 환불됩니다.',

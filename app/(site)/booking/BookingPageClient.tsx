@@ -166,7 +166,7 @@ export default function BookingPageClient({ preferredType }: { preferredType: st
     }
     // 받는 결제수단(카드·간편결제)이 아니면 자리를 잡지 않고 안내만
     if (widget && !(await widget.isAllowedMethod())) {
-      setPayError(L('신용·체크카드 또는 간편결제로만 결제할 수 있습니다. 다른 결제수단을 선택해 주세요.', 'We only accept credit/debit cards and easy-pay options. Please choose another payment method.'));
+      setPayError(L('신용 · 체크카드 또는 간편결제로만 결제할 수 있습니다. 다른 결제수단을 선택해 주세요.', 'We only accept credit/debit cards and easy-pay options. Please choose another payment method.'));
       setSubmitting(false);
       return;
     }
@@ -439,7 +439,7 @@ export default function BookingPageClient({ preferredType }: { preferredType: st
                   </CheckRow>
                   <div className="border-t border-black/[.06]">
                     <CheckRow checked={agreeRefund} onChange={setAgreeRefund}>
-                      {L('[필수] 취소·환불 규정', '[Required] Cancellation and refund policy')}
+                      {L('[필수] 취소 · 환불 규정', '[Required] Cancellation and refund policy')}
                       <span className="mt-0.5 block text-[13px] text-ink/50">{N.refundSummary}</span>
                     </CheckRow>
                     <CheckRow checked={agreeRules} onChange={setAgreeRules}>
@@ -477,7 +477,7 @@ export default function BookingPageClient({ preferredType }: { preferredType: st
                   </dl>
                 </div>
                 <ul className="space-y-1 text-[13px] text-ink/55">
-                  <li>{L('취소·환불: ', 'Cancellation and refunds: ')}{N.refundSummary}</li>
+                  <li>{L('취소 · 환불: ', 'Cancellation and refunds: ')}{N.refundSummary}</li>
                   <li>
                     {L(
                       '결제창에서 10분 안에 결제를 마쳐 주세요. 시간이 지나면 선점한 자리가 풀립니다.',

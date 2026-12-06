@@ -14,7 +14,7 @@ export default async function PricingPage() {
   const d = await getPricingData();
   return (
     <>
-      <AdminTitle title="요금" sub="주말 요금일: 금·토·일, 공휴일과 그 전날, 성수기 기간 매일 (성수기·공휴일은 운영 설정에서)" />
+      <AdminTitle title="요금" sub="주말 요금일: 금 · 토 · 일, 공휴일과 그 전날, 성수기 기간 매일 (성수기 · 공휴일은 운영 설정에서)" />
       <PricingManager products={d.products} />
     </>
   );

@@ -53,7 +53,7 @@ export function SettingsForm({ initial, year, defaults }: { initial: SettingsInp
   const commit = () => save(s);
 
   const toggleClosed = async (v: boolean) => {
-    const ok = await confirmDialog(v ? '영업 종료를 켤까요?\n홈·예약 화면이 영업 종료 안내로 바뀌고 새 예약이 막힙니다.' : '영업 종료를 끄고 다시 예약을 받을까요?', {
+    const ok = await confirmDialog(v ? '영업 종료를 켤까요?\n홈 · 예약 화면이 영업 종료 안내로 바뀌고 새 예약이 막힙니다.' : '영업 종료를 끄고 다시 예약을 받을까요?', {
       confirmLabel: v ? '영업 종료' : '다시 열기',
       danger: v,
     });
@@ -67,7 +67,7 @@ export function SettingsForm({ initial, year, defaults }: { initial: SettingsInp
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2 className="panel-title">영업 종료</h2>
-            <p className="mt-1 text-[13px] text-ink-2">켜면 홈·예약 화면이 영업 종료 안내(/off)로 바뀌고 새 예약이 막힙니다. 시설 소개는 그대로 보이고, 예약하기·예약 조회 버튼은 사라집니다.</p>
+            <p className="mt-1 text-[13px] text-ink-2">켜면 홈 · 예약 화면이 영업 종료 안내(/off)로 바뀌고 새 예약이 막힙니다. 시설 소개는 그대로 보이고, 예약하기 · 예약 조회 버튼은 사라집니다.</p>
           </div>
           <Toggle on={s.businessClosed} onChange={toggleClosed} label="영업 종료" />
         </div>

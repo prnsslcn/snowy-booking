@@ -38,7 +38,7 @@ const TABS = [
 
 /** HOME 묶음 아래 링크(레퍼런스 Legacy Statement · Projection · Account 자리) */
 const HOME_LINKS = [
-  { href: '/admin1/units', label: '유닛·점검', icon: 'home', en: 'Units & Maintenance' },
+  { href: '/admin1/units', label: '유닛 · 점검', icon: 'home', en: 'Units & Maintenance' },
   { href: '/admin1/pricing', label: '요금', icon: 'tag', en: 'Pricing' },
   { href: '/admin1/settings', label: '운영 설정', icon: 'settings', en: 'Settings' },
 ];

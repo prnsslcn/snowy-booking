@@ -126,7 +126,7 @@ export default function LookupPage() {
   return (
     <main data-nav-theme="light" className="flex min-h-[100dvh] flex-col bg-ice-50 text-ink">
       <div className="mx-auto w-full max-w-4xl flex-1 px-6 pb-16 pt-32 md:px-10">
-        <PageTitle display="Reservation" sub={t('예약 조회·취소', 'Find or Cancel a Booking')} />
+        <PageTitle display="Reservation" sub={t('예약 조회 · 취소', 'Find or Cancel a Booking')} />
 
         <motion.form
           className="grid gap-4 border-t border-black/[.1] pt-8 md:grid-cols-[1fr_0.7fr_auto] md:items-end"

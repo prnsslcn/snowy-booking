@@ -113,7 +113,7 @@ export function BookingActions({
           <input
             value={manualNote}
             onChange={(e) => setManualNote(e.target.value)}
-            placeholder="메모 (입금 계좌·날짜 등)"
+            placeholder="메모 (입금 계좌 · 날짜 등)"
             aria-label="메모"
             className={fieldClass('light', '', 'cs')}
           />

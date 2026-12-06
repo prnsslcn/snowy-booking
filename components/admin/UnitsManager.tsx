@@ -135,13 +135,13 @@ export function UnitsManager({ types, units, blackouts, today }: { types: { type
           </section>
         );
       })}
-      <p className="px-1 text-[12px] text-ink-2">유닛을 누르면 운영 중지(영구 철수)·다시 운영을 바꿉니다. 일시 점검은 아래 &lsquo;점검 기간&rsquo;으로 등록하세요.</p>
+      <p className="px-1 text-[12px] text-ink-2">유닛을 누르면 운영 중지(영구 철수) · 다시 운영을 바꿉니다. 일시 점검은 아래 &lsquo;점검 기간&rsquo;으로 등록하세요.</p>
       <Note msg={msg} />
 
       {/* 점검 등록 */}
       <section className="panel">
         <h2 className="panel-title">점검 기간 등록</h2>
-        <p className="mt-1 text-[13px] text-ink-2">기간 동안 이 유닛은 배정·판매에서 빠집니다. 그 기간에 이미 배정된 예약이 있으면 먼저 다른 유닛으로 옮겨야 잠글 수 있습니다.</p>
+        <p className="mt-1 text-[13px] text-ink-2">기간 동안 이 유닛은 배정 · 판매에서 빠집니다. 그 기간에 이미 배정된 예약이 있으면 먼저 다른 유닛으로 옮겨야 잠글 수 있습니다.</p>
         <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-[1fr_1fr_1fr_1fr_auto] md:items-end">
           <label>
             <span className="field-label">상품</span>
@@ -243,7 +243,7 @@ export function UnitsManager({ types, units, blackouts, today }: { types: { type
 
       {/* 예정·진행 중 점검 */}
       <section className="panel">
-        <h2 className="panel-title">예정·진행 중 점검 {blackouts.length}건</h2>
+        <h2 className="panel-title">예정 · 진행 중 점검 {blackouts.length}건</h2>
         {blackouts.length === 0 ? (
           <p className="mt-3 text-[14px] text-ink-3">없습니다.</p>
         ) : (
@@ -255,7 +255,7 @@ export function UnitsManager({ types, units, blackouts, today }: { types: { type
                   <span className="ml-2 tabular-nums text-ink-2">
                     {b.from} ~ {b.to}
                   </span>
-                  {b.reason && <span className="ml-2 text-ink-2">· {b.reason}</span>}
+                  {b.reason && <span className="ml-2 text-ink-2"> · {b.reason}</span>}
                 </span>
                 <button
                   type="button"

@@ -95,7 +95,7 @@ export async function GET(req: Request): Promise<Response> {
   for (const t of s.byType) sum.addRow({ k: `${t.name}${t.capacity ? ` (점유율 ${Math.round((t.sold / t.capacity) * 1000) / 10}%)` : ''}`, c: t.count, a: t.amount });
   sum.addRow({});
   sum.addRow({ k: `취소율 ${s.cancel.base ? Math.round((s.cancel.cancelled / s.cancel.base) * 1000) / 10 : 0}% (${s.cancel.cancelled} / ${s.cancel.base}건)` });
-  sum.addRow({ k: '※ 확정·입실·퇴실 + 취소 건의 남은 금액(1일 전 50%·당일 취소). 건수는 확정·입실·퇴실만.' });
+  sum.addRow({ k: '※ 확정 · 입실 · 퇴실 + 취소 건의 남은 금액(1일 전 50% · 당일 취소). 건수는 확정 · 입실 · 퇴실만.' });
   sum.getColumn('a').numFmt = '#,##0';
   style(sum);
 

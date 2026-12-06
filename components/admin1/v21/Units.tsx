@@ -118,7 +118,7 @@ export function Units1({ types, units, blackouts, today }: { types: Type[]; unit
 
   return (
     <>
-      <PageHead title="유닛·점검" />
+      <PageHead title="유닛 · 점검" />
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-[18px] compact:gap-3.5">
         {/* 상품 요약 — 누르면 아래 유닛 줄에서 그 상품만 강조 */}
@@ -166,7 +166,7 @@ export function Units1({ types, units, blackouts, today }: { types: Type[]; unit
           <header className={cx(CARD_HEAD, RV)} style={css({ '--i': 0 })}>
             <div>
               <h3 className={H3}>유닛</h3>
-              <p className="mt-0.5 text-[13px] text-x-muted">유닛을 누르면 점검 등록·운영 중지</p>
+              <p className="mt-0.5 text-[13px] text-x-muted">유닛을 누르면 점검 등록 · 운영 중지</p>
             </div>
             <ul className="flex flex-wrap gap-x-3.5 gap-y-1.5 text-[12.5px] text-x-muted">
               <li className="inline-flex items-center gap-1.5">
@@ -299,7 +299,7 @@ function AllBlackouts({ blackouts, today, onPick }: { blackouts: BlackoutRow[]; 
     <section className={cx(CARD, 'px-5 py-5')} style={css({ '--d': '360ms' })}>
       <header className={cx(CARD_HEAD, RV)} style={css({ '--i': 0 })}>
         <div>
-          <h3 className={H3}>예정·진행 중 점검</h3>
+          <h3 className={H3}>예정 · 진행 중 점검</h3>
           <p className="mt-0.5 text-sm text-x-muted">누르면 그 유닛 작업 화면</p>
         </div>
         <span className={CHIP.base}>{blackouts.length}</span>
@@ -402,7 +402,7 @@ function UnitPanel({ unit, t, blackouts, today, onClose }: { unit: UnitRow; t: T
             점검 기간 등록
           </h4>
           <p className={cx('mt-1 text-[13px] text-x-muted', SRV)} style={css({ '--i': 1 })}>
-            기간 동안 배정·판매에서 빠집니다. 걸린 예약은 먼저 다른 유닛으로 옮겨야 잠글 수 있습니다.
+            기간 동안 배정 · 판매에서 빠집니다. 걸린 예약은 먼저 다른 유닛으로 옮겨야 잠글 수 있습니다.
           </p>
           <div className={cx('relative z-[3] mt-3 grid grid-cols-2 gap-2.5', SRV)} style={css({ '--i': 2 })}>
             <label className="grid gap-1.5 text-[13px] font-medium text-x-muted">

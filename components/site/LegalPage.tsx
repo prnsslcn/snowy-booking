@@ -19,7 +19,7 @@ export const POLICY_EFFECTIVE_DATE_EN = 'November 20, 2026';
 const DOCS = [
   { href: '/terms', label: '이용약관', en: 'Terms of Service' },
   { href: '/privacy', label: '개인정보처리방침', en: 'Privacy Policy' },
-  { href: '/refund-policy', label: '취소·환불정책', en: 'Cancellation & Refund Policy' },
+  { href: '/refund-policy', label: '취소 · 환불정책', en: 'Cancellation & Refund Policy' },
 ] as const;
 
 const PROSE = [

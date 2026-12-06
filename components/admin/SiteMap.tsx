@@ -151,7 +151,7 @@ export function SiteMap({ groups, date, today }: { groups: BoardGroup[]; date: s
       const where = `${t.typeName} ${seatName(t.cell, t.slot.type)}`;
       const ok = await confirmDialog(
         b.status === 'confirmed' ? `${b.guestName}님을 ${where}에 배정할까요?\n배정과 함께 입실 처리됩니다.` : `${b.guestName}님 자리를 ${where}(으)로 옮길까요?`,
-        { confirmLabel: b.status === 'confirmed' ? '배정·입실' : '옮기기' },
+        { confirmLabel: b.status === 'confirmed' ? '배정 · 입실' : '옮기기' },
       );
       // 입실(배정)하면 검색창을 비우고, 방금 앉힌 손님은 계속 보여 준다
       if (ok) run(() => seatAction(b.id, t.cell.unitId), () => (b.status === 'confirmed' ? afterCheckIn(b.id) : setMoving(false)));
@@ -315,7 +315,7 @@ export function SiteMap({ groups, date, today }: { groups: BoardGroup[]; date: s
         />
       ) : (
         <p className="rounded-2xl border border-dashed border-line-strong px-5 py-4 text-[14px] text-ink-2">
-          {searching && hits.length === 0 ? '찾는 예약이 없습니다.' : '도착한 손님을 찾아 고른 뒤 원하는 빈자리를 누르면 배정·입실됩니다. 빈 S1·S2 를 누르면 특수 등록.'}
+          {searching && hits.length === 0 ? '찾는 예약이 없습니다.' : '도착한 손님을 찾아 고른 뒤 원하는 빈자리를 누르면 배정 · 입실됩니다. 빈 S1 · S2 를 누르면 특수 등록.'}
         </p>
       )}
 
@@ -461,7 +461,7 @@ function Selected({
   if (b.status === 'confirmed' && !special) {
     hint =
       date > today
-        ? '이용일 당일부터 자리 배정·입실을 할 수 있습니다.'
+        ? '이용일 당일부터 자리 배정 · 입실을 할 수 있습니다.'
         : free > 0
           ? `밝게 표시된 빈자리(${free}) 중 원하는 자리를 누르면 배정과 함께 입실됩니다.`
           : '빈자리가 없습니다.';
@@ -569,7 +569,7 @@ function SpecialForm({ tile, date, onDone }: { tile: Tile; date: string; onDone:
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="panel-title">{tile.cell.label} 특수 등록</h2>
-        <p className="text-[13px] text-ink-2">예약 오류·지인 방문 등 · 무상(0원)</p>
+        <p className="text-[13px] text-ink-2">예약 오류 · 지인 방문 등 · 무상(0원)</p>
       </div>
       <div className="mt-4 grid gap-3 md:grid-cols-[1fr_1fr_1.4fr]">
         <label>

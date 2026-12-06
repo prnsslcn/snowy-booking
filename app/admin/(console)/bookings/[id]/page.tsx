@@ -24,14 +24,14 @@ const ACTION_LABEL: Record<string, string> = {
   manual_refund: '계좌 직접 환불 기록',
   check_in: '입실 처리',
   check_out: '퇴실 처리',
-  undo_check: '입실·퇴실 되돌리기',
+  undo_check: '입실 · 퇴실 되돌리기',
   reassign_unit: '유닛 변경',
   swap_units: '유닛 맞바꾸기',
-  seat: '현장 배정·입실(자리 이동)',
+  seat: '현장 배정 · 입실(자리 이동)',
   register_special: '특수 등록',
   cancel_special: '특수 등록 취소',
 };
-const NOTI_LABEL: Record<string, string> = { confirm: '예약 확정', cancel: '취소·환불', reminder: '리마인더', change: '변경' };
+const NOTI_LABEL: Record<string, string> = { confirm: '예약 확정', cancel: '취소 · 환불', reminder: '리마인더', change: '변경' };
 const NOTI_STATUS: Record<string, string> = { sent: '발송', failed: '실패', skipped: '발송 안 함', pending: '대기' };
 
 function Card({ title, children }: { title: string; children: ReactNode }) {
@@ -145,7 +145,7 @@ export default async function BookingDetailPage({ params }: { params: Promise<{ 
           </Card>
 
           {b.source === 'online' ? (
-            <Card title="취소·환불">
+            <Card title="취소 · 환불">
               <BookingActions
                 bookingId={b.id}
                 status={b.status}
@@ -156,7 +156,7 @@ export default async function BookingDetailPage({ params }: { params: Promise<{ 
             </Card>
           ) : (
             <Card title="특수 등록">
-              <p className="text-[14px] text-ink-2">관리자가 등록한 무상 자리(S1·S2)입니다. 등록 취소는 배치도에서 합니다.</p>
+              <p className="text-[14px] text-ink-2">관리자가 등록한 무상 자리(S1 · S2)입니다. 등록 취소는 배치도에서 합니다.</p>
             </Card>
           )}
 

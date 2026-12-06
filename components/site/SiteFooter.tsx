@@ -28,11 +28,11 @@ export function SiteFooter({ dark = false, glacier = false }: { dark?: boolean; 
             {t('개인정보처리방침', 'Privacy Policy')}
           </TLink>
           <TLink href="/refund-policy" className={link}>
-            {t('취소·환불정책', 'Cancellation & Refund Policy')}
+            {t('취소 · 환불정책', 'Cancellation & Refund Policy')}
           </TLink>
           {!closed && (
             <TLink href="/booking/lookup" className={link}>
-              {t('예약 조회·취소', 'Find or Cancel a Booking')}
+              {t('예약 조회 · 취소', 'Find or Cancel a Booking')}
             </TLink>
           )}
         </p>

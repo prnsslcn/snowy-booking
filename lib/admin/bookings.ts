@@ -79,10 +79,10 @@ function toItem(r: Row): BookingListItem {
 /** 상태 필터 묶음 */
 export const STATUS_FILTERS = {
   valid: { label: '전체(유효)', statuses: ['confirmed', 'checked_in', 'checked_out', 'cancel_requested', 'refunded'] },
-  active: { label: '확정·입실', statuses: ['confirmed', 'checked_in', 'checked_out'] },
+  active: { label: '확정 · 입실', statuses: ['confirmed', 'checked_in', 'checked_out'] },
   cancel_requested: { label: '환불 처리 중', statuses: ['cancel_requested'] },
   refunded: { label: '환불 완료', statuses: ['refunded'] },
-  cancelled: { label: '취소·만료', statuses: ['cancelled'] },
+  cancelled: { label: '취소 · 만료', statuses: ['cancelled'] },
   pending_payment: { label: '결제 대기', statuses: ['pending_payment'] },
   /** 예약 확정만(입실·퇴실·취소 등 제외) — admin1 예약 관리 기본(2026-12-02) */
   confirmed: { label: '예약 확정', statuses: ['confirmed'] },

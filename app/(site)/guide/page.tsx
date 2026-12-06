@@ -17,7 +17,7 @@ import { getSiteSettings } from '@/lib/site-settings';
 export async function generateMetadata(): Promise<Metadata> {
   return (await getLocale()) === 'en'
     ? { title: 'Guide', description: 'Hours, booking, rates, cancellation and refunds for Snowy Cabana & Caravan' }
-    : { title: '이용 안내', description: '스노위 카바나·카라반 이용 시간, 예약, 요금, 취소·환불 안내' };
+    : { title: '이용 안내', description: '스노위 카바나·카라반 이용 시간, 예약, 요금, 취소 · 환불 안내' };
 }
 
 /*
@@ -62,7 +62,7 @@ function faqItems(locale: Locale): FaqItem[] {
     { q: t('몇 호를 이용하게 되나요?', 'Which unit will I get?'), a: t('자리(호수)는 이용 당일 현장에서 배정합니다.', 'Your unit is assigned on site on the day of your visit.') },
     {
       q: t('이용 시간을 늘리거나 일찍 들어갈 수 있나요?', 'Can I arrive early or stay longer?'),
-      a: t('이용 시간은 10:00~17:00이며, 조기 입실·연장 이용은 없습니다.', 'Hours are 10:00–17:00. Early check-in and extensions are not available.'),
+      a: t('이용 시간은 10:00~17:00이며, 조기 입실 · 연장 이용은 없습니다.', 'Hours are 10:00–17:00. Early check-in and extensions are not available.'),
     },
     {
       q: t('영유아도 인원에 포함되나요?', 'Do infants count toward the number of guests?'),
@@ -72,14 +72,14 @@ function faqItems(locale: Locale): FaqItem[] {
     {
       q: t('예약 날짜를 바꿀 수 있나요?', 'Can I change the date of my booking?'),
       a: t(
-        '날짜 변경은 제공하지 않습니다. 예약을 취소한 뒤 다시 예약해 주세요. 이때 취소·환불 규정이 적용됩니다.',
+        '날짜 변경은 제공하지 않습니다. 예약을 취소한 뒤 다시 예약해 주세요. 이때 취소 · 환불 규정이 적용됩니다.',
         'Date changes are not available. Please cancel and book again. The cancellation and refund rules apply.',
       ),
     },
     {
       q: t('이용 당일에도 취소할 수 있나요?', 'Can I cancel on the day of my visit?'),
       a: t(
-        '입실 전이라면 예약 조회·취소에서 직접 취소할 수 있습니다. 다만 당일 취소는 환불되지 않습니다.',
+        '입실 전이라면 예약 조회 · 취소에서 직접 취소할 수 있습니다. 다만 당일 취소는 환불되지 않습니다.',
         'Yes, as long as you have not checked in, under Find or Cancel a Booking. Same-day cancellations are not refunded.',
       ),
     },
@@ -87,11 +87,11 @@ function faqItems(locale: Locale): FaqItem[] {
       q: t('예약번호는 어디서 확인하나요?', 'Where do I find my booking number?'),
       a: ALIMTALK_LIVE
         ? t(
-            '예약이 확정되면 카카오 알림톡으로 4자리 예약번호를 안내합니다. 조회·취소할 때 휴대폰 번호와 함께 입력합니다.',
+            '예약이 확정되면 카카오 알림톡으로 4자리 예약번호를 안내합니다. 조회 · 취소할 때 휴대폰 번호와 함께 입력합니다.',
             'We send your 4-digit booking number via KakaoTalk once your booking is confirmed. Enter it with your mobile number to look up or cancel your booking.',
           )
         : t(
-            '예약이 확정되면 예약 완료 화면에 4자리 예약번호가 나옵니다. 화면을 캡처해 두시고, 조회·취소할 때 휴대폰 번호와 함께 입력합니다.',
+            '예약이 확정되면 예약 완료 화면에 4자리 예약번호가 나옵니다. 화면을 캡처해 두시고, 조회 · 취소할 때 휴대폰 번호와 함께 입력합니다.',
             'Your 4-digit booking number appears on the confirmation page once your booking is confirmed. Take a screenshot, and enter it with your mobile number to look up or cancel your booking.',
           ),
     },
@@ -110,7 +110,7 @@ export default async function GuidePage() {
     <SubPage display="Guide" sub={t('이용 안내', 'Hours, booking, rates and refunds')}>
       <div className="grid gap-3 md:grid-cols-2 md:gap-4">
         <Card delay={0.28} label={t('이용 시간', 'Hours')} title={t('시즌 중 매일 10:00~17:00', `Every day of the season, ${usageTime('en')}`)}>
-          <Notes items={[t('당일 이용, 하루 1회입니다.', 'Day use, once a day.'), t('조기 입실·연장 이용은 없습니다.', 'Early check-in and extensions are not available.')]} />
+          <Notes items={[t('당일 이용, 하루 1회입니다.', 'Day use, once a day.'), t('조기 입실 · 연장 이용은 없습니다.', 'Early check-in and extensions are not available.')]} />
         </Card>
 
         <Card delay={0.34} label={t('예약', 'Booking')} title={t(`오늘부터 ${BOOKING_WINDOW_KO} 이내`, `Up to ${BOOKING_WINDOW_EN} ahead`)}>
@@ -157,7 +157,7 @@ export default async function GuidePage() {
             items={[
               t('요금은 1동(1대) 1일 기준입니다.', 'Prices are per unit, per day.'),
               t(
-                '금·토·일, 공휴일과 그 전날, 동계 성수기에는 주말 요금이 적용됩니다.',
+                '금 · 토 · 일, 공휴일과 그 전날, 동계 성수기에는 주말 요금이 적용됩니다.',
                 'The weekend rate applies on Fridays, Saturdays, Sundays, public holidays and the day before, and throughout the winter peak season.',
               ),
               t('최대 인원에는 영유아가 포함되며, 최소 인원 제한은 없습니다.', 'Infants count toward the maximum number of guests. There is no minimum.'),
@@ -172,7 +172,7 @@ export default async function GuidePage() {
         <Card delay={0.52} label={t('취소와 환불', 'Cancellations and Refunds')} title={t('이용 2일 전까지 100% 환불', 'Full refund up to 2 days before')}>
           <Notes
             items={[
-              t('이용 1일 전 50%, 이용 당일·노쇼는 환불되지 않습니다.', '50% the day before. No refund on the day of use or for no-shows.'),
+              t('이용 1일 전 50%, 이용 당일 · 노쇼는 환불되지 않습니다.', '50% the day before. No refund on the day of use or for no-shows.'),
               t('날짜 변경은 없으며, 취소 후 다시 예약해 주세요.', 'Dates cannot be changed. Please cancel and book again.'),
               locale === 'en' ? (
                 <>
@@ -185,7 +185,7 @@ export default async function GuidePage() {
               ) : (
                 <>
                   <TLink href="/booking/lookup" className={link}>
-                    예약 조회·취소
+                    예약 조회 · 취소
                   </TLink>
                   에서 휴대폰 번호와 예약번호 4자리로 직접 취소할 수 있습니다.
                 </>
@@ -193,7 +193,7 @@ export default async function GuidePage() {
             ]}
           />
           <TLink href="/refund-policy" className={buttonClass('secondary', 'sm', 'mt-5')}>
-            {t('취소·환불정책 보기', 'View the Refund Policy')}
+            {t('취소 · 환불정책 보기', 'View the Refund Policy')}
           </TLink>
         </Card>
       </div>

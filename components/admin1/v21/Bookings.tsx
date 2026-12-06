@@ -191,9 +191,9 @@ export function Bookings1({
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-[18px]">
         <div className="grid grid-cols-4 gap-[18px] @max-[1000px]/main:grid-cols-2 @max-[420px]/main:grid-cols-1">
-          <StatCard d="0ms" icon="door" label="오늘 예약" value={counts.today} kind="count" note="확정·입실·퇴실" tone="dark" href={`/admin1/bookings?status=active&from=${today}&to=${today}`} />
-          <StatCard d="70ms" icon="calendar" label="오늘 이후 예약" value={counts.upcoming} kind="count" note="확정·입실·퇴실" href="/admin1/bookings?status=active" />
-          <StatCard d="140ms" icon="alert" label="환불 처리 중" value={counts.stuck} kind="count" note="재시도·계좌 환불 필요" href="/admin1/bookings?status=cancel_requested" />
+          <StatCard d="0ms" icon="door" label="오늘 예약" value={counts.today} kind="count" note="확정 · 입실 · 퇴실" tone="dark" href={`/admin1/bookings?status=active&from=${today}&to=${today}`} />
+          <StatCard d="70ms" icon="calendar" label="오늘 이후 예약" value={counts.upcoming} kind="count" note="확정 · 입실 · 퇴실" href="/admin1/bookings?status=active" />
+          <StatCard d="140ms" icon="alert" label="환불 처리 중" value={counts.stuck} kind="count" note="재시도 · 계좌 환불 필요" href="/admin1/bookings?status=cancel_requested" />
           <StatCard d="210ms" icon="clock" label="결제 대기" value={counts.pending} kind="count" note="10분 안에 결제 안 하면 풀림" href="/admin1/bookings?status=pending_payment" />
         </div>
 
@@ -206,7 +206,7 @@ export function Bookings1({
                 <input
                   className={cx(INPUT, 'h-[38px] w-[210px] rounded-full pl-[38px] text-[13.5px] @max-[700px]/main:w-full')}
                   type="search"
-                  placeholder="이름·휴대폰·예약번호"
+                  placeholder="이름 · 휴대폰 · 예약번호"
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
                   aria-label="예약 검색"
@@ -277,7 +277,7 @@ export function Bookings1({
               ))}
             </div>
           </div>
-          {items.length === 0 && <Empty icon="statement" title="조건에 맞는 예약이 없습니다" text="상태·기간을 바꾸거나 검색어를 지워 보세요." />}
+          {items.length === 0 && <Empty icon="statement" title="조건에 맞는 예약이 없습니다" text="상태 · 기간을 바꾸거나 검색어를 지워 보세요." />}
 
           {pages > 1 && (
             <nav className={cx('mt-4 flex items-center justify-center gap-2.5', RV)} style={css({ '--i': 10 })}>

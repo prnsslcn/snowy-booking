@@ -4,7 +4,7 @@ import { Units1 } from '@/components/admin1/v21/Units';
 import { requireAdmin } from '@/lib/admin/auth';
 import { getUnitsData } from '@/lib/admin/config';
 
-export const metadata: Metadata = { title: '유닛·점검' };
+export const metadata: Metadata = { title: '유닛 · 점검' };
 export const dynamic = 'force-dynamic';
 
 export default async function Units1Page() {

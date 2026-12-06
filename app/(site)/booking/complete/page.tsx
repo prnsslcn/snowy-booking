@@ -48,7 +48,7 @@ export default async function CompletePage({ searchParams }: { searchParams: Pro
           <div className="rounded-3xl bg-glacier px-6 py-8 text-white md:px-8 md:py-10">
             <p className="text-[13px] font-medium text-ice-200/80">{t('예약번호', 'Booking number')}</p>
             <p className="mt-3 font-display text-[64px] font-extrabold leading-none tracking-[0.12em] tabular-nums md:text-[80px]">{data.lookup_code}</p>
-            <p className="mt-4 text-[13px] text-ice-200/80">{t('조회·취소 시 휴대폰 번호와 함께 입력합니다.', 'Enter it with your mobile number to look up or cancel your booking.')}</p>
+            <p className="mt-4 text-[13px] text-ice-200/80">{t('조회 · 취소 시 휴대폰 번호와 함께 입력합니다.', 'Enter it with your mobile number to look up or cancel your booking.')}</p>
           </div>
           <dl className="mt-6 divide-y divide-black/[.06] border-y border-black/[.08]">
             {[

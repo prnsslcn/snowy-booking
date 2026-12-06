@@ -78,7 +78,7 @@ function navGroups(locale: Locale, closed: boolean): { title: string; links: { l
       title: 'Booking',
       links: [
         { label: t('예약하기', 'Book Now'), href: '/booking', internal: true },
-        { label: t('예약 조회·취소', 'Find or Cancel a Booking'), href: '/booking/lookup', internal: true },
+        { label: t('예약 조회 · 취소', 'Find or Cancel a Booking'), href: '/booking/lookup', internal: true },
       ],
     }]),
     {
@@ -86,7 +86,7 @@ function navGroups(locale: Locale, closed: boolean): { title: string; links: { l
       links: [
         { label: t('이용약관', 'Terms of Service'), href: '/terms', internal: true },
         { label: t('개인정보처리방침', 'Privacy Policy'), href: '/privacy', internal: true },
-        { label: t('취소·환불정책', 'Cancellation & Refund Policy'), href: '/refund-policy', internal: true },
+        { label: t('취소 · 환불정책', 'Cancellation & Refund Policy'), href: '/refund-policy', internal: true },
       ],
     },
   ];

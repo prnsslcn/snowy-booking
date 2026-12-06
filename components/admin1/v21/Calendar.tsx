@@ -229,7 +229,7 @@ export function Calendar1({ ym, days, today }: { ym: string; days: Record<string
             })}
           </div>
           <p className={cx('text-center text-xs text-x-muted @max-[700px]/main:hidden', CRV)} style={css({ '--i': 2 })}>
-            옅은 남색 칸은 주말 요금일 · 날짜를 누르면 오른쪽에서 휴무·잠금을 바꾸고 그날 예약을 봅니다.
+            옅은 남색 칸은 주말 요금일 · 날짜를 누르면 오른쪽에서 휴무 · 잠금을 바꾸고 그날 예약을 봅니다.
           </p>
         </section>
 
@@ -247,7 +247,7 @@ export function Calendar1({ ym, days, today }: { ym: string; days: Record<string
                 <strong className="text-lg font-semibold tabular-nums">{monthBooked.toLocaleString('ko-KR')}건</strong>
               </span>
               <span className="grid rounded-[14px] bg-x-soft px-3.5 py-3">
-                <em className="text-xs text-x-muted not-italic">휴무·잠금</em>
+                <em className="text-xs text-x-muted not-italic">휴무 · 잠금</em>
                 <strong className={cx('text-lg font-semibold tabular-nums', offDays > 0 && 'text-x-red')}>{offDays}일</strong>
               </span>
             </div>
@@ -289,7 +289,7 @@ export function Calendar1({ ym, days, today }: { ym: string; days: Record<string
                   </li>
                 );
               })}
-              {upcoming.length === 0 && <li className="px-2 py-3 text-[13px] text-x-muted">이번 달 남은 휴무·잠금·공휴일이 없습니다</li>}
+              {upcoming.length === 0 && <li className="px-2 py-3 text-[13px] text-x-muted">이번 달 남은 휴무 · 잠금 · 공휴일이 없습니다</li>}
             </ul>
           </section>
         </div>

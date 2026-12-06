@@ -41,7 +41,7 @@ export default async function SalesPage({ searchParams }: { searchParams: Promis
       <EphemeralRange deps={`${from}|${to}`} />
       <AdminTitle
         title="매출"
-        sub={`이용일 기준 ${from} ~ ${to} · 확정·입실·퇴실만(취소·환불 제외)`}
+        sub={`이용일 기준 ${from} ~ ${to} · 확정 · 입실 · 퇴실만(취소 · 환불 제외)`}
         aside={
           <a href={`/api/admin/report?from=${from}&to=${to}`} className={buttonClass('primary', 'cs')}>
             월말보고 엑셀 받기
@@ -89,16 +89,16 @@ export default async function SalesPage({ searchParams }: { searchParams: Promis
             unit: '원',
             note: s.kept.amount ? `토스 결제 기준 · 취소 후 남은 금액 ${s.kept.amount.toLocaleString('ko-KR')}원 포함` : '토스 결제 기준',
           },
-          { label: '예약', value: `${s.total.count}`, unit: '건', note: '확정·입실·퇴실' },
+          { label: '예약', value: `${s.total.count}`, unit: '건', note: '확정 · 입실 · 퇴실' },
           {
             label: '점유율',
             value: pct(sold, cap),
-            note: `${sold} / ${cap} 유닛·일`,
+            note: `${sold} / ${cap} 유닛 · 일`,
           },
           {
             label: '취소율',
             value: pct(s.cancel.cancelled, s.cancel.base),
-            note: `${s.cancel.cancelled} / ${s.cancel.base}건 (결제 후 취소·환불)`,
+            note: `${s.cancel.cancelled} / ${s.cancel.base}건 (결제 후 취소 · 환불)`,
           },
         ]}
       />
@@ -144,7 +144,7 @@ export default async function SalesPage({ searchParams }: { searchParams: Promis
         )}
       </section>
       <p className="mt-3 px-1 text-[12px] leading-relaxed text-ink-3">
-        점유율은 현재 운영 중인 유닛 수 기준(휴무일·점검 유닛 제외)입니다. 1일 전 취소로 50% 환불된 예약은 남은 금액도 매출에서 빠집니다.
+        점유율은 현재 운영 중인 유닛 수 기준(휴무일 · 점검 유닛 제외)입니다. 1일 전 취소로 50% 환불된 예약은 남은 금액도 매출에서 빠집니다.
       </p>
     </>
   );

@@ -132,7 +132,7 @@ export function Calendar({
 
       <div className="mt-3 flex items-center gap-5 border-t border-black/[.06] px-2 pt-3 text-[12px] text-ink/50">
         <span className="flex items-center gap-1.5">
-          <span className="h-3 w-3 rounded-[4px] bg-black/[.05]" /> {t('휴장·마감', 'Closed / full')}
+          <span className="h-3 w-3 rounded-[4px] bg-black/[.05]" /> {t('휴장 · 마감', 'Closed / full')}
         </span>
       </div>
     </div>

@@ -28,7 +28,7 @@ function PriceRow({ p }: { p: { type: string; name: string; weekday: number; wee
           <input value={wd} onChange={(e) => setWd(e.target.value.replace(/\D/g, ''))} inputMode="numeric" className={fieldClass('light', 'tabular-nums', 'cs')} />
         </label>
         <label>
-          <span className="field-label">주말·공휴일·성수기</span>
+          <span className="field-label">주말 · 공휴일 · 성수기</span>
           <input value={we} onChange={(e) => setWe(e.target.value.replace(/\D/g, ''))} inputMode="numeric" className={fieldClass('light', 'tabular-nums', 'cs')} />
         </label>
         <Button
@@ -36,7 +36,7 @@ function PriceRow({ p }: { p: { type: string; name: string; weekday: number; wee
           className="col-span-2 md:col-span-1"
           disabled={pending || !changed}
           onClick={async () =>
-            (await confirmDialog(`${p.name} 요금을 주중 ${formatWon(Number(wd))} / 주말·공휴일·성수기 ${formatWon(Number(we))}로 바꿀까요?\n이미 받은 예약 금액은 바뀌지 않습니다.`, { confirmLabel: '저장' })) &&
+            (await confirmDialog(`${p.name} 요금을 주중 ${formatWon(Number(wd))} / 주말 · 공휴일 · 성수기 ${formatWon(Number(we))}로 바꿀까요?\n이미 받은 예약 금액은 바뀌지 않습니다.`, { confirmLabel: '저장' })) &&
             act(() => updatePricesAction(p.type, Number(wd), Number(we)), '저장했습니다.')
           }
         >

@@ -23,7 +23,7 @@ export default async function BoardPage({ searchParams }: { searchParams: Promis
     <>
       <AdminTitle
         title="현장 배정"
-        sub={`${formatDateKorean(date)}${date === today ? ' · 오늘' : ''} — 도착한 손님을 찾아 빈자리를 누르면 배정·입실`}
+        sub={`${formatDateKorean(date)}${date === today ? ' · 오늘' : ''} — 도착한 손님을 찾아 빈자리를 누르면 배정 · 입실`}
         aside={<DateNav date={date} today={today} basePath="/admin/board" />}
       />
       <SiteMap groups={groups} date={date} today={today} />

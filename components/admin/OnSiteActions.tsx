@@ -43,7 +43,7 @@ export function OnSiteActions({
 
   if (status === 'cancel_requested') return <p className="text-[14px] text-ink-2">환불 처리 중인 예약입니다. 현장 처리는 할 수 없습니다.</p>;
   if (status === 'pending_payment') return <p className="text-[14px] text-ink-2">결제 대기 중인 예약입니다.</p>;
-  if (!['confirmed', 'checked_in', 'checked_out'].includes(status)) return <p className="text-[14px] text-ink-2">취소·환불된 예약입니다.</p>;
+  if (!['confirmed', 'checked_in', 'checked_out'].includes(status)) return <p className="text-[14px] text-ink-2">취소 · 환불된 예약입니다.</p>;
 
   return (
     <div className="space-y-3">
@@ -53,7 +53,7 @@ export function OnSiteActions({
       </p>
       {status === 'confirmed' && (
         <>
-          <p className="text-[13px] text-ink-2">손님이 도착하면 현장 배정 화면에서 원하는 빈자리를 골라 배정·입실합니다.</p>
+          <p className="text-[13px] text-ink-2">손님이 도착하면 현장 배정 화면에서 원하는 빈자리를 골라 배정 · 입실합니다.</p>
           <Link href={`${boardPath}?date=${date}`} className={buttonClass('tint', 'cs', 'w-full')}>
             현장 배정 열기
           </Link>
