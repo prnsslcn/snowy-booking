@@ -40,7 +40,9 @@ const TABS = [
 const HOME_LINKS = [
   { href: '/admin1/units', label: '유닛 · 점검', icon: 'home', en: 'Units & Maintenance' },
   { href: '/admin1/pricing', label: '요금', icon: 'tag', en: 'Pricing' },
-  { href: '/admin1/settings', label: '운영 설정', icon: 'settings', en: 'Settings' },
+  { href: '/admin1/suspicious', label: '의심 예약', icon: 'alert', en: 'Suspicious Bookings' },
+  // 운영 설정은 위 화면들과 조금 떨어뜨림(2026-12-06)
+  { href: '/admin1/settings', label: '운영 설정', icon: 'settings', en: 'Settings', apart: true },
 ];
 
 function isOn(pathname: string, href: string) {
@@ -488,7 +490,7 @@ function Sidebar({ onNavigate, drawer }: { onNavigate: () => void; drawer: boole
           </ul>
         </div>
         {HOME_LINKS.map((l) => (
-          <Link key={l.href} href={l.href} className={cx(SIDE_ITEM, isOn(pathname, l.href) ? SIDE_ON : SIDE_OFF)} style={css({ '--k': k++ })} onClick={onNavigate}>
+          <Link key={l.href} href={l.href} className={cx(SIDE_ITEM, 'apart' in l && l.apart && 'mt-6', isOn(pathname, l.href) ? SIDE_ON : SIDE_OFF)} style={css({ '--k': k++ })} onClick={onNavigate}>
             <Icon name={l.icon} size={19} />
             {l.label}
           </Link>
