@@ -302,7 +302,7 @@ function RevenueCard({ d, items }: { d: string; items: { label: string; sub?: st
 const RING =
   "before:absolute before:right-[-90px] before:bottom-[-90px] before:-z-[1] before:size-[220px] before:rounded-full before:border before:border-white/[.08] before:animate-x-ripple before:content-[''] after:absolute after:right-[-90px] after:bottom-[-90px] after:-z-[1] after:size-[220px] after:rounded-full after:border after:border-white/[.08] after:animate-x-ripple after:[animation-delay:2.4s] after:content-['']";
 
-/** 전체 매출 — 월말 보고서 카드 자리(2026-12-02 교체). 첫 매출 이용일 ~ 결제된 마지막 이용일, 매출 화면과 같은 기준 */
+/** 전체 기간 매출 — 월말 보고서 카드 자리(2026-12-02 교체). 이번 시즌(11월 1일 초기화) 첫 매출 이용일 ~ 시즌 끝, 매출 화면과 같은 기준 */
 function TotalRevenueCard({ d, amount, count, from, to }: { d: string; amount: number; count: number; from: string | null; to: string | null }) {
   const { booting } = useApp();
   const [boot] = useState(booting);
@@ -311,11 +311,11 @@ function TotalRevenueCard({ d, amount, count, from, to }: { d: string; amount: n
     <section className={cx(CARD, RING, '@container isolate grid min-h-[92px] content-center overflow-hidden bg-[#070f19] text-white fit:min-h-0')} style={css({ '--d': d })}>
       <div className="flex items-center justify-between gap-4 @max-[300px]:flex-col @max-[300px]:items-start @max-[300px]:gap-2">
       <div className={cx('flex min-w-0 items-center gap-3', RV)} style={css({ '--i': 0 })}>
-        <Link href="/admin1/sales" className={cx(CIRCLE.base, CIRCLE.white, CIRCLE.go, 'flex-none hover:bg-[#e8e8e8]')} aria-label="매출 화면">
+        <Link href={from && to ? `/admin1/sales?from=${from}&to=${to}` : '/admin1/sales'} className={cx(CIRCLE.base, CIRCLE.white, CIRCLE.go, 'flex-none hover:bg-[#e8e8e8]')} aria-label="전체 기간 매출 화면">
           <Icon name="arrowUpRight" size={18} />
         </Link>
         <span className="grid min-w-0">
-          <span className="truncate text-[15px] text-white/[.72]">전체 매출</span>
+          <span className="truncate text-[15px] text-white/[.72]">전체 기간</span>
           {/* 기간 · 건수 줄을 나눔 */}
           <span className="truncate text-[13px] text-white/[.5] tabular-nums">{from && to ? `${md(from)} ~ ${md(to)}` : '아직 매출 없음'}</span>
           {from && to && <span className="truncate text-[15px] font-medium tabular-nums">{count.toLocaleString('ko-KR')}건</span>}

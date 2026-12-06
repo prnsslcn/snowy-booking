@@ -2,7 +2,7 @@ import 'server-only';
 
 import { requireAdmin } from '@/lib/admin/auth';
 import { getDashboard, type DashboardData } from '@/lib/admin/bookings';
-import { getSales } from '@/lib/admin/sales';
+import { getSales, getSeasonRange } from '@/lib/admin/sales';
 import { kstToday } from '@/lib/policy/booking-window';
 import { createAdminClient } from '@/lib/supabase/admin';
 
@@ -31,7 +31,7 @@ export interface Dashboard1Data extends DashboardData {
   };
   /** 내일 점유(게이지 '내일') */
   tomorrow: { sold: number; total: number };
-  /** 전체 매출 — 첫 매출 이용일 ~ 결제된 마지막 이용일(없으면 null), 매출 화면과 같은 기준(확정·입실·퇴실 + 취소 후 남은 금액) */
+  /** 전체 기간 매출 — 이번 시즌 첫 매출 이용일 ~ 시즌 끝(getSeasonRange, 없으면 null), 매출 화면과 같은 기준(확정·입실·퇴실 + 취소 후 남은 금액) */
   allTime: { amount: number; count: number; from: string | null; to: string | null };
 }
 
@@ -42,20 +42,14 @@ export async function getDashboard1(): Promise<Dashboard1Data> {
   const days = Array.from({ length: 14 }, (_, i) => new Date(base.getTime() + i * 86400000).toISOString().slice(0, 10));
   const supabase = createAdminClient();
 
-  // 전체 매출 기간 = 첫 매출 이용일 ~ 결제된 마지막 이용일(운영자 2026-12-02 — 이번 달 매출보다 작아지지 않게 앞날 결제도 포함).
-  // 후보는 온라인 예약의 가장 이른·늦은 이용일, 그 사이를 매출 화면과 같은 기준으로 합산한 뒤 금액이 0보다 큰 처음·마지막 날
-  const paidStatuses = ['confirmed', 'checked_in', 'checked_out', 'refunded'];
-  const [d, avail, sales, first, last] = await Promise.all([
+  // 전체 기간(운영자 2026-12-06) = 이번 시즌(매년 11월 1일 초기화) 첫 매출 이용일 ~ 운영 설정 시즌 끝(getSeasonRange)
+  const [d, avail, sales, season] = await Promise.all([
     getDashboard(),
     supabase.rpc('availability', { p_from: days[0], p_to: days[13] }),
     getSales(days[0], days[6]),
-    supabase.from('bookings').select('date').eq('source', 'online').in('status', paidStatuses).order('date', { ascending: true }).limit(1).maybeSingle(),
-    supabase.from('bookings').select('date').eq('source', 'online').in('status', paidStatuses).order('date', { ascending: false }).limit(1).maybeSingle(),
+    getSeasonRange(),
   ]);
-  const all = first.data?.date && last.data?.date ? await getSales(first.data.date, last.data.date) : null;
-  const sold = all?.byDate.filter((r) => r.amount > 0) ?? []; // 이용일 내림차순
-  const allFrom = sold.at(-1)?.date ?? null;
-  const allTo = sold[0]?.date ?? null;
+  const all = season ? await getSales(season.from, season.to) : null;
 
   type A = { date: string; type: string; total_units: number; remaining: number; day_status: string };
   const rows = (avail.data ?? []) as unknown as A[];
@@ -85,7 +79,7 @@ export async function getDashboard1(): Promise<Dashboard1Data> {
       byType: sales.byType.map((t) => ({ type: t.type, name: t.name, amount: t.amount, count: t.count, sold: t.sold, capacity: t.capacity })),
       byDate: days.slice(0, 7).map((date) => ({ date, amount: byDateMap.get(date)?.amount ?? 0, count: byDateMap.get(date)?.count ?? 0 })),
     },
-    allTime: { amount: all?.total.amount ?? 0, count: all?.total.count ?? 0, from: allFrom, to: allTo },
+    allTime: { amount: all?.total.amount ?? 0, count: all?.total.count ?? 0, from: season?.from ?? null, to: season?.to ?? null },
   };
 }
 

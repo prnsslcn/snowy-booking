@@ -5,6 +5,7 @@ import { fetchAll } from '@/lib/supabase/fetch-all';
 import { REVENUE_STATUSES, seatLabel } from '@/lib/admin/labels';
 import { kstToday } from '@/lib/policy/booking-window';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { fetchSiteSettings } from '@/lib/site-settings';
 
 /*
   매출·월말보고 — 이용일(KST) 기준(CLAUDE.md §8 확정).
@@ -28,6 +29,36 @@ export function salesRanges(now: Date = new Date()) {
     lastMonth: { from: `${lm.y}-${pad(lm.m)}-01`, to: monthEnd(lm.y, lm.m) },
     last7: { from: t.toISOString().slice(0, 10), to: today },
   };
+}
+
+/**
+ * 전체 기간(운영자 2026-12-06) — 매년 11월 1일에 새로 시작.
+ * 이번 시즌 11월 1일 이후 첫 매출 이용일 ~ 운영 설정의 시즌 끝.
+ * 시즌 끝이 없거나 이번 11월 1일보다 앞이면(지난 시즌 값) 결제된 마지막 이용일까지. 매출이 없으면 null.
+ * 매출 = 확정·입실·퇴실 + 취소 후 남은 금액(getSales 와 같은 기준)
+ */
+export async function getSeasonRange(now: Date = new Date()): Promise<{ from: string; to: string } | null> {
+  await requireAdmin();
+  const today = kstToday(now);
+  const [y, m] = today.split('-').map(Number);
+  const start = `${m >= 11 ? y : y - 1}-11-01`;
+  const supabase = createAdminClient();
+  const base = () => supabase.from('bookings').select('date').eq('source', 'online').gte('date', start);
+  const [settings, first, last, refunded] = await Promise.all([
+    fetchSiteSettings(), // 관리자 화면은 캐시 없이 최신 시즌 끝
+    base().in('status', [...REVENUE_STATUSES]).order('date', { ascending: true }).limit(1).maybeSingle(),
+    base().in('status', [...REVENUE_STATUSES, 'refunded']).order('date', { ascending: false }).limit(1).maybeSingle(),
+    // 취소 후 남은 금액이 있는 환불 건이 첫 매출일 수도 있다
+    fetchAll((a, b) =>
+      supabase.from('bookings').select('id, date, amount, refund_amount').eq('source', 'online').eq('status', 'refunded').gte('date', start).order('date').order('id').range(a, b),
+    ),
+  ]);
+  const keptFirst = (refunded.data ?? []).find((r) => r.amount - (r.refund_amount ?? r.amount) > 0)?.date;
+  const from = [first.data?.date, keptFirst].filter((d): d is string => !!d).sort()[0];
+  if (!from) return null;
+  const seasonTo = settings.seasonTo && settings.seasonTo >= start && settings.seasonTo >= from ? settings.seasonTo : null;
+  const to = seasonTo ?? last.data?.date ?? from;
+  return { from, to };
 }
 
 export interface SalesRow {
