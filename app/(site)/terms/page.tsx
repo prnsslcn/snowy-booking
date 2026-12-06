@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { LegalPage } from '@/components/site/LegalPage';
 import { getLocale } from '@/lib/i18n/server';
 import { BOOKING_WINDOW_EN, BOOKING_WINDOW_KO } from '@/lib/policy/booking-window';
+import { MAX_UPCOMING_PER_PHONE } from '@/lib/site-config';
 
 export async function generateMetadata(): Promise<Metadata> {
   return (await getLocale()) === 'en'
@@ -77,7 +78,7 @@ function TermsKo() {
           받습니다.
         </li>
         <li>
-          예약은 <strong>1인(휴대폰 번호 기준) 1일 1동(1대)</strong>까지 가능합니다.
+          예약은 <strong>1인(휴대폰 번호 기준) 1일 1동(1대)</strong>까지 가능하며, 이용 전 예약은 <strong>최대 {MAX_UPCOMING_PER_PHONE}건</strong>까지 보유할 수 있습니다.
         </li>
         <li>
           결제가 완료되지 않은 예약은 일정 시간이 지나면 자동으로 취소되며, 선점한 자리는 다른 이용자에게
@@ -183,7 +184,7 @@ function TermsEn() {
           <strong>until 16:00</strong>.
         </li>
         <li>
-          Each person (identified by mobile number) can book <strong>one unit per day</strong>.
+          Each person (identified by mobile number) can book <strong>one unit per day</strong> and hold <strong>up to {MAX_UPCOMING_PER_PHONE} upcoming bookings</strong> at a time.
         </li>
         <li>
           A booking that is not paid for within a set time is cancelled automatically, and the held unit is released to

@@ -14,6 +14,7 @@ export const BOOKING_ERROR_CODES = [
   'DATE_CLOSED',
   'DATE_LOCKED',
   'DUPLICATE_PHONE_DATE',
+  'PHONE_LIMIT',
   'SOLD_OUT',
   'LOOKUP_CODE_EXHAUSTED',
   'AGREEMENT_REQUIRED',
@@ -45,6 +46,7 @@ export function bookingHttpStatus(code: BookingErrorCode): number {
   switch (code) {
     case 'SOLD_OUT':
     case 'DUPLICATE_PHONE_DATE':
+    case 'PHONE_LIMIT':
     case 'DATE_CLOSED':
     case 'DATE_LOCKED':
       return 409;
