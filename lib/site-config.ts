@@ -71,7 +71,7 @@ export const BUSINESS_INFO_EN = [
 export function notices(locale: 'ko' | 'en') {
   if (locale === 'en') {
     return {
-      onePerDay: `Each mobile number can book one unit per day, up to ${MAX_SEASON_PER_PHONE} bookings per season.`,
+      onePerDay: `Each mobile number can book one unit per day, up to ${MAX_SEASON_PER_PHONE} bookings per season. Bookings cannot be transferred to anyone else, and must be used by the person who booked.`,
       ticket: 'Snowyland admission tickets are not included.',
       parking: 'Please use the Vivaldi Park resort parking lots.',
       refundSummary: 'Full refund up to 2 days before · 50% the day before · no refund on the day of use',
@@ -82,7 +82,7 @@ export function notices(locale: 'ko' | 'en') {
 
 /** 한 휴대폰번호의 시즌(11월~다음 해 10월) 예약 수 상한(2026-12-06 되팔이 방지) — DB max_season_per_phone()(0018)과 같게 */
 export const MAX_SEASON_PER_PHONE = 2;
-export const ONE_PER_DAY_NOTICE = `1인(휴대폰번호 기준) 1일 1동, 시즌 중 최대 ${MAX_SEASON_PER_PHONE}건까지 예약할 수 있습니다.`;
+export const ONE_PER_DAY_NOTICE = `1인(휴대폰번호 기준) 1일 1동, 시즌 중 최대 ${MAX_SEASON_PER_PHONE}건까지 예약할 수 있습니다. 예약은 다른 사람에게 양도할 수 없으며, 예약자 본인이 직접 이용하셔야 합니다.`;
 export const TICKET_NOTICE = '스노위랜드 입장권은 포함되어 있지 않습니다.';
 export const PARKING_NOTICE = '주차는 비발디파크 리조트 주차장을 이용해 주세요.';
 export const REFUND_SUMMARY = '이용 2일 전까지 100% · 1일 전 50% · 당일 환불 불가';
