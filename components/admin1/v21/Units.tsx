@@ -37,7 +37,7 @@ function Note({ msg, className }: { msg: Msg; className?: string }) {
   return (
     <p
       role={msg.kind === 'error' ? 'alert' : 'status'}
-      className={cx('rounded-2xl px-4 py-3 text-sm [animation:x-rise_.35s_var(--ease-x)_both]', msg.kind === 'error' ? 'bg-x-red-bg text-x-red' : 'bg-x-blue-bg text-x-blue', className)}
+      className={cx('rounded-2xl px-4 py-3 text-sm [animation:x-rise_.35s_var(--ease-x)_backwards]', msg.kind === 'error' ? 'bg-x-red-bg text-x-red' : 'bg-x-blue-bg text-x-blue', className)}
     >
       {msg.text}
     </p>
@@ -196,7 +196,7 @@ export function Units1({ types, units, blackouts, today }: { types: Type[]; unit
                     return (
                       <li
                         key={u.id}
-                        className="h-[76px] [animation:x-rise_.55s_var(--ease-x)_both] [animation-delay:calc(var(--base,0ms)+var(--d,0ms)+360ms+var(--w)*22ms)] settled:[animation-delay:calc(var(--w)*8ms)]"
+                        className="h-[76px] [animation:x-rise_.55s_var(--ease-x)_backwards] [animation-delay:calc(var(--base,0ms)+var(--d,0ms)+360ms+var(--w)*22ms)] settled:[animation-delay:calc(var(--w)*8ms)]"
                         style={css({ '--w': ri * 3 + k })}
                       >
                         <button
@@ -245,11 +245,11 @@ function Sheet({ onClose, children }: { onClose: () => void; children: ReactNode
   }, [onClose]);
   return (
     <div className="fixed inset-0 z-[80]">
-      <button type="button" aria-label="닫기" onClick={onClose} className="absolute inset-0 bg-[rgba(14,26,43,.26)] [animation:x-fade-in_.3s_var(--ease-x)_both]" />
+      <button type="button" aria-label="닫기" onClick={onClose} className="absolute inset-0 bg-[rgba(14,26,43,.26)] [animation:x-fade-in_.3s_var(--ease-x)_backwards]" />
       <aside
         role="dialog"
         aria-label="유닛 작업"
-        className="absolute top-3 right-3 bottom-3 w-[min(460px,calc(100vw-24px))] overflow-y-auto overscroll-contain rounded-[28px] bg-x-card px-6 py-6 shadow-x-pop [animation:x-sheet-in_.45s_var(--ease-x)_both] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="absolute top-3 right-3 bottom-3 w-[min(460px,calc(100vw-24px))] overflow-y-auto overscroll-contain rounded-[28px] bg-x-card px-6 py-6 shadow-x-pop [animation:x-sheet-in_.45s_var(--ease-x)_backwards] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {children}
       </aside>
@@ -374,7 +374,7 @@ function UnitPanel({ unit, t, blackouts, today, onClose }: { unit: UnitRow; t: T
   }
 
   // 시트 안 차례 등장(시트가 열릴 때마다)
-  const SRV = '[animation:x-rise_.45s_var(--ease-x)_both] [animation-delay:calc(120ms+var(--i,0)*50ms)]';
+  const SRV = '[animation:x-rise_.45s_var(--ease-x)_backwards] [animation-delay:calc(120ms+var(--i,0)*50ms)]';
 
   return (
     <>
@@ -446,7 +446,7 @@ function UnitPanel({ unit, t, blackouts, today, onClose }: { unit: UnitRow; t: T
               <Icon name="search" size={17} /> {conflicts ? '다시 확인' : '걸린 예약 확인'}
             </button>
           ) : (
-            <div className="mt-3 grid gap-2.5 rounded-2xl bg-x-blue-bg p-4 [animation:x-rise_.4s_var(--ease-x)_both]">
+            <div className="mt-3 grid gap-2.5 rounded-2xl bg-x-blue-bg p-4 [animation:x-rise_.4s_var(--ease-x)_backwards]">
               <p className="flex items-center gap-2 text-[15px] text-x-blue">
                 <Icon name="check" size={18} stroke={2.4} /> 걸리는 예약이 없습니다 · {range(from, to)}
               </p>
@@ -457,7 +457,7 @@ function UnitPanel({ unit, t, blackouts, today, onClose }: { unit: UnitRow; t: T
           )}
 
           {conflicts && conflicts.length > 0 && (
-            <div className="mt-3 rounded-2xl bg-x-amber-bg p-4 [animation:x-rise_.4s_var(--ease-x)_both]">
+            <div className="mt-3 rounded-2xl bg-x-amber-bg p-4 [animation:x-rise_.4s_var(--ease-x)_backwards]">
               <p className="flex items-center gap-2 text-[15px] font-semibold text-[#8a6100]">
                 <Icon name="alert" size={18} /> 배정된 예약 {conflicts.length}건 — 옮긴 뒤 다시 확인
               </p>
@@ -512,7 +512,7 @@ function ConflictRow({ c, i, onMoved }: { c: Conflict; i: number; onMoved: () =>
   const [err, setErr] = useState('');
   const s = statusBadge({ status: c.status });
   return (
-    <li className="relative grid gap-2.5 rounded-2xl bg-white p-3.5 text-sm [animation:x-rise_.35s_var(--ease-x)_both] has-[[aria-expanded=true]]:z-10" style={{ animationDelay: `${i * 40}ms` }}>
+    <li className="relative grid gap-2.5 rounded-2xl bg-white p-3.5 text-sm [animation:x-rise_.35s_var(--ease-x)_backwards] has-[[aria-expanded=true]]:z-10" style={{ animationDelay: `${i * 40}ms` }}>
       <span className="grid min-w-0">
         <strong className="truncate text-[15px] font-medium">{c.guestName}</strong>
         <em className="text-[13px] text-x-muted not-italic tabular-nums">

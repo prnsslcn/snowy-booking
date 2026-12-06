@@ -130,7 +130,7 @@ export function AreaChart({
                     d={area}
                     fill={s.color}
                     fillOpacity={0.08}
-                    className="[animation:x-fade-in_1.2s_var(--ease-x)_both] [animation-delay:calc(var(--base,0ms)+var(--d,0ms)+760ms+var(--j,0)*180ms)] settled:[animation-delay:calc(300ms+var(--j,0)*140ms)]"
+                    className="[animation:x-fade-in_1.2s_var(--ease-x)_backwards] [animation-delay:calc(var(--base,0ms)+var(--d,0ms)+760ms+var(--j,0)*180ms)] settled:[animation-delay:calc(300ms+var(--j,0)*140ms)]"
                   />
                 )}
                 {n > 1 ? (
@@ -138,7 +138,7 @@ export function AreaChart({
                     d={line}
                     pathLength={1}
                     style={{ stroke: s.color }}
-                    className="fill-none [stroke-dasharray:1] [stroke-linecap:round] [stroke-width:2.6] [animation:x-draw_1.6s_var(--ease-x)_both] [animation-delay:calc(var(--base,0ms)+var(--d,0ms)+420ms+var(--j,0)*180ms)] settled:[animation-delay:calc(var(--j,0)*140ms)]"
+                    className="fill-none [stroke-dasharray:1] [stroke-linecap:round] [stroke-width:2.6] [animation:x-draw_1.6s_var(--ease-x)_backwards] [animation-delay:calc(var(--base,0ms)+var(--d,0ms)+420ms+var(--j,0)*180ms)] settled:[animation-delay:calc(var(--j,0)*140ms)]"
                   />
                 ) : (
                   <circle cx={x(0)} cy={y(s.values[0] ?? 0)} r={5} style={{ fill: s.color }} />
@@ -165,7 +165,7 @@ export function AreaChart({
                   cy={y(s.values[hover])}
                   r="5.5"
                   style={{ stroke: s.color }}
-                  className="origin-center fill-white [stroke-width:3] [transform-box:fill-box] [animation:x-pop-in_.3s_var(--ease-x-spring)_both]"
+                  className="origin-center fill-white [stroke-width:3] [transform-box:fill-box] [animation:x-pop-in_.3s_var(--ease-x-spring)_backwards]"
                 />
               ))}
             </g>
@@ -242,7 +242,7 @@ export function Donut({
               pathLength={100}
               strokeWidth={focus?.name === s.name ? 17 : stroke}
               className={cx(
-                'cursor-pointer [transition:stroke-width_.35s_var(--ease-x),opacity_.3s] [animation:x-seg-in_1.1s_var(--ease-x)_both] [animation-delay:calc(var(--base,0ms)+var(--d,0ms)+420ms+var(--j)*110ms)] settled:[animation-delay:calc(var(--j)*80ms)]',
+                'cursor-pointer [transition:stroke-width_.35s_var(--ease-x),opacity_.3s] [animation:x-seg-in_1.1s_var(--ease-x)_backwards] [animation-delay:calc(var(--base,0ms)+var(--d,0ms)+420ms+var(--j)*110ms)] settled:[animation-delay:calc(var(--j)*80ms)]',
                 focus && focus.name !== s.name && 'opacity-[.28]',
               )}
               style={{ stroke: s.color, strokeDasharray: `${Math.max(s.len - 0.8, 0.1)} ${100 - s.len + 0.8}`, strokeDashoffset: -s.start, ...css({ '--j': j }) }}
@@ -253,7 +253,7 @@ export function Donut({
       </svg>
       <div className="pointer-events-none absolute inset-0 grid place-content-center justify-items-center text-center">
         <span className="text-[12.5px] text-x-muted">{focus ? focus.name : label}</span>
-        <strong key={focus?.name ?? 'total'} className="text-[21px] font-semibold tracking-[-0.03em] tabular-nums [animation:x-rise_.4s_var(--ease-x)_both]">
+        <strong key={focus?.name ?? 'total'} className="text-[21px] font-semibold tracking-[-0.03em] tabular-nums [animation:x-rise_.4s_var(--ease-x)_backwards]">
           {format(focus ? focus.value : sum)}
         </strong>
         {focus && <em className="text-xs font-semibold text-x-blue not-italic">{Math.round((focus.value / total) * 100)}%</em>}
@@ -278,7 +278,7 @@ export function Sparkline({ values, color = 'var(--color-x-blue)', height = 46 }
       preserveAspectRatio="none"
       style={{ height }}
       aria-hidden="true"
-      className="block w-full overflow-visible [animation:x-wipe_1.3s_var(--ease-x)_both] [animation-delay:calc(var(--base,0ms)+var(--d,0ms)+450ms)] settled:[animation-delay:0ms]"
+      className="block w-full overflow-visible [animation:x-wipe_1.3s_var(--ease-x)_backwards] [animation-delay:calc(var(--base,0ms)+var(--d,0ms)+450ms)] settled:[animation-delay:0ms]"
     >
       <path d={`${line}L100 36L0 36Z`} fill={color} fillOpacity={0.1} />
       <path d={line} style={{ stroke: color }} vectorEffect="non-scaling-stroke" className="fill-none [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:2.2]" />

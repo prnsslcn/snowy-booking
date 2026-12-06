@@ -81,7 +81,7 @@ function Brand() {
 }
 
 /* ───────── TopBar: 회색 알약 탭 아래로 남색 알약이 미끄러짐 + 설정·알림·계정 ───────── */
-const TOOL = 'size-[52px] [animation:x-pop-in_.6s_var(--ease-x-spring)_both] [animation-delay:calc(.5s+var(--i)*.08s)] max-[720px]:size-11';
+const TOOL = 'size-[52px] [animation:x-pop-in_.6s_var(--ease-x-spring)_backwards] [animation-delay:calc(.5s+var(--i)*.08s)] max-[720px]:size-11';
 
 function TopBar({ onMenu, email, notices }: { onMenu: () => void; email: string; notices: Notice[] }) {
   const pathname = usePathname();
@@ -191,7 +191,7 @@ function TopBar({ onMenu, email, notices }: { onMenu: () => void; email: string;
                 {notices.map((n, j) => {
                   const isUnread = !read.has(n.id);
                   return (
-                    <li key={n.id} className="[animation:x-rise_.4s_var(--ease-x)_both] [animation-delay:calc(var(--i)*40ms)]" style={css({ '--i': j })}>
+                    <li key={n.id} className="[animation:x-rise_.4s_var(--ease-x)_backwards] [animation-delay:calc(var(--i)*40ms)]" style={css({ '--i': j })}>
                       <Link
                         href={n.href}
                         className="flex w-full items-start gap-3 rounded-[14px] p-2.5 text-left [transition:background_.15s] hover:bg-x-soft"
@@ -303,7 +303,7 @@ function Sidebar({ onNavigate, drawer }: { onNavigate: () => void; drawer: boole
           ))}
         </h2>
         {/* 인사말 아래 구분선 — 왼쪽부터 그어지며 등장(2026-12-02, 부제 대신) */}
-        <span className="mt-5 block h-px origin-left bg-x-line [animation:x-grow-x_.9s_var(--ease-x)_.75s_both]" aria-hidden="true" />
+        <span className="mt-5 block h-px origin-left bg-x-line [animation:x-grow-x_.9s_var(--ease-x)_.75s_backwards]" aria-hidden="true" />
       </div>
 
       <p className={SIDE_LABEL} style={css({ '--k': k++ })}>
@@ -464,7 +464,7 @@ export function AppShell({ email, notices, children }: { email: string; notices:
         <Brand />
         <TopBar onMenu={() => setDrawer(true)} email={email} notices={notices} />
         <Sidebar onNavigate={() => setDrawer(false)} drawer={drawer} />
-        {drawer && <div className="fixed inset-0 z-[85] hidden bg-[rgba(14,14,18,.3)] [animation:x-fade-in_.3s_both] max-[1020px]:block" onClick={() => setDrawer(false)} />}
+        {drawer && <div className="fixed inset-0 z-[85] hidden bg-[rgba(14,14,18,.3)] [animation:x-fade-in_.3s_backwards] max-[1020px]:block" onClick={() => setDrawer(false)} />}
         <Main key={pathname} booting={booting}>
           {children}
         </Main>

@@ -74,23 +74,25 @@
   /* 움직임 이름 — 레퍼런스 *.css 의 animation 선언 그대로(지연은 쓰는 자리에서 [animation-delay:…]) */
   --animate-x-shell-in: x-shell-in 0.9s var(--ease-x) backwards; /* backwards: 끝나면 transform 을 놓아 줌 — 붙잡고 있으면 안쪽 fixed(서랍·덮개·알림)가 화면이 아니라 틀 기준이 됨 */
   --animate-x-panel-in: x-panel-in 0.9s var(--ease-x) 0.15s backwards;
-  --animate-x-card-in: x-card-in 0.75s var(--ease-x) both;
-  --animate-x-rise: x-rise 0.7s var(--ease-x) both;
-  --animate-x-word-in: x-word-in 0.9s var(--ease-x) both;
-  --animate-x-fade-in: x-fade-in 0.6s var(--ease-x) both;
-  --animate-x-pop-in: x-pop-in 0.6s var(--ease-x-spring) both;
-  --animate-x-slide-right: x-slide-right 0.7s var(--ease-x) both;
-  --animate-x-slide-left: x-slide-left 0.7s var(--ease-x) 0.65s both;
-  --animate-x-blob-in: x-blob-in 0.8s var(--ease-x-spring) both;
-  --animate-x-wipe-in: x-wipe-in 0.8s var(--ease-x) 0.45s both;
-  --animate-x-ind-in: x-ind-in 0.7s var(--ease-x-spring) 0.95s both;
+  /* 등장 애니메이션은 모두 backwards(2026-12-06): both 로 끝 상태를 붙잡으면 transform 층이 남아
+     카드·줄 안의 팝오버(고르기 메뉴)가 뒤 카드 밑에 깔리고 클릭도 뒤로 감. 키프레임이 from 만 있어 끝 모습은 같다 */
+  --animate-x-card-in: x-card-in 0.75s var(--ease-x) backwards;
+  --animate-x-rise: x-rise 0.7s var(--ease-x) backwards;
+  --animate-x-word-in: x-word-in 0.9s var(--ease-x) backwards;
+  --animate-x-fade-in: x-fade-in 0.6s var(--ease-x) backwards;
+  --animate-x-pop-in: x-pop-in 0.6s var(--ease-x-spring) backwards;
+  --animate-x-slide-right: x-slide-right 0.7s var(--ease-x) backwards;
+  --animate-x-slide-left: x-slide-left 0.7s var(--ease-x) 0.65s backwards;
+  --animate-x-blob-in: x-blob-in 0.8s var(--ease-x-spring) backwards;
+  --animate-x-wipe-in: x-wipe-in 0.8s var(--ease-x) 0.45s backwards;
+  --animate-x-ind-in: x-ind-in 0.7s var(--ease-x-spring) 0.95s backwards;
   --animate-x-bell: x-bell-ring 4.5s ease-in-out 2s infinite;
-  --animate-x-pop-open: x-pop-open 0.38s var(--ease-x-spring) both;
-  --animate-x-dot-in: x-dot-in 0.6s var(--ease-x-spring) both;
-  --animate-x-tick-in: x-tick-in 0.55s var(--ease-x-spring) both;
+  --animate-x-pop-open: x-pop-open 0.38s var(--ease-x-spring) backwards;
+  --animate-x-dot-in: x-dot-in 0.6s var(--ease-x-spring) backwards;
+  --animate-x-tick-in: x-tick-in 0.55s var(--ease-x-spring) backwards;
   --animate-x-bob: x-bob 2.4s ease-in-out infinite;
   --animate-x-ripple: x-ripple 4.8s ease-out infinite;
-  --animate-x-lead: x-lead 0.7s var(--ease-x) both;
+  --animate-x-lead: x-lead 0.7s var(--ease-x) backwards;
   --animate-x-pulse: x-pulse 2s infinite;
 }
 

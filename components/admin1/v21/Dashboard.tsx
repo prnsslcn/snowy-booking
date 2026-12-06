@@ -450,7 +450,7 @@ function NextSevenCard({ d, data, reportHref }: { d: string; data: Dashboard1Dat
                     className={cx(
                       'relative h-[calc(var(--h)*var(--on,1))] w-full rounded-[22px] [background-color:var(--c)] [background-image:linear-gradient(135deg,var(--stripe)_25%,transparent_25%_50%,var(--stripe)_50%_75%,transparent_75%)] bg-[length:14px_14px] @max-[400px]/main:rounded-2xl',
                       '[transition:height_.7s_var(--ease-x),opacity_.4s,transform_.4s_var(--ease-x-spring),filter_.3s] hover:brightness-[1.08] hover:[transform:translateY(-4px)]',
-                      '[animation:x-bar-up_1.1s_var(--ease-x)_both,x-stripe-slide_2.6s_linear_infinite] [animation-delay:calc(var(--base,0ms)+var(--d,0ms)+420ms+var(--k)*110ms),0ms] settled:[animation-delay:calc(var(--k)*70ms),0ms]',
+                      '[animation:x-bar-up_1.1s_var(--ease-x)_backwards,x-stripe-slide_2.6s_linear_infinite] [animation-delay:calc(var(--base,0ms)+var(--d,0ms)+420ms+var(--k)*110ms),0ms] settled:[animation-delay:calc(var(--k)*70ms),0ms]',
                       BAR[STYLE[b.type]?.bar ?? 'light'],
                       off && '[--on:0] opacity-0',
                     )}
@@ -460,13 +460,13 @@ function NextSevenCard({ d, data, reportHref }: { d: string; data: Dashboard1Dat
                   >
                     {isTop && (
                       <i
-                        className="absolute top-[18px] -left-1.5 z-[1] size-[15px] rounded-full border-[3px] border-x-blue bg-white [animation:x-pop-in_.5s_var(--ease-x-spring)_both] [animation-delay:calc(var(--base,0ms)+var(--d,0ms)+1300ms)] settled:[animation-delay:600ms] before:absolute before:top-1/2 before:right-[calc(100%+3px)] before:w-16 before:origin-right before:border-t-2 before:border-dotted before:border-x-faint before:[mask-image:linear-gradient(90deg,transparent,#000_60%)] before:animate-x-lead before:[animation-delay:inherit] before:content-['']"
+                        className="absolute top-[18px] -left-1.5 z-[1] size-[15px] rounded-full border-[3px] border-x-blue bg-white [animation:x-pop-in_.5s_var(--ease-x-spring)_backwards] [animation-delay:calc(var(--base,0ms)+var(--d,0ms)+1300ms)] settled:[animation-delay:600ms] before:absolute before:top-1/2 before:right-[calc(100%+3px)] before:w-16 before:origin-right before:border-t-2 before:border-dotted before:border-x-faint before:[mask-image:linear-gradient(90deg,transparent,#000_60%)] before:animate-x-lead before:[animation-delay:inherit] before:content-['']"
                         aria-hidden="true"
                       />
                     )}
                     <span
                       className={cx(
-                        'absolute top-2.5 left-1/2 inline-flex h-[30px] -translate-x-1/2 items-center gap-1 rounded-full px-[11px] text-[13px] font-semibold whitespace-nowrap [animation:x-pop-in_.5s_var(--ease-x-spring)_both] [animation-delay:calc(var(--base,0ms)+var(--d,0ms)+1150ms+var(--k)*110ms)] settled:[animation-delay:calc(500ms+var(--k)*70ms)] @max-[400px]/main:px-[7px] @max-[400px]/main:text-[11.5px]',
+                        'absolute top-2.5 left-1/2 inline-flex h-[30px] -translate-x-1/2 items-center gap-1 rounded-full px-[11px] text-[13px] font-semibold whitespace-nowrap [animation:x-pop-in_.5s_var(--ease-x-spring)_backwards] [animation-delay:calc(var(--base,0ms)+var(--d,0ms)+1150ms+var(--k)*110ms)] settled:[animation-delay:calc(500ms+var(--k)*70ms)] @max-[400px]/main:px-[7px] @max-[400px]/main:text-[11.5px]',
                         isTop ? 'bg-x-solid text-white' : 'bg-white text-x-ink',
                       )}
                     >

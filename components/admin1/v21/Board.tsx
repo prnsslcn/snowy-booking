@@ -447,7 +447,7 @@ export function Board1({ groups, date, today }: { groups: BoardGroup[]; date: st
                       'animate-x-dot-in [animation-delay:calc(var(--base,0ms)+var(--d,0ms)+380ms+var(--w)*28ms)] settled:[animation-delay:calc(var(--w)*14ms)]',
                       take ? T.take : isSel || isReg ? T.selected : tileTone(occ, t.cell),
                       // 배정할 수 있게 된 자리는 차례로 살짝 튀어 오름
-                      take && '[animation:x-take-in_.55s_var(--ease-x-spring)_both] [animation-delay:calc(var(--w)*18ms)]',
+                      take && '[animation:x-take-in_.55s_var(--ease-x-spring)_backwards] [animation-delay:calc(var(--w)*18ms)]',
                       dim && 'opacity-30',
                     )}
                     style={css({ gridColumn: t.slot.col, gridRow: ROW_LINE[t.slot.row].tile, translate: t.slot.type === 'special' ? `${SPECIAL_NUDGE_PX}px 0` : '0 0', '--w': wave })}

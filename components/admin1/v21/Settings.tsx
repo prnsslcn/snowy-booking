@@ -36,7 +36,7 @@ const ROW = 'flex items-center justify-between gap-3.5 border-b border-x-line py
 function Note({ msg }: { msg: Msg }) {
   if (!msg) return null;
   return (
-    <p role={msg.kind === 'error' ? 'alert' : 'status'} className={cx('mt-3 rounded-[14px] px-3.5 py-2.5 text-[13px] [animation:x-rise_.35s_var(--ease-x)_both]', msg.kind === 'error' ? 'bg-x-red-bg text-x-red' : 'bg-x-blue-bg text-x-blue')}>
+    <p role={msg.kind === 'error' ? 'alert' : 'status'} className={cx('mt-3 rounded-[14px] px-3.5 py-2.5 text-[13px] [animation:x-rise_.35s_var(--ease-x)_backwards]', msg.kind === 'error' ? 'bg-x-red-bg text-x-red' : 'bg-x-blue-bg text-x-blue')}>
       {msg.text}
     </p>
   );
@@ -251,7 +251,7 @@ export function Settings1({
         <p
           role={toast?.kind === 'error' ? 'alert' : 'status'}
           className={cx(
-            'fixed bottom-6 left-1/2 z-[70] rounded-full px-4 py-2.5 text-[13px] font-medium text-white shadow-x-pop [transform:translateX(-50%)] [animation:x-pop-in_.35s_var(--ease-x-spring)_both]',
+            'fixed bottom-6 left-1/2 z-[70] rounded-full px-4 py-2.5 text-[13px] font-medium text-white shadow-x-pop [transform:translateX(-50%)] [animation:x-pop-in_.35s_var(--ease-x-spring)_backwards]',
             toast?.kind === 'error' ? 'bg-x-red' : 'bg-x-solid',
           )}
         >

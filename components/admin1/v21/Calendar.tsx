@@ -38,7 +38,7 @@ type Kind = keyof typeof KINDS;
 /** 달력 칸 안의 일정 — 레퍼런스 .cal-evs i (색 14% 바탕 + 85% 글자) */
 const EV = 'block truncate rounded-md px-1.5 py-0.5 text-[11px] font-medium not-italic text-[color-mix(in_srgb,var(--c)_85%,black)] bg-[color-mix(in_srgb,var(--c)_14%,white)]';
 /** 달력 안 차례 등장 — 레퍼런스 '.cal .rv'(짧게) */
-const CRV = '[animation:x-rise_.35s_var(--ease-x)_both] [animation-delay:calc(var(--i,0)*20ms)]';
+const CRV = '[animation:x-rise_.35s_var(--ease-x)_backwards] [animation-delay:calc(var(--i,0)*20ms)]';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const iso = (d: Date) => `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
@@ -147,7 +147,7 @@ export function Calendar1({ ym, days, today }: { ym: string; days: Record<string
         {/* 달력 */}
         <section className={cx(CARD, 'flex flex-col gap-3')} style={css({ '--d': '0ms' })}>
           <header className={cx('flex flex-wrap items-center justify-between gap-3', CRV)} style={css({ '--i': 0 })}>
-            <h3 key={ym} className="text-[22px] font-medium tracking-[-0.02em] [animation:x-rise_.5s_var(--ease-x)_both]">
+            <h3 key={ym} className="text-[22px] font-medium tracking-[-0.02em] [animation:x-rise_.5s_var(--ease-x)_backwards]">
               {y}년 {m}월
             </h3>
             <div className={CARD_ACTIONS}>
@@ -175,8 +175,8 @@ export function Calendar1({ ym, days, today }: { ym: string; days: Record<string
             key={ym}
             className={cx(
               'grid grid-cols-7 gap-1.5 @max-[420px]/main:gap-[3px]',
-              dir > 0 && '[animation:x-cal-slide-left_.25s_var(--ease-x)_both]',
-              dir < 0 && '[animation:x-cal-slide-right_.25s_var(--ease-x)_both]',
+              dir > 0 && '[animation:x-cal-slide-left_.25s_var(--ease-x)_backwards]',
+              dir < 0 && '[animation:x-cal-slide-right_.25s_var(--ease-x)_backwards]',
             )}
           >
             {cells.map((d, k) => {
@@ -253,7 +253,7 @@ export function Calendar1({ ym, days, today }: { ym: string; days: Record<string
             </div>
             <div className={cx('mt-3 h-2 overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--color-x-red)_70%,white)]', CRV)} style={css({ '--i': 2 })} title={`운영일 ${monthDays.length - offDays} / ${monthDays.length}`}>
               <i
-                className="block h-full origin-left rounded-[inherit] bg-x-green [transition:width_.6s_var(--ease-x)] [animation:x-grow-x_.9s_var(--ease-x)_both] [animation-delay:calc(var(--base,0ms)+var(--d,0ms)+500ms)]"
+                className="block h-full origin-left rounded-[inherit] bg-x-green [transition:width_.6s_var(--ease-x)] [animation:x-grow-x_.9s_var(--ease-x)_backwards] [animation-delay:calc(var(--base,0ms)+var(--d,0ms)+500ms)]"
                 style={{ width: `${openShare}%` }}
               />
             </div>

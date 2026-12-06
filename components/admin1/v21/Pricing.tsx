@@ -89,7 +89,7 @@ export function Pricing1({ products, peaks, holidays, today }: { products: Produ
                   <li
                     key={d}
                     className={cx(
-                      'flex min-w-0 flex-col gap-1 rounded-2xl p-2.5 [animation:x-rise_.35s_var(--ease-x)_both] [animation-delay:calc(var(--base,0ms)+var(--d,0ms)+300ms+var(--k)*25ms)] settled:[animation-delay:calc(var(--k)*15ms)]',
+                      'flex min-w-0 flex-col gap-1 rounded-2xl p-2.5 [animation:x-rise_.35s_var(--ease-x)_backwards] [animation-delay:calc(var(--base,0ms)+var(--d,0ms)+300ms+var(--k)*25ms)] settled:[animation-delay:calc(var(--k)*15ms)]',
                       why ? 'bg-x-blue text-white' : 'bg-x-soft',
                       d === today && 'shadow-[inset_0_0_0_1.5px_var(--color-x-ink)]',
                       d === today && why && 'shadow-[inset_0_0_0_1.5px_white,0_0_0_1.5px_var(--color-x-blue)]',

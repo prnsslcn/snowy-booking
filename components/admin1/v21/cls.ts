@@ -61,7 +61,7 @@ export const CIRCLE = {
 
 /* ── 작은 표시 ── */
 export const BADGE =
-  'absolute -top-0.5 -right-0.5 grid place-items-center min-w-[18px] h-[18px] px-[5px] rounded-full text-[10.5px] font-semibold text-white bg-x-blue shadow-[0_0_0_2px_var(--color-x-frame)] [animation:x-pop-in_.5s_var(--ease-x-spring)_1s_both]';
+  'absolute -top-0.5 -right-0.5 grid place-items-center min-w-[18px] h-[18px] px-[5px] rounded-full text-[10.5px] font-semibold text-white bg-x-blue shadow-[0_0_0_2px_var(--color-x-frame)] [animation:x-pop-in_.5s_var(--ease-x-spring)_1s_backwards]';
 const CHIP_BASE = 'inline-flex items-center gap-[5px] h-[26px] px-2.5 rounded-full text-xs font-medium whitespace-nowrap';
 export const CHIP = {
   base: `${CHIP_BASE} text-x-ink-2 bg-x-soft`,
@@ -88,6 +88,6 @@ export const POP = 'absolute top-[calc(100%+10px)] z-[60] min-w-[230px] p-2 roun
 export const POP_ALIGN = { right: 'right-0 origin-top-right', left: 'left-0 origin-top-left' };
 export const POP_UP = 'top-auto bottom-[calc(100%+10px)] origin-bottom-right';
 export const POP_H4 = 'text-sm font-semibold';
-export const MENU_LI = '[animation:x-rise_.35s_var(--ease-x)_both] [animation-delay:calc(var(--i,0)*30ms)]';
+export const MENU_LI = '[animation:x-rise_.35s_var(--ease-x)_backwards] [animation-delay:calc(var(--i,0)*30ms)]';
 export const MENU_ITEM =
   'flex items-center gap-[11px] w-full px-3 py-2.5 rounded-[13px] text-sm text-left [transition:background_.15s] hover:bg-x-soft [&>span]:flex-1';
