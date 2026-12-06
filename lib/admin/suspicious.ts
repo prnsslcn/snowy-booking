@@ -22,7 +22,7 @@ import { fetchAll } from '@/lib/supabase/fetch-all';
 */
 
 /** 같은 이름이 다른 번호로 이 시간 안에 결제하면 한 사람으로 본다 */
-const BURST_MINUTES = 30;
+const BURST_MINUTES = 10;
 
 export interface SuspiciousBooking {
   id: string;
