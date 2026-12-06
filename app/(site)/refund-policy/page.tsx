@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 
-import { LegalPage } from '@/components/site/LegalPage';
+import { LegalPage, TERMS_REVISED_DATE, TERMS_REVISED_DATE_EN } from '@/components/site/LegalPage';
 import { getLocale } from '@/lib/i18n/server';
 import { CONTACT_PHONE } from '@/lib/site-config';
 
@@ -18,6 +18,7 @@ export default async function RefundPolicyPage() {
       title={locale === 'en' ? 'Cancellation & Refund Policy' : '취소 · 환불정책'}
       current="/refund-policy"
       locale={locale}
+      effective={{ ko: TERMS_REVISED_DATE, en: TERMS_REVISED_DATE_EN }}
     >
       {locale === 'en' ? <RefundEn /> : <RefundKo />}
     </LegalPage>
@@ -82,6 +83,13 @@ function RefundKo() {
           따라 영업일 기준 3~5일이 걸릴 수 있습니다.
         </li>
       </ul>
+
+      <h2>회사 사유에 의한 취소</h2>
+      <p>
+        <a href="/terms">이용약관</a> 제6조의2(양도 · 재판매, 예약 건수 제한 회피, 허위 정보)에 따라 회사가 예약을 취소하거나,
+        제7조에 따라 입실 시 예약자 본인임이 확인되지 않아 입실을 거절하는 경우에는 위 환불 규정과 관계없이{' '}
+        <strong>결제 금액 전액</strong>을 환불합니다({TERMS_REVISED_DATE}부터 적용).
+      </p>
 
       <h2>천재지변 등</h2>
       <p>
@@ -155,6 +163,14 @@ function RefundEn() {
           3–5 business days depending on your card issuer or payment method.
         </li>
       </ul>
+
+      <h2>Cancellation by the Company</h2>
+      <p>
+        If the Company cancels a booking under Article 6-2 of the <a href="/terms">Terms of Service</a> (transfer or resale,
+        avoiding the booking limit, or false information), or refuses entry under Article 7 because the person who made the
+        booking cannot be confirmed at check-in, it refunds <strong>the full amount paid</strong>, regardless of the rules
+        above (from {TERMS_REVISED_DATE_EN}).
+      </p>
 
       <h2>Natural Disasters and Similar Events</h2>
       <p>

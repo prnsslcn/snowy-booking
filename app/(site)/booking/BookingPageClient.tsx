@@ -445,7 +445,8 @@ export default function BookingPageClient({ preferredType }: { preferredType: st
                     <CheckRow checked={agreeRules} onChange={setAgreeRules}>
                       {L('[필수] 이용 수칙', '[Required] House rules')}
                       <span className="mt-0.5 block text-[13px] text-ink/50">
-                        {L(`이용 시간 ${USAGE_TIME}, 최대 인원 준수.`, `Hours ${usageTime(locale)}; do not exceed the maximum number of guests.`)} {N.ticket} {N.parking}
+                        {L(`이용 시간 ${USAGE_TIME}, 최대 인원 준수.`, `Hours ${usageTime(locale)}; do not exceed the maximum number of guests.`)} {N.ticket} {N.parking}{' '}
+                        {L('예약의 양도 · 재판매는 금지되며, 입실 시 예약자 본인 확인을 합니다.', 'Bookings may not be transferred or resold, and the person who booked is checked at entry.')}
                       </span>
                     </CheckRow>
                   </div>

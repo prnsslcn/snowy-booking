@@ -16,6 +16,11 @@ import { tr, type Locale } from '@/lib/i18n';
 export const POLICY_EFFECTIVE_DATE = '2026년 11월 20일';
 export const POLICY_EFFECTIVE_DATE_EN = 'November 20, 2026';
 
+/** 이용약관 · 취소·환불정책 개정(2026-12-06 공지, 되팔이 방지) — 양도 · 재판매 금지 · 회사 취소(전액 환불) · 입실 시 본인 확인 */
+export const TERMS_REVISED_ISO = '2026-12-14';
+export const TERMS_REVISED_DATE = '2026년 12월 14일';
+export const TERMS_REVISED_DATE_EN = 'December 14, 2026';
+
 const DOCS = [
   { href: '/terms', label: '이용약관', en: 'Terms of Service' },
   { href: '/privacy', label: '개인정보처리방침', en: 'Privacy Policy' },
@@ -40,6 +45,7 @@ export function LegalPage({
   title,
   current,
   locale,
+  effective = { ko: POLICY_EFFECTIVE_DATE, en: POLICY_EFFECTIVE_DATE_EN },
   children,
 }: {
   locale: Locale;
@@ -48,6 +54,8 @@ export function LegalPage({
   /** 한글 문서 이름 */
   title: string;
   current: (typeof DOCS)[number]['href'];
+  /** 문서마다 시행일이 다를 때(없으면 공통 시행일) */
+  effective?: { ko: string; en: string };
   children: ReactNode;
 }) {
   const t = tr(locale);
@@ -57,7 +65,7 @@ export function LegalPage({
       sub={title}
       aside={
         <p className="mb-1 flex-none text-right text-[13px] text-ink/50">
-          {t(`시행일 ${POLICY_EFFECTIVE_DATE}`, `Effective ${POLICY_EFFECTIVE_DATE_EN}`)}
+          {t(`시행일 ${effective.ko}`, `Effective ${effective.en}`)}
         </p>
       }
     >
