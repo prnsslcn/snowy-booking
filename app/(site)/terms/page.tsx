@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 
-import { LegalPage, POLICY_EFFECTIVE_DATE, POLICY_EFFECTIVE_DATE_EN, TERMS_REVISED_DATE, TERMS_REVISED_DATE_EN, TERMS_REVISED_ISO } from '@/components/site/LegalPage';
+import { LegalPage, POLICY_EFFECTIVE_DATE, POLICY_EFFECTIVE_DATE_EN } from '@/components/site/LegalPage';
 import { getLocale } from '@/lib/i18n/server';
-import { BOOKING_WINDOW_EN, BOOKING_WINDOW_KO, kstToday } from '@/lib/policy/booking-window';
+import { BOOKING_WINDOW_EN, BOOKING_WINDOW_KO } from '@/lib/policy/booking-window';
 import { MAX_SEASON_PER_PHONE } from '@/lib/site-config';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -19,21 +19,7 @@ export default async function TermsPage() {
       title={locale === 'en' ? 'Terms of Service' : '이용약관'}
       current="/terms"
       locale={locale}
-      effective={{ ko: TERMS_REVISED_DATE, en: TERMS_REVISED_DATE_EN }}
     >
-      {/* 시행일 전까지 개정 안내(시행일부터 저절로 사라짐) */}
-      {kstToday() < TERMS_REVISED_ISO &&
-        (locale === 'en' ? (
-          <p className="mb-10 rounded-2xl bg-ice-100 px-5 py-4 text-[14px]">
-            These revised Terms take effect on <strong>{TERMS_REVISED_DATE_EN}</strong> (announced December 6, 2026). Until then, the
-            previous Terms (effective {POLICY_EFFECTIVE_DATE_EN}) apply.
-          </p>
-        ) : (
-          <p className="mb-10 rounded-2xl bg-ice-100 px-5 py-4 text-[14px]">
-            개정 약관은 <strong>{TERMS_REVISED_DATE}</strong>부터 시행됩니다(2026년 12월 6일 공지). 그 전까지는 종전 약관({POLICY_EFFECTIVE_DATE}{' '}
-            시행)이 적용됩니다.
-          </p>
-        ))}
       {locale === 'en' ? <TermsEn /> : <TermsKo />}
     </LegalPage>
   );
@@ -188,7 +174,7 @@ function TermsKo() {
 
       <h2>부칙</h2>
       <p>
-        본 약관은 {TERMS_REVISED_DATE}부터 시행합니다. 다만, 제5조의 시즌별 예약 건수 제한 및 그 회피에 따른 취소와
+        본 약관은 {POLICY_EFFECTIVE_DATE}부터 시행합니다. 다만, 제5조의 시즌별 예약 건수 제한 및 그 회피에 따른 취소와
         제5조의2, 제6조의2는 시행일 이후 결제된 예약부터 적용하며, 제7조의 입실 시 본인 확인은 시행일 이후 이용하는 모든
         예약에 적용합니다.
       </p>
@@ -345,7 +331,7 @@ function TermsEn() {
 
       <h2>Supplementary Provision</h2>
       <p>
-        These Terms take effect on {TERMS_REVISED_DATE_EN}. The per-season booking limit in Article 5 and cancellation for
+        These Terms take effect on {POLICY_EFFECTIVE_DATE_EN}. The per-season booking limit in Article 5 and cancellation for
         avoiding it, and Articles 5-2 and 6-2, apply to Bookings paid on or after that date. The identity check at check-in
         in Article 7 applies to all Bookings used on or after that date.
       </p>
