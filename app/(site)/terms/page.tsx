@@ -83,8 +83,7 @@ function TermsKo() {
           받습니다.
         </li>
         <li>
-          예약은 <strong>1인(휴대폰 번호 기준) 1일 1동(1대)</strong>까지 가능하며, 한 시즌(이용일 기준 11월 1일부터 다음
-          해 10월 31일까지) 동안 <strong>최대 {MAX_SEASON_PER_PHONE}건</strong>까지 가능합니다. 취소 또는 환불된 예약은 건수에 포함하지
+          예약은 <strong>1인(휴대폰 번호 기준) 1일 1동(1대)</strong>까지 가능하며, 한 시즌 동안 <strong>최대 {MAX_SEASON_PER_PHONE}건</strong>까지 가능합니다. 취소 또는 환불된 예약은 건수에 포함하지
           않습니다.
         </li>
         <li>
@@ -240,8 +239,7 @@ function TermsEn() {
         </li>
         <li>
           Each person (identified by mobile number) can book <strong>one unit per day</strong> and make{' '}
-          <strong>up to {MAX_SEASON_PER_PHONE} bookings per season</strong> (from November 1 to October 31 of the following year, by date of
-          use). Cancelled or refunded bookings are not counted.
+          <strong>up to {MAX_SEASON_PER_PHONE} bookings per season</strong>. Cancelled or refunded bookings are not counted.
         </li>
         <li>
           If the Company finds that a person has avoided this limit, for example by using several mobile numbers, it may
