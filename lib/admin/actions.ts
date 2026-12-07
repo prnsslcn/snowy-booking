@@ -6,6 +6,7 @@ import { getAdminUser } from '@/lib/admin/auth';
 import { logAdminAction } from '@/lib/admin/audit';
 import { listBookingsOnDate, type BookingListItem } from '@/lib/admin/bookings';
 import { adminErrorMessage } from '@/lib/admin/errors';
+import { NOTE_MAX } from '@/lib/admin/labels';
 import { RefundError, refundBooking } from '@/lib/booking/refund';
 import { getTossClient } from '@/lib/payments/toss';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -193,4 +194,20 @@ export async function moveUnitAction(bookingId: string, unitId: string, swapWith
     }, { with: swapWithBookingId });
   }
   return rpcAction('reassign_unit', bookingId, () => createAdminClient().rpc('admin_reassign_unit', { p_booking_id: bookingId, p_new_unit_id: unitId }), { unitId });
+}
+
+/** 예약 메모(2026-12-07 대표 요청) — 관리자만 보는 메모. bookings.note(특수 S1 · S2 등록 메모와 같은 칸). 비우면 지움 */
+export async function saveNoteAction(bookingId: string, note: string): Promise<ActionResult<{ note: string | null }>> {
+  const admin = await getAdminUser();
+  if (!admin) return { ok: false, error: '로그인이 필요합니다.' };
+  const value = note.replace(/\r\n/g, '\n').trim();
+  if (value.length > NOTE_MAX) return { ok: false, error: `메모는 ${NOTE_MAX}자까지 쓸 수 있습니다.` };
+  const supabase = createAdminClient();
+  const { data, error } = await supabase.from('bookings').update({ note: value || null }).eq('id', bookingId).select('id').maybeSingle();
+  if (error) return { ok: false, error: error.message };
+  if (!data) return { ok: false, error: REFUND_MESSAGES.BOOKING_NOT_FOUND };
+  await log(admin.email, 'note_edit', bookingId, { length: value.length });
+  refresh(bookingId);
+  revalidatePath(`/admin1/bookings/${bookingId}`);
+  return { ok: true, data: { note: value || null } };
 }

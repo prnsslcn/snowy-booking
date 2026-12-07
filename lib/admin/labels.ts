@@ -43,3 +43,6 @@ export function unitOrType(b: { unitLabel: string | null; typeName: string }): s
 export const REVENUE_STATUSES = ['confirmed', 'checked_in', 'checked_out'] as const;
 
 export const ACTIVE_STATUSES = ['pending_payment', 'confirmed', 'cancel_requested', 'checked_in', 'checked_out'] as const;
+
+/** 예약 메모 최대 글자 수(관리자 예약 상세) */
+export const NOTE_MAX = 1000;

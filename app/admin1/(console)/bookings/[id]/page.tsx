@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
 
 import { StatCard, StatusChip } from '@/components/admin1/v21/Bookings';
+import { BookingNote } from '@/components/admin1/v21/BookingNote';
 import { PageHead } from '@/components/admin1/v21/ui';
 import { CARD, CARD_HEAD, H3, RV } from '@/components/admin1/v21/cls';
 import { css, cx } from '@/components/admin1/v21/util';
@@ -31,6 +32,7 @@ const ACTION_LABEL: Record<string, string> = {
   seat: '현장 배정 · 입실(자리 이동)',
   register_special: '특수 등록',
   cancel_special: '특수 등록 취소',
+  note_edit: '메모 수정',
 };
 const NOTI_LABEL: Record<string, string> = { confirm: '예약 확정', cancel: '취소 · 환불', reminder: '리마인더', change: '변경' };
 const NOTI_STATUS: Record<string, string> = { sent: '발송', failed: '실패', skipped: '발송 안 함', pending: '대기' };
@@ -108,7 +110,6 @@ export default async function BookingDetail1Page({ params }: { params: Promise<{
                 ...(b.guestCount ? ([['인원', `${b.guestCount}명`]] as [string, ReactNode][]) : []),
                 ['예약번호', b.lookupCode ? <span className="font-mono">{b.lookupCode}</span> : '—'],
                 ['금액', `${formatWon(b.amount)}${snap.rate_kind ? ` (${snap.rate_kind === 'weekend' ? '주말' : '주중'} 요금)` : ''}`],
-                ...(b.note ? ([['메모', b.note]] as [string, ReactNode][]) : []),
                 ['주문번호', <span key="o" className="font-mono text-[12px]">{b.orderId}</span>],
                 ['예약 시각', formatDateTimeKorean(b.createdAt)],
                 ...(b.checkedInAt ? ([['입실', formatDateTimeKorean(b.checkedInAt)]] as [string, ReactNode][]) : []),
@@ -149,6 +150,11 @@ export default async function BookingDetail1Page({ params }: { params: Promise<{
         </div>
 
         <div className="grid min-w-0 gap-3 @max-[900px]/main:-order-1">
+          {/* 메모(2026-12-07) — 오른쪽 맨 위, 관리자만 봄 */}
+          <Card title="메모" delay={100}>
+            <BookingNote bookingId={b.id} note={b.note} />
+          </Card>
+
           <Card title="현장" delay={120}>
             <OnSiteActions bookingId={b.id} status={b.status} date={b.date} seat={b.unitLabel} boardPath="/admin1/board" />
           </Card>

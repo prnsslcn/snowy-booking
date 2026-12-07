@@ -91,11 +91,12 @@ export function StatCard({ d, icon, label, value = 0, kind = 'plain', text, note
   );
 }
 
-/** 예약 줄 — 레퍼런스 .inv-row(본문 폭에 따라 열이 줄어듦: 1000px 이하 3번째 열 숨김, 700px 이하 두 줄 카드) */
+/** 예약 줄 — 레퍼런스 .inv-row(본문 폭에 따라 열이 줄어듦: 1000px 이하 '예약 시각' 열 숨김, 700px 이하 두 줄 카드).
+    열: 예약자 · 예약 · 메모(2026-12-07) · 예약 시각 · 이용일 · 금액 · 상태 · 메뉴 */
 const INV_ROW =
-  'grid grid-cols-[minmax(170px,1.4fr)_minmax(140px,1.3fr)_104px_104px_104px_108px_32px] items-center gap-3.5 rounded-2xl px-3 py-[11px] ' +
-  '@max-[1000px]/main:grid-cols-[minmax(0,1.4fr)_minmax(0,1.2fr)_100px_100px_104px_32px] @max-[1000px]/main:[&>:nth-child(3)]:hidden ' +
-  '@max-[700px]/main:grid-cols-[minmax(0,1fr)_auto_auto] @max-[700px]/main:gap-y-1.5 @max-[700px]/main:[&>:nth-child(1)]:[grid-area:1/1] @max-[700px]/main:[&>:nth-child(2)]:[grid-area:2/1] @max-[700px]/main:[&>:nth-child(2)]:pl-[50px] @max-[700px]/main:[&>:nth-child(4)]:hidden @max-[700px]/main:[&>:nth-child(5)]:[grid-area:1/2] @max-[700px]/main:[&>:nth-child(5)]:justify-self-end @max-[700px]/main:[&>:nth-child(6)]:[grid-area:2/2] @max-[700px]/main:[&>:nth-child(6)]:justify-self-end @max-[700px]/main:[&>:nth-child(7)]:[grid-area:1/3/3/4]';
+  'grid grid-cols-[minmax(170px,1.2fr)_minmax(110px,.8fr)_minmax(120px,1.2fr)_104px_104px_104px_108px_32px] items-center gap-3.5 rounded-2xl px-3 py-[11px] ' +
+  '@max-[1000px]/main:grid-cols-[minmax(0,1.2fr)_minmax(0,.8fr)_minmax(0,1fr)_100px_100px_104px_32px] @max-[1000px]/main:[&>:nth-child(4)]:hidden ' +
+  '@max-[700px]/main:grid-cols-[minmax(0,1fr)_auto_auto] @max-[700px]/main:gap-y-1.5 @max-[700px]/main:[&>:nth-child(1)]:[grid-area:1/1] @max-[700px]/main:[&>:nth-child(2)]:[grid-area:2/1] @max-[700px]/main:[&>:nth-child(2)]:pl-[50px] @max-[700px]/main:[&>:nth-child(3)]:[grid-area:3/1/4/3] @max-[700px]/main:[&>:nth-child(3)]:pl-[50px] @max-[700px]/main:[&>:nth-child(5)]:hidden @max-[700px]/main:[&>:nth-child(6)]:[grid-area:1/2] @max-[700px]/main:[&>:nth-child(6)]:justify-self-end @max-[700px]/main:[&>:nth-child(7)]:[grid-area:2/2] @max-[700px]/main:[&>:nth-child(7)]:justify-self-end @max-[700px]/main:[&>:nth-child(8)]:[grid-area:1/3/3/4]';
 const INV_STRONG = 'truncate text-sm font-medium';
 const INV_EM = 'truncate text-[12.5px] text-x-muted not-italic';
 
@@ -224,6 +225,7 @@ export function Bookings1({
             <div className={cx(INV_ROW, 'cursor-default py-1.5 text-[11.5px] font-medium tracking-[0.05em] text-x-muted uppercase @max-[700px]/main:hidden', RV)} role="row" style={css({ '--i': 1 })}>
               <span role="columnheader">예약자</span>
               <span role="columnheader">예약</span>
+              <span role="columnheader">메모</span>
               <span role="columnheader">예약 시각</span>
               <span role="columnheader">이용일</span>
               <span role="columnheader">금액</span>
@@ -257,6 +259,15 @@ export function Bookings1({
                   <span className="grid min-w-0" role="cell">
                     <strong className={INV_STRONG}>#{b.lookupCode ?? '—'}</strong>
                     <em className={INV_EM}>{unitOrType(b)}</em>
+                  </span>
+                  {/* 관리자 메모(2026-12-07) — 두 줄까지, 마우스를 올리면 전체. 폰(700px 이하)에서는 셋째 줄 */}
+                  <span role="cell" className="min-w-0" title={b.note ?? undefined}>
+                    {b.note && (
+                      <span className="flex min-w-0 items-start gap-1.5 text-[13px] leading-snug text-x-ink-2">
+                        <Icon name="edit" size={13} className="mt-[3px] flex-none text-x-blue" />
+                        <span className="line-clamp-2 break-all whitespace-pre-line">{b.note}</span>
+                      </span>
+                    )}
                   </span>
                   <span role="cell" className="text-[13.5px] text-x-ink-2">
                     {formatDateTimeKorean(b.createdAt).slice(5)}

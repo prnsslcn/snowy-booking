@@ -12,7 +12,7 @@ import type { Json } from '@/types/database';
 */
 
 const LIST_COLUMNS =
-  'id, order_id, lookup_code, source, type, date, guest_name, guest_phone, guest_count, amount, status, refund_method, refund_amount, cancel_error, created_at, units(label), product_types(name)';
+  'id, order_id, lookup_code, source, type, date, guest_name, guest_phone, guest_count, amount, status, refund_method, refund_amount, cancel_error, created_at, note, units(label), product_types(name)';
 
 export interface BookingListItem {
   id: string;
@@ -32,6 +32,8 @@ export interface BookingListItem {
   refundAmount: number | null;
   cancelError: Json | null;
   createdAt: string;
+  /** 관리자 메모(2026-12-07) — 목록에 한 줄로 */
+  note: string | null;
 }
 
 type Row = {
@@ -50,6 +52,7 @@ type Row = {
   refund_amount: number | null;
   cancel_error: Json | null;
   created_at: string;
+  note: string | null;
   units: { label: string } | null;
   product_types: { name: string } | null;
 };
@@ -73,6 +76,7 @@ function toItem(r: Row): BookingListItem {
     refundAmount: r.refund_amount,
     cancelError: r.cancel_error,
     createdAt: r.created_at,
+    note: r.note,
   };
 }
 
@@ -190,14 +194,13 @@ export async function getBooking(id: string): Promise<BookingDetail | null> {
   const { data } = await supabase
     .from('bookings')
     .select(
-      `${LIST_COLUMNS}, price_snapshot, note, refunded_at, manual_refund_note, checked_in_at, checked_out_at, expires_at, updated_at`,
+      `${LIST_COLUMNS}, price_snapshot, refunded_at, manual_refund_note, checked_in_at, checked_out_at, expires_at, updated_at`,
     )
     .eq('id', id)
     .maybeSingle();
   if (!data) return null;
   const r = data as unknown as Row & {
     price_snapshot: Json;
-    note: string | null;
     refunded_at: string | null;
     manual_refund_note: string | null;
     checked_in_at: string | null;
